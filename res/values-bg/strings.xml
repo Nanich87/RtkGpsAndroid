@@ -48,7 +48,7 @@
     <string name="navdraw_item_load_settings_failed">Няма файл с настройки (%s).</string>
     <string name="navdraw_item_load_settings_invalid">Файлът с настройки е повреден или невалиден, нищо не е променено (%s).</string>
     <string-array name="rtk_server_receiver">
-        <item>Ровър</item>
+        <item>Роувър</item>
         <item>База</item>
         <item>Ефемериди</item>
     </string-array>
@@ -145,12 +145,12 @@
     <string name="map_attribution_openfreemap">OpenFreeMap © OpenMapTiles Данни от OpenStreetMap</string>
     <string name="map_attribution_osm">© участниците в OpenStreetMap</string>
     <string name="top_bar_streams_title">Потоци от данни</string>
-    <string name="top_bar_rover">Ровър</string>
+    <string name="top_bar_rover">Роувър</string>
     <string name="top_bar_base">База</string>
     <string name="top_bar_correction">Корекции</string>
     <string name="top_bar_solution1">Решение 1</string>
     <string name="top_bar_solution2">Решение 2</string>
-    <string name="top_bar_log_rover">Запис на ровъра</string>
+    <string name="top_bar_log_rover">Запис на роувъра</string>
     <string name="top_bar_log_base">Запис на базата</string>
     <string name="top_bar_log_correction">Запис на корекциите</string>
     <string name="stream_state_off">изключен</string>
@@ -687,13 +687,13 @@
     <string name="station_position_format_ecef">X/Y/Z — ECEF</string>
     <string name="station_position_for_fixed_mode">За режим с фиксирана позиция</string>
     <string name="station_position_for_relative_mode">За относителен режим</string>
-    <string name="status_view_snr">SNR ровър/база</string>
-    <string name="status_view_snr_l1">SNR ровър/база L1</string>
-    <string name="status_view_snr_l2">SNR ровър/база L2</string>
-    <string name="status_view_snr_l5">SNR ровър/база L5</string>
-    <string name="status_view_skyplot_rover_l1">Небе, ровър L1</string>
-    <string name="status_view_skyplot_rover_l2">Небе, ровър L2</string>
-    <string name="status_view_skyplot_rover_l5">Небе, ровър L5</string>
+    <string name="status_view_snr">SNR роувър/база</string>
+    <string name="status_view_snr_l1">SNR роувър/база L1</string>
+    <string name="status_view_snr_l2">SNR роувър/база L2</string>
+    <string name="status_view_snr_l5">SNR роувър/база L5</string>
+    <string name="status_view_skyplot_rover_l1">Небе, роувър L1</string>
+    <string name="status_view_skyplot_rover_l2">Небе, роувър L2</string>
+    <string name="status_view_skyplot_rover_l5">Небе, роувър L5</string>
     <string name="status_view_skyplot_base_l1">Небе, база L1</string>
     <string name="status_view_skyplot_base_l2">Небе, база L2</string>
     <string name="status_view_skyplot_base_l5">Небе, база L5</string>
