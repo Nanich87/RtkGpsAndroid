@@ -2,10 +2,10 @@
 <resources>
 
     <string name="app_name">RTKGPS+</string>
-    <string name="app_url">https://github.com/Nanich87/RtkGpsAndroid</string>
+    <string name="app_url" translatable="false">https://github.com/Nanich87/RtkGpsAndroid</string>
     <string name="about_licenses">Licenses</string>
     <string name="about_version">Version %1$s</string>
-    <string name="about_rtklib_version">RTKLIB-EX %1$s</string>
+    <string name="about_rtklib_version" translatable="false">RTKLIB-EX %1$s</string>
     <string name="about_description">Precise positioning with RTKLIB on Android.</string>
     <string name="about_authors">Authors</string>
     <string name="about_changelog">Changelog</string>
@@ -159,7 +159,7 @@
     <string name="times_jst">JST</string>
 
     <!-- SOLQ_XXX Solution status -->
-    <string name="menu_map_mode_openfreemap">OpenFreeMap</string>
+    <string name="menu_map_mode_openfreemap" translatable="false">OpenFreeMap</string>
     <string name="map_follow">Center on my position</string>
     <string name="map_attribution_openfreemap">OpenFreeMap © OpenMapTiles Data from OpenStreetMap</string>
     <string name="map_attribution_osm">© OpenStreetMap contributors</string>
@@ -227,7 +227,7 @@
     <string name="strfmt_binex">BINEX</string>
     <string name="strfmt_rt17">Trimble RT17</string>
     <string name="strfmt_sept">Septentrio</string>
-    <string name="strfmt_unicore">Unicore</string>
+    <string name="strfmt_unicore" translatable="false">Unicore</string>
     <string name="strfmt_rinex">RINEX</string>
     <string name="strfmt_sp3">SP3</string>
     <string name="strfmt_rnxclk">RINEX CLK</string>
@@ -729,8 +729,8 @@
     <string name="commands_none">None</string>
     <string name="commands_custom">Custom</string>
     <string name="commands_edit">Edit\u2026</string>
-    <string name="commands_c099_gps_glo_gal">C099-F9P Bluetooth: GPS + GLONASS + Galileo</string>
-    <string name="commands_c099_gps_glo">C099-F9P Bluetooth: GPS + GLONASS</string>
+    <string name="commands_c099_gps_glo_gal" translatable="false">C099-F9P Bluetooth: GPS + GLONASS + Galileo</string>
+    <string name="commands_c099_gps_glo" translatable="false">C099-F9P Bluetooth: GPS + GLONASS</string>
     <string name="commands_c099_all">C099-F9P Bluetooth: all constellations (may overload the link)</string>
 
     <!-- Input streams settings -->
@@ -878,9 +878,9 @@
     <string name="tools_delete">Delete</string>
     <string name="tools_geoids_title">Geoid models</string>
     <string name="tools_geoids_info">Used to show the height above sea level. Choose the height type and the model in Solution options. They do not affect the fix.</string>
-    <string name="tools_geoid_egm96">EGM96</string>
+    <string name="tools_geoid_egm96" translatable="false">EGM96</string>
     <string name="tools_geoid_egm96_info">15\' grid, small file</string>
-    <string name="tools_geoid_egm2008">EGM2008</string>
+    <string name="tools_geoid_egm2008" translatable="false">EGM2008</string>
     <string name="tools_geoid_egm2008_info">2.5\' grid, more accurate</string>
     <string name="tools_not_installed">Download %1$s, takes %2$s</string>
     <string name="tools_downloading">Downloading %1$d%% of %2$s</string>

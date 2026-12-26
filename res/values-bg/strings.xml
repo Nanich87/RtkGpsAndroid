@@ -1,10 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">RTKGPS+</string>
-    <string name="app_url">https://github.com/Nanich87/RtkGpsAndroid</string>
     <string name="about_licenses">Лицензи</string>
     <string name="about_version">Версия %1$s</string>
-    <string name="about_rtklib_version">RTKLIB-EX %1$s</string>
     <string name="about_description">Прецизно позициониране с RTKLIB на Android.</string>
     <string name="about_authors">Автори</string>
     <string name="about_changelog">История на промените</string>
@@ -143,7 +141,6 @@
     <string name="times_gpst">GPS време</string>
     <string name="times_utc">UTC</string>
     <string name="times_jst">JST</string>
-    <string name="menu_map_mode_openfreemap">OpenFreeMap</string>
     <string name="map_follow">Центрирай на моята позиция</string>
     <string name="map_attribution_openfreemap">OpenFreeMap © OpenMapTiles Данни от OpenStreetMap</string>
     <string name="map_attribution_osm">© участниците в OpenStreetMap</string>
@@ -207,7 +204,6 @@
     <string name="strfmt_binex">BINEX</string>
     <string name="strfmt_rt17">Trimble RT17</string>
     <string name="strfmt_sept">Septentrio</string>
-    <string name="strfmt_unicore">Unicore</string>
     <string name="strfmt_rinex">RINEX</string>
     <string name="strfmt_sp3">SP3</string>
     <string name="strfmt_rnxclk">RINEX CLK</string>
@@ -588,8 +584,6 @@
     <string name="commands_none">Няма</string>
     <string name="commands_custom">Собствени</string>
     <string name="commands_edit">Редактирай\u2026</string>
-    <string name="commands_c099_gps_glo_gal">C099-F9P Bluetooth: GPS + GLONASS + Galileo</string>
-    <string name="commands_c099_gps_glo">C099-F9P Bluetooth: GPS + GLONASS</string>
     <string name="commands_c099_all">C099-F9P Bluetooth: всички съзвездия (може да претовари връзката)</string>
     <string name="ntrip_client_host_title">Адрес</string>
     <string name="ntrip_client_port_title">Порт</string>
@@ -706,9 +700,7 @@
     <string name="tools_delete">Изтрий</string>
     <string name="tools_geoids_title">Модели на геоида</string>
     <string name="tools_geoids_info">Служат за надморската височина. Видът височина и моделът се избират в „Решение“. Не влияят на фикса.</string>
-    <string name="tools_geoid_egm96">EGM96</string>
     <string name="tools_geoid_egm96_info">мрежа 15\', малък файл</string>
-    <string name="tools_geoid_egm2008">EGM2008</string>
     <string name="tools_geoid_egm2008_info">мрежа 2.5\', по-точен</string>
     <string name="tools_not_installed">За изтегляне: %1$s, заема %2$s</string>
     <string name="tools_downloading">Изтегляне: %1$d%% от %2$s</string>
