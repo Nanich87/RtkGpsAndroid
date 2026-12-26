@@ -490,7 +490,7 @@ public class ProcessingOptions1Fragment extends PreferenceFragment {
         opts.setGainHoldAmb(Double.parseDouble(prefs.getString(KEY_GAIN_HOLD_AMB, "0")));
 
         opts.setInitRst(Integer.valueOf(prefs.getString(KEY_INIT_RST, "0")));
-        opts.setOutSingle(Integer.valueOf(prefs.getString(KEY_OUT_SINGLE, "0")));
+        opts.setOutSingle(Integer.valueOf(prefs.getString(KEY_OUT_SINGLE, "1")));
         opts.setSyncSol(Integer.valueOf(prefs.getString(KEY_SYNC_SOL, "0")));
         String tmp = prefs.getString(KEY_FREQ_OPT, "0");
         opts.setFreqOpt(Integer.valueOf(prefs.getString(KEY_FREQ_OPT, "0")));
@@ -579,7 +579,7 @@ public class ProcessingOptions1Fragment extends PreferenceFragment {
         .putString(KEY_MAX_AGE, String.valueOf(opts.getMaxAge()))
         .putString(KEY_REJ_IONNO, String.valueOf(opts.getRejIonno()))
         .putString(KEY_MIN_FIX_LOCK, String.valueOf(opts.getMinLockToFixAmbiguity()))
-        .putString(KEY_MIN_FIX_RATIO, String.valueOf(opts.getMinElevationToFixAmbiguityRad())) /* fixme*/
+        .putString(KEY_MIN_FIX_RATIO, String.valueOf(opts.getValidThresoldAR()))
         .putString(KEY_MAX_POS_VAR, String.valueOf(opts.getMaxPositionVariance()))
         .putString(KEY_MIN_FIX_ELEVATION, String.valueOf(opts.getMinElevationToFixAmbiguityRad()))
         .putString(KEY_MIN_HOLD_ELEVATION, String.valueOf(opts.getMinElevationToHoldAmbiguityRad()))
@@ -601,7 +601,11 @@ public class ProcessingOptions1Fragment extends PreferenceFragment {
         final boolean needUpdate = force || !prefs.contains(KEY_POSITIONING_MODE);
 
         if (needUpdate) {
-            setValue(ctx, new ProcessingOptions());
+            final ProcessingOptions opts = new ProcessingOptions();
+            // Without a single solution no position is sent to the NTRIP caster,
+            // and casters that pick the nearest station never start to answer
+            opts.setOutSingle(1);
+            setValue(ctx, opts);
         }
     }
 
