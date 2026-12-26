@@ -50,7 +50,7 @@
  typedef struct {            /* memory buffer type */
      int state,wp,rp;        /* state,write/read pointer */
      int bufsize;            /* buffer size (bytes) */
-@@ -2560,6 +2582,208 @@
+@@ -2560,6 +2582,212 @@
      (void)msg;
      return !ftp?0:(ftp->state==0?2:(ftp->state<=2?3:-1));
  }
@@ -172,6 +172,9 @@
 +
 +    tracet(3,"accunixsock: sock=%d\n",unixsvr->svr.sock);
 +
++    /* accept() leaves sun_path untouched for unnamed clients */
++    memset(&addr,0,sizeof(addr));
++
 +    for (i=0;i<MAXCLI;i++) if (unixsvr->cli[i].state==0) break;
 +    if (i>=MAXCLI) return 0; /* too many client */
 +
@@ -187,7 +190,8 @@
 +    unixsvr->cli[i].sock=sock;
 +    if (!setsock(unixsvr->cli[i].sock,msg)) return 0;
 +    memcpy(&unixsvr->cli[i].addr,&addr,sizeof(addr));
-+    memcpy(unixsvr->cli[i].saddr,addr.sun_path, sizeof(addr.sun_path));
++    memcpy(unixsvr->cli[i].saddr,addr.sun_path,sizeof(unixsvr->cli[i].saddr)-1);
++    unixsvr->cli[i].saddr[sizeof(unixsvr->cli[i].saddr)-1]='\0';
 +    sprintf(msg,"%s",unixsvr->cli[i].saddr);
 +    tracet(2,"accunixsock: connected sock=%d addr=%s\n",unixsvr->cli[i].sock,unixsvr->cli[i].saddr);
 +    unixsvr->cli[i].state=2;
@@ -259,7 +263,7 @@
  /* open memory buffer --------------------------------------------------------*/
  static membuf_t *openmembuf(const char *path, char *msg)
  {
-@@ -2827,6 +3051,7 @@
+@@ -2827,6 +3055,7 @@
          case STR_MEMBUF  : stream->port=openmembuf(path,     stream->msg); break;
          case STR_FTP     : stream->port=openftp   (path,0,   stream->msg); break;
          case STR_HTTP    : stream->port=openftp   (path,1,   stream->msg); break;
@@ -267,7 +271,7 @@
          default: stream->state=0; return 1;
      }
      stream->state=!stream->port?-1:1;
-@@ -2857,6 +3082,7 @@
+@@ -2857,6 +3086,7 @@
              case STR_MEMBUF  : closemembuf((membuf_t *)stream->port); break;
              case STR_FTP     : closeftp   ((ftp_t    *)stream->port); break;
              case STR_HTTP    : closeftp   ((ftp_t    *)stream->port); break;
@@ -275,7 +279,7 @@
          }
      }
      else {
-@@ -2927,6 +3153,7 @@
+@@ -2927,6 +3157,7 @@
          case STR_MEMBUF  : nr=readmembuf((membuf_t *)stream->port,buff,n,msg); break;
          case STR_FTP     : nr=readftp   ((ftp_t    *)stream->port,buff,n,msg); break;
          case STR_HTTP    : nr=readftp   ((ftp_t    *)stream->port,buff,n,msg); break;
@@ -283,7 +287,7 @@
          default:
              strunlock(stream);
              return 0;
-@@ -2974,6 +3201,7 @@
+@@ -2974,6 +3205,7 @@
          case STR_NTRIPCLI: ns=writentrip ((ntrip_t  *)stream->port,buff,n,msg); break;
          case STR_NTRIPCAS: ns=writentripc((ntripc_t *)stream->port,buff,n,msg); break;
          case STR_UDPCLI  : ns=writeudpcli((udp_t    *)stream->port,buff,n,msg); break;
@@ -291,7 +295,7 @@
          case STR_MEMBUF  : ns=writemembuf((membuf_t *)stream->port,buff,n,msg); break;
          case STR_FTP     :
          case STR_HTTP    :
-@@ -3028,6 +3256,7 @@
+@@ -3028,6 +3260,7 @@
          case STR_MEMBUF  : state=statemembuf((membuf_t *)stream->port); break;
          case STR_FTP     : state=stateftp   ((ftp_t    *)stream->port); break;
          case STR_HTTP    : state=stateftp   ((ftp_t    *)stream->port); break;

@@ -345,13 +345,36 @@ static jboolean open_solution_status_file(JNIEnv* env, int level, gtime_t timest
    return JNI_TRUE;
 }
 
+/* Replace the bytes NewStringUTF() would abort on. Stream messages may hold
+ * text from the network */
+static void sanitize_utf8(char *str)
+{
+   unsigned char *p = (unsigned char *)str;
+
+   while (*p) {
+      int i, n;
+
+      if (*p < 0x80) n = 1;
+      else if (*p >= 0xc2 && *p <= 0xdf) n = 2;
+      else if (*p >= 0xe0 && *p <= 0xef) n = 3;
+      else n = 0;
+
+      for (i = 1; i < n; ++i)
+	 if ((p[i] & 0xc0) != 0x80) n = 0;
+
+      if (n == 0) *p++ = '?';
+      else p += n;
+   }
+}
+
 static void RtkServer__get_stream_status(JNIEnv* env, jclass thiz, jobject status_obj)
 {
    struct native_ctx_t *nctx;
    jmethodID set_status_mid;
    jstring jmsg;
    int sstat[MAXSTRRTK];
-   char msg[MAXSTRMSG] = {0,};
+   /* rtksvrsstat() joins the messages of all the streams */
+   char msg[MAXSTRRTK*(MAXSTRMSG+8)] = {0,};
 
    nctx = (struct native_ctx_t *)(uintptr_t)(*env)->GetLongField(env, thiz, m_object_field);
    if (nctx == NULL) {
@@ -370,6 +393,7 @@ static void RtkServer__get_stream_status(JNIEnv* env, jclass thiz, jobject statu
 
    rtksvrsstat(&nctx->rtksvr, sstat, msg);
 
+   sanitize_utf8(msg);
    jmsg = (*env)->NewStringUTF(env, msg);
    if (jmsg == NULL)
       return;

@@ -246,7 +246,6 @@
     <item>L1</item>
     <item>L1 + L2</item>
     <item>L1 + L2 + L5</item>
-    <item>L1 + L5</item>
   </string-array>
   <string-array name="procopt_number_of_frequencies_values">
     <item>1</item>

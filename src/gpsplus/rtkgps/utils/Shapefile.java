@@ -62,6 +62,8 @@ public class Shapefile {
 
     public boolean addPoint(String name, double lon, double lat, double z, double qN, double qE,double qV, long gps_week, long gps_tow, int nSat)
     {
+        if (ds == null || layer == null)
+            return false;
         Geometry point = new Geometry(ogr.wkbPoint);
         point.AddPoint(lon, lat,z);
 
@@ -83,8 +85,11 @@ public class Shapefile {
     }
 
     public void close(){
-        layer.SyncToDisk();
+        if (layer != null)
+            layer.SyncToDisk();
         if (ds != null)
             ds.delete();
+        layer = null;
+        ds = null;
     }
 }

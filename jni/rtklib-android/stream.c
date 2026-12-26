@@ -2700,6 +2700,9 @@ static int accunixsock(unixsvr_t *unixsvr, char *msg)
 
     tracet(3,"accunixsock: sock=%d\n",unixsvr->svr.sock);
 
+    /* accept() leaves sun_path untouched for unnamed clients */
+    memset(&addr,0,sizeof(addr));
+
     for (i=0;i<MAXCLI;i++) if (unixsvr->cli[i].state==0) break;
     if (i>=MAXCLI) return 0; /* too many client */
 
@@ -2715,7 +2718,8 @@ static int accunixsock(unixsvr_t *unixsvr, char *msg)
     unixsvr->cli[i].sock=sock;
     if (!setsock(unixsvr->cli[i].sock,msg)) return 0;
     memcpy(&unixsvr->cli[i].addr,&addr,sizeof(addr));
-    memcpy(unixsvr->cli[i].saddr,addr.sun_path, sizeof(addr.sun_path));
+    memcpy(unixsvr->cli[i].saddr,addr.sun_path,sizeof(unixsvr->cli[i].saddr)-1);
+    unixsvr->cli[i].saddr[sizeof(unixsvr->cli[i].saddr)-1]='\0';
     sprintf(msg,"%s",unixsvr->cli[i].saddr);
     tracet(2,"accunixsock: connected sock=%d addr=%s\n",unixsvr->cli[i].sock,unixsvr->cli[i].saddr);
     unixsvr->cli[i].state=2;

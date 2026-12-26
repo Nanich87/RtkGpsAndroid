@@ -174,24 +174,27 @@ public class RtkNaviService extends IntentService implements LocationListener {
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         if (intent == null) {
+            // The system restarted the service after the process died
             Log.v(TAG, "RtkNaviService restarted");
+            openSession(String.valueOf(System.currentTimeMillis()));
             processStart();
         } else {
             final String action = intent.getAction();
 
             if (action.equals(ACTION_START)) {
                 if (intent.hasExtra(EXTRA_SESSION_CODE)) {
-                    mSessionCode = intent.getStringExtra(EXTRA_SESSION_CODE);
+                    openSession(intent.getStringExtra(EXTRA_SESSION_CODE));
                 }
                 else {
-                    mSessionCode = String.valueOf(System.currentTimeMillis());
+                    openSession(String.valueOf(System.currentTimeMillis()));
                 }
-                mShapefile = new Shapefile(MainActivity.getAndCheckSessionDirectory(mSessionCode),
-                                            mSessionCode+".shp");
                 processStart();
             } else if (action.equals(ACTION_STOP)) {
                 processStop();
-                mShapefile.close();
+                if (mShapefile != null) {
+                    mShapefile.close();
+                    mShapefile = null;
+                }
                 if (mHavePoint) {
                     createMapFile();
                 }
@@ -209,6 +212,15 @@ public class RtkNaviService extends IntentService implements LocationListener {
         return START_STICKY;
     }
 
+
+    private void openSession(String sessionCode) {
+        if (mShapefile != null) {
+            mShapefile.close();
+        }
+        mSessionCode = sessionCode;
+        mShapefile = new Shapefile(MainActivity.getAndCheckSessionDirectory(mSessionCode),
+                                    mSessionCode+".shp");
+    }
 
     @Override
     public IBinder onBind(Intent arg0) {
