@@ -1,93 +1,108 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent" >
 
-    <TextView
-        android:id="@+id/version_label"
-        android:layout_width="wrap_content"
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_alignLeft="@+id/tools_textView_about_name"
-        android:layout_below="@+id/tools_textView_about_name"
-        android:layout_marginTop="20dp"
-        android:text="@string/app_version_label" />
+        android:orientation="vertical"
+        android:padding="12dp" >
 
-    <TextView
-        android:id="@+id/version"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_alignBaseline="@+id/version_label"
-        android:layout_alignBottom="@+id/version_label"
-        android:layout_marginLeft="8dp"
-        android:layout_toRightOf="@id/version_label" />
+        <LinearLayout style="@style/AboutCard" >
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_alignLeft="@+id/version_label"
-        android:layout_below="@+id/version_label"
-        android:layout_marginTop="5dp"
-        android:autoLink="web"
-        android:gravity="center_vertical"
-        android:minHeight="48dp"
-        android:text="@string/app_url" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal" >
 
-    <Button
-        android:id="@+id/legacyInfoButton"
-        style="android:buttonStyleSmall"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_alignLeft="@+id/version_label"
-        android:layout_below="@+id/version_label"
-        android:layout_marginTop="60dp"
-        android:onClick="onLegacyInfoButtonClicked"
-        android:text="@string/app_legacy_info_label" />
+                <ImageView
+                    android:layout_width="56dp"
+                    android:layout_height="56dp"
+                    android:layout_marginRight="14dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_launcher" />
 
-    <TextView
-        android:id="@+id/tools_textView_about_name"
-        style="@android:style/TextAppearance.Large"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_alignParentLeft="true"
-        android:layout_alignParentTop="true"
-        android:layout_marginLeft="80dp"
-        android:layout_marginTop="66dp"
-        android:text="@string/app_name" />
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical" >
 
-    <Button
-        android:id="@+id/button_changelog"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_alignLeft="@+id/legacyInfoButton"
-        android:layout_alignParentBottom="true"
-        android:layout_alignRight="@+id/legacyInfoButton"
-        android:layout_marginBottom="34dp"
-        android:onClick="onChangelogButtonClicked"
-        android:text="@string/about_changelog" />
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/app_name"
+                        android:textColor="@android:color/white"
+                        android:textSize="22sp" />
 
-    <TextView
-        android:id="@+id/translation_label"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_alignParentLeft="true"
-        android:layout_alignParentRight="true"
-        android:layout_below="@+id/legacyInfoButton"
-        android:layout_marginTop="37dp"
-        android:paddingLeft="5dp"
-        android:paddingRight="5dp"
-        android:gravity="center"
-        android:textAppearance="?android:attr/textAppearanceMedium" 
-        android:maxLines="4" 
-		android:singleLine="false" />
+                    <TextView
+                        android:id="@+id/version"
+                        style="@style/AboutText" />
 
-    <TextView
-        android:id="@+id/translation_link"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_alignParentLeft="true"
-        android:layout_alignParentRight="true"
-        android:layout_below="@+id/translation_label"
-        android:gravity="center"
-        android:textAppearance="?android:attr/textAppearanceMedium" />
+                    <TextView
+                        android:id="@+id/rtklib_version"
+                        style="@style/AboutText" />
+                </LinearLayout>
+            </LinearLayout>
 
-</RelativeLayout>
+            <TextView
+                style="@style/AboutText"
+                android:layout_marginTop="10dp"
+                android:text="@string/about_description" />
+
+            <TextView
+                style="@style/AboutText"
+                android:layout_marginTop="6dp"
+                android:autoLink="web"
+                android:text="@string/app_url" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/AboutCard" >
+
+            <TextView
+                style="@style/AboutTitle"
+                android:text="@string/about_authors" />
+
+            <TextView
+                android:id="@+id/about_authors"
+                style="@style/AboutText"
+                android:layout_marginTop="4dp"
+                android:lineSpacingExtra="4dp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/translation_card"
+            style="@style/AboutCard" >
+
+            <TextView
+                android:id="@+id/translation_label"
+                style="@style/AboutText" />
+
+            <TextView
+                android:id="@+id/translation_link"
+                style="@style/AboutText"
+                android:layout_marginTop="4dp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:orientation="horizontal" >
+
+            <Button
+                style="@style/AboutButton"
+                android:layout_marginRight="6dp"
+                android:onClick="onLicensesButtonClicked"
+                android:text="@string/about_licenses" />
+
+            <Button
+                style="@style/AboutButton"
+                android:layout_marginLeft="6dp"
+                android:onClick="onChangelogButtonClicked"
+                android:text="@string/about_changelog" />
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

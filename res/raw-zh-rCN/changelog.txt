@@ -19,6 +19,19 @@
     </style>
   </head>
   <body>
+$ 1.1
+   % Version 1.1
+  _ 2026-12-26
+    * Update RTKLIB to RTKLIB-EX 2.5.1
+    * New map based on MapLibre with OpenFreeMap and OpenStreetMap
+    * New top bar with the solution status, the accuracy and the state of the rover and the base
+    * Status screen: larger status, hints about what is missing for a fix, satellite filter by constellation, readable sky plot
+    * Command files for u-blox C099-F9P over Bluetooth
+    * Fix the entered position sent to the NTRIP caster, it was wrong and a far base station could be chosen
+    * Tools: geoid downloads work again, orbit downloads are removed
+    * New About screen
+    * Fix several crashes
+    * Android 6 or newer is required
 $ 1.0 alpha 26
    % Build 26
   _ 2018-08-31

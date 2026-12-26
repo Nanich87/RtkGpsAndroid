@@ -1,6 +1,5 @@
 package gpsplus.rtkgps;
 
-import android.app.ActionBar;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.SharedPreferences;
@@ -39,7 +38,6 @@ public class ToolsActivity extends Activity {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_tools);
-        getActionBar().setDisplayOptions(ActionBar.DISPLAY_SHOW_TITLE | ActionBar.DISPLAY_HOME_AS_UP);
 
         final ViewGroup list = findViewById(R.id.tools_geoids);
         for (GeoidInstaller geoid : GeoidInstaller.values()) {

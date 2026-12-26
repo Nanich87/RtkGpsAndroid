@@ -21,8 +21,11 @@ android {
         applicationId 'gpsplus.rtkgps'
         minSdk 23
         targetSdk 26
-        versionCode 26
-        versionName '1.0 Alpha 26'
+        versionCode 27
+        versionName '1.1'
+        // Shown on the About screen
+        def rtklib = file('jni/RTKLIB/src/rtklib.h').text =~ /#define\s+PATCH_LEVEL\s+"([^"]+)"/
+        buildConfigField 'String', 'RTKLIB_VERSION', "\"${rtklib.find() ? rtklib.group(1) : '?'}\""
         ndk {
             abiFilters 'x86', 'x86_64', 'arm64-v8a'
         }

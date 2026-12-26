@@ -22,7 +22,6 @@ import android.content.pm.PackageManager.NameNotFoundException;
 import android.graphics.Color;
 import android.preference.PreferenceManager;
 import android.util.Log;
-import android.view.ContextThemeWrapper;
 import android.webkit.WebView;
 
 import gpsplus.rtkgps.R;
@@ -139,19 +138,17 @@ public class ChangeLog {
     private AlertDialog getDialog(boolean full) {
         WebView wv = new WebView(this.context);
 
-        wv.setBackgroundColor(Color.BLACK);
+        wv.setBackgroundColor(Color.TRANSPARENT);
         wv.loadDataWithBaseURL(null, this.getLog(full), "text/html", "UTF-8",
                 null);
 
-        AlertDialog.Builder builder = new AlertDialog.Builder(
-                new ContextThemeWrapper(
-                        this.context, android.R.style.Theme_Dialog));
+        AlertDialog.Builder builder = new AlertDialog.Builder(this.context);
         builder.setTitle(
                 context.getResources().getString(
                         full ? R.string.changelog_full_title
                                 : R.string.changelog_title))
                 .setView(wv)
-                .setCancelable(false)
+                .setCancelable(full)
                 // OK button
                 .setPositiveButton(
                         context.getResources().getString(
