@@ -174,10 +174,7 @@ public class RtkNaviService extends IntentService implements LocationListener {
                 processStart();
             } else if (action.equals(ACTION_STOP)) {
                 processStop();
-                if (mShapefile != null) {
-                    mShapefile.close();
-                    mShapefile = null;
-                }
+                mShapefile = null;
                 if (mHavePoint) {
                     createMapFile();
                 }
@@ -193,15 +190,10 @@ public class RtkNaviService extends IntentService implements LocationListener {
     }
 
     private void openSession(String sessionCode) {
-        if (mShapefile != null) {
-            mShapefile.close();
-        }
         mSessionCode = sessionCode;
         mHavePoint = false;
         mShapefile =
-                new Shapefile(
-                        MainActivity.getAndCheckSessionDirectory(mSessionCode),
-                        mSessionCode + ".shp");
+                new Shapefile(MainActivity.getAndCheckSessionDirectory(mSessionCode), mSessionCode);
     }
 
     @Override
@@ -370,19 +362,21 @@ public class RtkNaviService extends IntentService implements LocationListener {
             Log.e(TAG, "Point not written", e);
             saved = false;
         }
-        if (mShapefile == null
-                || !mShapefile.addPoint(
-                        pointName,
-                        dLon,
-                        dLat,
-                        height,
-                        Math.sqrt(Qe[4] < 0 ? 0 : Qe[4]),
-                        Math.sqrt(Qe[0] < 0 ? 0 : Qe[0]),
-                        Math.sqrt(Qe[8] < 0 ? 0 : Qe[8]),
-                        gpsTime.getGpsWeek(),
-                        (long) gpsTime.getSecondsOfWeek(),
-                        nbSat)) {
-            Log.e(TAG, "Point not added to the shapefile");
+        try {
+            if (mShapefile == null) throw new IOException("The server is not running");
+            mShapefile.addPoint(
+                    pointName,
+                    dLon,
+                    dLat,
+                    height,
+                    Math.sqrt(Qe[4] < 0 ? 0 : Qe[4]),
+                    Math.sqrt(Qe[0] < 0 ? 0 : Qe[0]),
+                    Math.sqrt(Qe[8] < 0 ? 0 : Qe[8]),
+                    gpsTime.getGpsWeek(),
+                    (long) gpsTime.getSecondsOfWeek(),
+                    nbSat);
+        } catch (IOException e) {
+            Log.e(TAG, "Point not added to the shapefile", e);
             saved = false;
         }
         if (!saved) showError(R.string.point_not_saved);

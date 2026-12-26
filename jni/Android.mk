@@ -3,9 +3,6 @@ LOCAL_PATH := $(call my-dir)
 
 TARGET_PLATFORM := android-21
 
-include $(CLEAR_VARS)
-include $(LOCAL_PATH)/gdal.mk
-
 include $(LOCAL_PATH)/rtklib.mk
 
 include $(CLEAR_VARS)
