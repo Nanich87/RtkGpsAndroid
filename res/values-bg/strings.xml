@@ -165,6 +165,8 @@
     <string name="hint_stream_open_error">%1$s: не може да се отвори. Провери настройките.</string>
     <string name="hint_storage_low">Паметта е почти пълна: остават %1$d MB. Файловете може да останат непълни.</string>
     <string name="hint_rover_not_connected">Няма връзка с приемника. Провери дали е включен и сдвоен.</string>
+    <string name="hint_rover_no_usb">Няма USB приемник. Провери кабела и разреши достъпа до него.</string>
+    <string name="hint_rover_no_connection">Няма връзка с приемника. Провери настройките му във входните потоци.</string>
     <string name="hint_rover_no_data">Непознати данни от приемника. Провери формата и скоростта на USB.</string>
     <string name="hint_rover_silent">Приемникът не праща нищо. Провери командите и скоростта на USB.</string>
     <string name="hint_rover_no_measurements">Идва %1$s, но без сурови измервания. Провери командите при старт.</string>

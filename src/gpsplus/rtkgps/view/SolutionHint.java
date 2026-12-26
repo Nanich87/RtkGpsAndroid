@@ -88,7 +88,7 @@ public final class SolutionHint {
         if (freeSpace < MIN_FREE_SPACE && isWritingFiles(settings))
             return res.getString(R.string.hint_storage_low, freeSpace / 1_000_000);
         if (streams.getInputRoverStatus() < RtkServerStreamStatus.STATE_CONNECT)
-            return res.getString(R.string.hint_rover_not_connected);
+            return res.getString(getNotConnectedHint(settings.getInputRover().getType()));
         if (rover.getNumSatellites() == 0 || result.isOutdated())
             return getRoverHint(res, settings.getInputRover(), roverFormat);
 
@@ -128,6 +128,17 @@ public final class SolutionHint {
         }
 
         return status == SolutionStatus.NONE ? res.getString(R.string.hint_no_solution) : "";
+    }
+
+    private static int getNotConnectedHint(StreamType type) {
+        switch (type) {
+            case BLUETOOTH:
+                return R.string.hint_rover_not_connected;
+            case USB:
+                return R.string.hint_rover_no_usb;
+            default:
+                return R.string.hint_rover_no_connection;
+        }
     }
 
     /** The rover is connected, but there are no measurements */

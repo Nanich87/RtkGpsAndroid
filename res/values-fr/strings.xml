@@ -687,6 +687,8 @@
     <string name="hint_stream_open_error">%1$s : ouverture impossible. Vérifiez les réglages.</string>
     <string name="hint_storage_low">Stockage presque plein : %1$d Mo restants. Les fichiers risquent d\'être incomplets.</string>
     <string name="hint_rover_not_connected">Pas de liaison avec le récepteur. Vérifiez qu\'il est allumé et appairé.</string>
+    <string name="hint_rover_no_usb">Aucun récepteur USB trouvé. Vérifiez le câble et autorisez l\'accès.</string>
+    <string name="hint_rover_no_connection">Pas de liaison avec le récepteur. Vérifiez ses réglages dans les flux d\'entrée.</string>
     <string name="hint_rover_no_data">Données du récepteur non reconnues. Vérifiez le format et la vitesse USB.</string>
     <string name="hint_rover_silent">Le récepteur n\'envoie rien. Vérifiez les commandes et la vitesse USB.</string>
     <string name="hint_rover_no_measurements">%1$s reçu, mais sans mesures brutes. Vérifiez les commandes.</string>

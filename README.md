@@ -25,8 +25,14 @@ Coordinates, addresses and device names are covered in the screenshots.
   filtered by constellation
 - New screens for the input, output and log streams, with the live state of each
 - Commands for u-blox C099-F9P over Bluetooth with GPS, GLONASS and Galileo
+- USB receivers work on recent Android versions and reconnect after the cable is
+  removed, with a new driver for FTDI chips
+- Icons in the menus and flags for the constellations
+- Bulgarian translation, and completed French, Spanish, Polish, German and Chinese
+- Passwords are not written to the settings file or to the Android backup
+- Corrected horizontal accuracy (HRMS)
 - The GPX trace is saved again
-- Current Android build tools, 64-bit ARM
+- Targets Android 14, 64-bit ARM
 
 ## Features
 

@@ -687,6 +687,8 @@
     <string name="hint_stream_open_error">%1$s: no se pudo abrir. Revise los ajustes.</string>
     <string name="hint_storage_low">Almacenamiento casi lleno: quedan %1$d MB. Los archivos pueden quedar incompletos.</string>
     <string name="hint_rover_not_connected">Sin conexión con el receptor. Compruebe que está encendido y emparejado.</string>
+    <string name="hint_rover_no_usb">No se encuentra un receptor USB. Compruebe el cable y permita el acceso.</string>
+    <string name="hint_rover_no_connection">Sin conexión con el receptor. Compruebe sus ajustes en los flujos de entrada.</string>
     <string name="hint_rover_no_data">Datos del receptor no reconocidos. Revise el formato y la velocidad USB.</string>
     <string name="hint_rover_silent">El receptor no envía nada. Revise los comandos y la velocidad USB.</string>
     <string name="hint_rover_no_measurements">Llega %1$s, pero sin mediciones brutas. Revise los comandos.</string>

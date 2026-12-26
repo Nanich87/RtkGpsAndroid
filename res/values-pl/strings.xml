@@ -687,6 +687,8 @@
     <string name="hint_stream_open_error">%1$s: nie można otworzyć. Sprawdź ustawienia.</string>
     <string name="hint_storage_low">Pamięć prawie pełna: zostało %1$d MB. Pliki mogą być niekompletne.</string>
     <string name="hint_rover_not_connected">Brak połączenia z odbiornikiem. Sprawdź, czy jest włączony i sparowany.</string>
+    <string name="hint_rover_no_usb">Nie znaleziono odbiornika USB. Sprawdź kabel i zezwól na dostęp.</string>
+    <string name="hint_rover_no_connection">Brak połączenia z odbiornikiem. Sprawdź jego ustawienia w strumieniach wejściowych.</string>
     <string name="hint_rover_no_data">Nierozpoznane dane odbiornika. Sprawdź format i prędkość USB.</string>
     <string name="hint_rover_silent">Odbiornik nic nie wysyła. Sprawdź polecenia i prędkość USB.</string>
     <string name="hint_rover_no_measurements">Dociera %1$s, ale bez surowych pomiarów. Sprawdź polecenia.</string>

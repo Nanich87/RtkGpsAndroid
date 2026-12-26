@@ -687,6 +687,8 @@
     <string name="hint_stream_open_error">%1$s: Öffnen fehlgeschlagen. Einstellungen prüfen.</string>
     <string name="hint_storage_low">Speicher fast voll: noch %1$d MB. Dateien können unvollständig bleiben.</string>
     <string name="hint_rover_not_connected">Keine Verbindung zum Empfänger. Ist er eingeschaltet und gekoppelt?</string>
+    <string name="hint_rover_no_usb">Kein USB-Empfänger gefunden. Kabel prüfen und den Zugriff erlauben.</string>
+    <string name="hint_rover_no_connection">Keine Verbindung zum Empfänger. Einstellungen in den Eingabeströmen prüfen.</string>
     <string name="hint_rover_no_data">Empfängerdaten nicht erkannt. Datenformat und USB-Baudrate prüfen.</string>
     <string name="hint_rover_silent">Der Empfänger sendet nichts. Startbefehle und USB-Baudrate prüfen.</string>
     <string name="hint_rover_no_measurements">%1$s kommt an, aber keine Rohdaten. Startbefehle prüfen.</string>

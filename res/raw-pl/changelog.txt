@@ -29,7 +29,13 @@ $ 1.1
     * Command files for u-blox C099-F9P over Bluetooth
     * Fix the entered position sent to the NTRIP caster, it was wrong and a far base station could be chosen
     * Tools: geoid downloads work again, orbit downloads are removed
+    * New screens for the input, output and log streams
+    * Icons in the menus, flags for the constellations
     * New About screen
+    * USB receivers work on recent Android versions and reconnect, new driver for FTDI chips
+    * Passwords are not written to the settings file
+    * Bulgarian translation, the other translations are completed
+    * Fix the horizontal accuracy (HRMS)
     * Fix several crashes
     * Android 6 or newer is required
 $ 1.0 alpha 26

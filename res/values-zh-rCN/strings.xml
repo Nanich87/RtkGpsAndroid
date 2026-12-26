@@ -687,6 +687,8 @@
     <string name="hint_stream_open_error">%1$s 无法打开，请检查其设置。</string>
     <string name="hint_storage_low">存储空间即将用完：剩余 %1$d MB，文件可能不完整。</string>
     <string name="hint_rover_not_connected">未连接接收机，请检查是否已开机并配对。</string>
+    <string name="hint_rover_no_usb">未找到 USB 接收机，请检查数据线并允许访问。</string>
+    <string name="hint_rover_no_connection">未连接接收机，请检查输入流中的设置。</string>
     <string name="hint_rover_no_data">无法识别接收机数据，请检查数据格式和 USB 波特率。</string>
     <string name="hint_rover_silent">接收机未发送数据，请检查启动命令和 USB 波特率。</string>
     <string name="hint_rover_no_measurements">收到 %1$s，但没有原始观测值，请检查启动命令。</string>

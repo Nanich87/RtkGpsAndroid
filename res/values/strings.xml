@@ -184,6 +184,8 @@
     <string name="hint_stream_open_error">%1$s could not be opened. Check its settings.</string>
     <string name="hint_storage_low">Storage almost full: %1$d MB left. The files may be cut off.</string>
     <string name="hint_rover_not_connected">No connection to the rover receiver. Check that it is on and paired.</string>
+    <string name="hint_rover_no_usb">No USB receiver found. Check the cable and allow the access to it.</string>
+    <string name="hint_rover_no_connection">No connection to the rover receiver. Check its settings in the input streams.</string>
     <string name="hint_rover_no_data">Rover data not recognized. Check the data format and the USB baud rate.</string>
     <string name="hint_rover_silent">The rover sends nothing. Check the startup commands and the USB baud rate.</string>
     <string name="hint_rover_no_measurements">%1$s arrives, but no raw measurements. Check the startup commands.</string>
