@@ -121,6 +121,11 @@ export ANDROID_NDK_HOME=/path/to/ndk
 
 It was built on Linux with NDK 30. The APK is in `build/outputs/apk/debug`.
 
+A tag like `v1.1` starts the GitHub workflow *Release*, which builds the signed APK
+and adds it to a draft release. The tag has to match `versionName` in `build.gradle`.
+The signing key is in the secrets `RTKGPS_KEYSTORE_BASE64`, `RTKGPS_KEYSTORE_PASSWORD`,
+`RTKGPS_KEY_ALIAS` and `RTKGPS_KEY_PASSWORD` of the repository.
+
 The Java code in `src/gpsplus` is formatted with google-java-format (AOSP style).
 Run `./gradlew spotlessApply` before a commit.
 

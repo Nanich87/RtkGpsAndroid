@@ -53,6 +53,20 @@ android {
         }
     }
 
+    // The key is not in the repository: without these variables the release is unsigned
+    def releaseKeystore = System.getenv('RTKGPS_KEYSTORE')
+    if (releaseKeystore) {
+        signingConfigs {
+            release {
+                storeFile file(releaseKeystore)
+                storePassword System.getenv('RTKGPS_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('RTKGPS_KEY_ALIAS')
+                keyPassword System.getenv('RTKGPS_KEY_PASSWORD')
+            }
+        }
+        buildTypes.release.signingConfig signingConfigs.release
+    }
+
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_1_8
         targetCompatibility JavaVersion.VERSION_1_8
