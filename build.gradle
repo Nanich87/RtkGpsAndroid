@@ -2,18 +2,6 @@ plugins {
     id 'com.android.application' version '8.11.1'
 }
 
-// The geoportail API key file is not under version control. When it is missing,
-// fall back to the sample so that a fresh clone can be built.
-def licenseFile = file('src/gpsplus/rtkgps/geoportail/License.java')
-def generatedLicenseDir = layout.buildDirectory.dir('generated/source/license')
-def generateSampleLicense = tasks.register('generateSampleLicense', Copy) {
-    from('src/gpsplus/rtkgps/geoportail') {
-        include 'License.java.sample'
-        rename { 'License.java' }
-    }
-    into generatedLicenseDir.map { it.dir('gpsplus/rtkgps/geoportail') }
-}
-
 android {
     namespace 'gpsplus.rtkgps'
     compileSdk 35
@@ -31,7 +19,7 @@ android {
 
     defaultConfig {
         applicationId 'gpsplus.rtkgps'
-        minSdk 21
+        minSdk 23
         targetSdk 26
         versionCode 26
         versionName '1.0 Alpha 26'
@@ -52,9 +40,6 @@ android {
             java.srcDirs = ['src']
             res.srcDirs = ['res']
             assets.srcDirs = ['assets']
-            if (!licenseFile.exists()) {
-                java.srcDir generatedLicenseDir
-            }
         }
     }
 
@@ -75,10 +60,6 @@ android {
     }
 }
 
-if (!licenseFile.exists()) {
-    tasks.named('preBuild') { dependsOn generateSampleLicense }
-}
-
 dependencies {
     implementation fileTree(include: ['*.jar'], dir: 'libs')
     implementation 'androidx.appcompat:appcompat:1.6.1'
@@ -90,6 +71,7 @@ dependencies {
     implementation 'com.karumi:dexter:6.2.3'
     implementation 'ch.acra:acra:4.5.0'
     implementation 'commons-net:commons-net:3.6'
-    implementation 'org.slf4j:slf4j-api:1.7.25'
+    implementation 'org.maplibre.gl:android-sdk:13.8.1'
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
     implementation 'com.infstory:proguard-annotations:1.0.1'
 }

@@ -34,8 +34,6 @@ egm2008_se.geoid
 
 my-release-key.keystore
 
-src/gpsplus/rtkgps/geoportail/License.java
-
 .crowdin-api-key
 
 *.setup

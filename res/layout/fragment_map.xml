@@ -15,11 +15,28 @@
 	    android:background="#aa333333"
 	    android:padding="4dp" />
 	
+	<gpsplus.rtkgps.view.ScaleBarView
+	    android:id="@+id/map_scale_bar"
+	    android:layout_width="wrap_content"
+	    android:layout_height="wrap_content"
+	    android:layout_gravity="top|center_horizontal"
+	    android:layout_marginTop="?android:attr/actionBarSize" />
+
 	<LinearLayout
 	    android:layout_width="match_parent"
 	    android:layout_height="wrap_content"
 	    android:layout_gravity="bottom"
 	    android:orientation="vertical" >
+
+	<ImageButton
+	    android:id="@+id/map_follow"
+	    android:layout_width="48dp"
+	    android:layout_height="48dp"
+	    android:layout_gravity="right"
+	    android:layout_margin="8dp"
+	    android:background="#cc000000"
+	    android:contentDescription="@string/map_follow"
+	    android:src="@android:drawable/ic_menu_mylocation" />
 
 	<TextView
 	    android:id="@+id/map_attribution"
@@ -34,6 +51,7 @@
 	    android:textSize="11sp" />
 
 	<LinearLayout
+	    android:id="@+id/map_panel"
 	    android:layout_width="wrap_content"
 	    android:layout_height="wrap_content"
 	    android:orientation="vertical"

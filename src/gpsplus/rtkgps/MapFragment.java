@@ -6,23 +6,21 @@ import android.app.Activity;
 import android.app.Fragment;
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.location.Location;
+import android.graphics.PointF;
 import android.os.Bundle;
-import android.util.DisplayMetrics;
-import android.util.Log;
-import android.util.TypedValue;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.TextView;
 
-import butterknife.ButterKnife;
 import butterknife.BindView;
-import gpsplus.rtkgps.geoportail.GeoportailLayer;
-import gpsplus.rtkgps.geoportail.GeoportailWMTSTileSource;
+import butterknife.ButterKnife;
 import gpsplus.rtkgps.view.GTimeView;
+import gpsplus.rtkgps.view.ScaleBarView;
 import gpsplus.rtkgps.view.SolutionView;
 import gpsplus.rtkgps.view.StreamIndicatorsView;
 import gpsplus.rtklib.RtkCommon;
@@ -32,96 +30,85 @@ import gpsplus.rtklib.RtkServerStreamStatus;
 import gpsplus.rtklib.Solution;
 import gpsplus.rtklib.constants.SolutionStatus;
 
-import org.osmdroid.ResourceProxy;
-import org.osmdroid.tileprovider.MapTileProviderBase;
-import org.osmdroid.tileprovider.tilesource.ITileSource;
-import org.osmdroid.tileprovider.tilesource.XYTileSource;
-import org.osmdroid.tileprovider.tilesource.bing.BingMapTileSource;
-import org.osmdroid.views.MapView;
-import org.osmdroid.views.overlay.ScaleBarOverlay;
-import org.osmdroid.views.overlay.compass.CompassOverlay;
-import org.osmdroid.views.overlay.compass.InternalCompassOrientationProvider;
-import org.osmdroid.views.overlay.mylocation.IMyLocationConsumer;
-import org.osmdroid.views.overlay.mylocation.IMyLocationProvider;
-import org.osmdroid.views.overlay.mylocation.MyLocationNewOverlay;
+import okhttp3.OkHttpClient;
+
+import org.maplibre.android.MapLibre;
+import org.maplibre.android.camera.CameraPosition;
+import org.maplibre.android.camera.CameraUpdateFactory;
+import org.maplibre.android.geometry.LatLng;
+import org.maplibre.android.gestures.MoveGestureDetector;
+import org.maplibre.android.maps.MapLibreMap;
+import org.maplibre.android.maps.MapView;
+import org.maplibre.android.maps.Style;
+import org.maplibre.android.module.http.HttpRequestUtil;
 
 import java.util.Timer;
 import java.util.TimerTask;
 
 public class MapFragment extends Fragment {
 
-    private static final boolean DBG = BuildConfig.DEBUG & true;
     static final String TAG = MapFragment.class.getSimpleName();
 
     private static final String SHARED_PREFS_NAME = "map";
-    private static final String PREFS_TITLE_SOURCE = "title_source";
-    private static final String PREFS_SCROLL_X = "scroll_x";
-    private static final String PREFS_SCROLL_Y = "scroll_y";
-    private static final String PREFS_ZOOM_LEVEL = "zoom_level";
-
-    private static final String MAP_MODE_BING="BingMap";
-    private static final String MAP_MODE_BING_AERIAL="Bing aerial";
-    private static final String MAP_MODE_BING_ROAD="Bing road";
-
-    /**
-     * The library has an old address without https. The name is also the cache
-     * folder: a new one leaves out the "Access blocked" tiles in the old folder.
-     */
-    private static final ITileSource OSM_TILE_SOURCE = new XYTileSource("OpenStreetMap",
-            ResourceProxy.string.mapnik, 0, 19, 256, ".png",
-            new String[] {"https://tile.openstreetmap.org/"});
+    private static final String PREFS_MAP_MODE = "map_mode";
+    private static final String PREFS_LATITUDE = "latitude";
+    private static final String PREFS_LONGITUDE = "longitude";
+    private static final String PREFS_ZOOM = "zoom";
 
     /** Below this zoom the position is not visible on the map */
-    private static final int MIN_USEFUL_ZOOM = 5;
-    private static final int DEFAULT_ZOOM = 18;
+    private static final double MIN_USEFUL_ZOOM = 5;
+    private static final double DEFAULT_ZOOM = 18;
+
+    private static final int UPDATE_PERIOD_MS = 1000;
+
+    /** The map servers ask the apps to identify themselves */
+    private static final String USER_AGENT = "RtkGpsPlus/"
+            + BuildConfig.VERSION_NAME.replaceAll("[^A-Za-z0-9.]+", "-")
+            + " (Android; " + BuildConfig.APPLICATION_ID + ")";
+
+    private enum MapMode {
+        OPENFREEMAP("https://tiles.openfreemap.org/styles/liberty",
+                R.id.menu_map_mode_openfreemap, R.string.map_attribution_openfreemap),
+        OPENSTREETMAP("asset://map/openstreetmap.json",
+                R.id.menu_map_mode_osm, R.string.map_attribution_osm);
+
+        final String mStyleUri;
+        final int mMenuId, mAttributionId;
+
+        MapMode(String styleUri, int menuId, int attributionId) {
+            mStyleUri = styleUri;
+            mMenuId = menuId;
+            mAttributionId = attributionId;
+        }
+    }
+
+    private static boolean sHttpConfigured;
 
     private Timer mStreamStatusUpdateTimer;
-    private RtkServerStreamStatus mStreamStatus;
-    private ResourceProxy mResourceProxy;
-
-    private BingMapTileSource mBingRoadTileSource, mBingAerialTileSource;
-    private SolutionPathOverlay mPathOverlay;
-    private MyLocationNewOverlay mMyLocationOverlay;
-    private CompassOverlay mCompassOverlay;
-    private ScaleBarOverlay mScaleBarOverlay;
-    private GeoportailWMTSTileSource mGeoportailCadastralTileSource;
-    private GeoportailWMTSTileSource mGeoportailMapTileSource;
-    private GeoportailWMTSTileSource mGeoportailOrthoimageTileSource;
-
-    private RtkControlResult mRtkStatus;
+    private final RtkServerStreamStatus mStreamStatus = new RtkServerStreamStatus();
+    private final RtkControlResult mRtkStatus = new RtkControlResult();
+    private final SolutionTrack mTrack = new SolutionTrack();
 
     @BindView(R.id.streamIndicatorsView) StreamIndicatorsView mStreamIndicatorsView;
     @BindView(R.id.map_container) ViewGroup mMapViewContainer;
     @BindView(R.id.gtimeView) GTimeView mGTimeView;
     @BindView(R.id.solutionView) SolutionView mSolutionView;
-
-    @BindView(R.id.map_attribution) View mAttributionView;
+    @BindView(R.id.map_attribution) TextView mAttributionView;
+    @BindView(R.id.map_scale_bar) ScaleBarView mScaleBarView;
+    @BindView(R.id.map_panel) View mPanelView;
+    @BindView(R.id.map_follow) View mFollowButton;
 
     private MapView mMapView;
-    private boolean mInitialZoomDone;
-    private MapTileProviderBase mGeoportailTileProvider;
 
+    /** null until the map is ready */
+    private MapLibreMap mMap;
 
-    public MapFragment() {
-        mStreamStatus = new RtkServerStreamStatus();
-        mRtkStatus = new RtkControlResult();
+    private MapMode mMapMode = MapMode.OPENFREEMAP;
 
-    }
+    /** Keep the position in the center, until the user moves the map */
+    private boolean mFollow = true;
 
-    @Override
-    public void onAttach(Activity activity) {
-        super.onAttach(activity);
-        mResourceProxy = new ResourceProxyImpl(activity.getApplicationContext());
-        BingMapTileSource.retrieveBingKey(activity);
-        mBingRoadTileSource = new BingMapTileSource(null);
-        mBingRoadTileSource.setStyle(BingMapTileSource.IMAGERYSET_ROAD);
-        mBingAerialTileSource = new BingMapTileSource(null);
-        mBingAerialTileSource.setStyle(BingMapTileSource.IMAGERYSET_AERIAL);
-        mGeoportailCadastralTileSource = new GeoportailWMTSTileSource(null,GeoportailLayer.CADASTRALPARCELS);
-        mGeoportailMapTileSource = new GeoportailWMTSTileSource(null, GeoportailLayer.MAPS);
-        mGeoportailOrthoimageTileSource = new GeoportailWMTSTileSource(null, GeoportailLayer.ORTHOIMAGE);
-    }
-
+    private LatLng mLastPosition;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -132,89 +119,141 @@ public class MapFragment extends Fragment {
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
             Bundle savedInstanceState) {
-        final Context context;
-        final DisplayMetrics dm;
+        final Context context = inflater.getContext();
 
-        View v = inflater.inflate(R.layout.fragment_map, container, false);
+        MapLibre.getInstance(context.getApplicationContext());
+        configureHttp();
+
+        final View v = inflater.inflate(R.layout.fragment_map, container, false);
         ButterKnife.bind(this, v);
 
-        context = inflater.getContext();
-        dm = context.getResources().getDisplayMetrics();
+        mMapView = new MapView(context);
+        mMapViewContainer.addView(mMapView, 0, new ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        mMapView.onCreate(savedInstanceState);
 
-        final int actionBarHeight;
-        TypedValue tv = new TypedValue();
-        if (context.getTheme().resolveAttribute(android.R.attr.actionBarSize, tv, true))
-        {
-            actionBarHeight = TypedValue.complexToDimensionPixelSize(tv.data,getResources().getDisplayMetrics());
-        }else {
-            actionBarHeight = 48;
-        }
-//ON WORK
-        //modified provider for setting User-Agent to Android wich is mandatory for geoportail
-        //also trust all certificates for communicating via https
-        mGeoportailTileProvider = new org.osmdroid.tileprovider.modules.WMTSMapTileProviderBasic(inflater.getContext());
+        final MapView mapView = mMapView;
+        mapView.getMapAsync(map -> {
+            // The view can be gone before the map is ready
+            if (mMapView == mapView) onMapReady(map);
+        });
 
-        mMapView = new MapView(inflater.getContext(), 256, mResourceProxy,mGeoportailTileProvider);
-        mMapView.setBuiltInZoomControls(true);
-        mMapView.setMultiTouchControls(true);
-        mMapView.setLayerType(View.LAYER_TYPE_SOFTWARE, null);
+        mFollowButton.setOnClickListener(view -> {
+            setFollow(true);
+            moveToPosition();
+        });
+        setFollow(mFollow);
 
-        mPathOverlay = new SolutionPathOverlay(mResourceProxy);
-
-        mMyLocationOverlay = new MyLocationNewOverlay(context, mMyLocationProvider,
-                mMapView);
-
-        mCompassOverlay = new CompassOverlay(context, new InternalCompassOrientationProvider(context),
-                mMapView, mResourceProxy);
-        // In dp, unlike the scale bar
-        mCompassOverlay.setCompassCenter(35.0f, actionBarHeight / dm.density + 35.0f);
-
-        mScaleBarOverlay = new ScaleBarOverlay(context);
-        mScaleBarOverlay.setCentred(true);
-        mScaleBarOverlay.setTextSize(14.0f * dm.density);
-        mScaleBarOverlay.setLineWidth(2.0f * dm.density);
-        mScaleBarOverlay.setScaleBarOffset(dm.widthPixels/2, (int)(actionBarHeight + 5.0f * dm.density));
-
-        mMapView.getOverlays().add(mPathOverlay);
-        mMapView.getOverlays().add(mScaleBarOverlay);
-        mMapView.getOverlays().add(mMyLocationOverlay);
-        mMapView.getOverlays().add(mCompassOverlay);
-
-        mMapViewContainer.addView(mMapView, 0);
-        mInitialZoomDone = false;
+        // The panel changes its height with the coordinate format
+        mPanelView.addOnLayoutChangeListener((view, left, top, right, bottom,
+                oldLeft, oldTop, oldRight, oldBottom) -> {
+            if (bottom - top != oldBottom - oldTop) updateMapPadding();
+        });
 
         return v;
+    }
+
+    private static void configureHttp() {
+        if (sHttpConfigured) return;
+        sHttpConfigured = true;
+        HttpRequestUtil.setOkHttpClient(new OkHttpClient.Builder()
+                .addNetworkInterceptor(chain -> chain.proceed(chain.request().newBuilder()
+                        .header("User-Agent", USER_AGENT)
+                        .build()))
+                .build());
+    }
+
+    private void onMapReady(MapLibreMap map) {
+        mMap = map;
+
+        final float density = getResources().getDisplayMetrics().density;
+        map.getUiSettings().setLogoEnabled(false);
+        // The attribution is always visible in a separate view
+        map.getUiSettings().setAttributionEnabled(false);
+        map.getUiSettings().setTiltGesturesEnabled(false);
+        map.getUiSettings().setCompassGravity(Gravity.TOP | Gravity.LEFT);
+        map.getUiSettings().setCompassMargins((int)(8*density), (int)(8*density), 0, 0);
+
+        map.addOnCameraMoveListener(this::updateScaleBar);
+        map.addOnCameraIdleListener(this::updateScaleBar);
+        map.addOnMoveListener(new MapLibreMap.OnMoveListener() {
+            @Override
+            public void onMoveBegin(MoveGestureDetector detector) {
+                setFollow(false);
+            }
+
+            @Override
+            public void onMove(MoveGestureDetector detector) {
+            }
+
+            @Override
+            public void onMoveEnd(MoveGestureDetector detector) {
+            }
+        });
+
+        updateMapPadding();
+        loadMapPreferences();
+        if (mLastPosition != null) moveToPosition();
     }
 
     @Override
     public void onStart() {
         super.onStart();
+        mMapView.onStart();
 
-        // XXX
         mStreamStatusUpdateTimer = new Timer();
         mStreamStatusUpdateTimer.scheduleAtFixedRate(
                 new TimerTask() {
-                    Runnable updateStatusRunnable = new Runnable() {
-                        @Override
-                        public void run() {
-                            MapFragment.this.updateStatus();
-                        }
-                    };
+                    final Runnable updateStatusRunnable = MapFragment.this::updateStatus;
                     @Override
                     public void run() {
                         Activity a = getActivity();
                         if (a == null) return;
                         a.runOnUiThread(updateStatusRunnable);
                     }
-                }, 200, 2500);
+                }, 200, UPDATE_PERIOD_MS);
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        mMapView.onResume();
     }
 
     @Override
     public void onPause() {
-        super.onPause();
         saveMapPreferences();
-        mMyLocationOverlay.disableMyLocation();
-        mCompassOverlay.disableCompass();
+        mMapView.onPause();
+        super.onPause();
+    }
+
+    @Override
+    public void onStop() {
+        mStreamStatusUpdateTimer.cancel();
+        mStreamStatusUpdateTimer = null;
+        mMapView.onStop();
+        super.onStop();
+    }
+
+    @Override
+    public void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        if (mMapView != null) mMapView.onSaveInstanceState(outState);
+    }
+
+    @Override
+    public void onLowMemory() {
+        super.onLowMemory();
+        if (mMapView != null) mMapView.onLowMemory();
+    }
+
+    @Override
+    public void onDestroyView() {
+        mTrack.detach();
+        mMap = null;
+        mMapView.onDestroy();
+        mMapView = null;
+        super.onDestroyView();
     }
 
     @Override
@@ -225,101 +264,27 @@ public class MapFragment extends Fragment {
     @Override
     public void onPrepareOptionsMenu(Menu menu) {
         super.onPrepareOptionsMenu(menu);
-        final int checked;
-
-        if (mMapView == null) return;
-
-        final String providerName = getTileSourceName();
-        if (MAP_MODE_BING_AERIAL.equals(providerName)) {
-            checked = R.id.menu_map_mode_bing_aerial;
-        }else if (MAP_MODE_BING_ROAD.equals(providerName)) {
-            checked = R.id.menu_map_mode_bing_road;
-        }else if (GeoportailLayer.CADASTRALPARCELS.getLayer().equals(providerName)) {
-            checked = R.id.menu_map_mode_geoportail_cadastral;
-        }else if (GeoportailLayer.MAPS.getLayer().equals(providerName)) {
-            checked = R.id.menu_map_mode_geoportail_map;
-        }else if (GeoportailLayer.ORTHOIMAGE.getLayer().equals(providerName)) {
-            checked = R.id.menu_map_mode_geoportail_orthoimages;
-        }
-        else {
-            checked = R.id.menu_map_mode_osm;
-        }
-
-        menu.findItem(checked).setChecked(true);
-    }
-
-    @Override
-    public void onResume() {
-        super.onResume();
-        loadMapPreferences();
-        mMyLocationOverlay.enableMyLocation(mMyLocationProvider);
-        mMyLocationOverlay.enableFollowLocation();
-        mCompassOverlay.enableCompass(this.mCompassOverlay.getOrientationProvider());
-    }
-
-    @Override
-    public void onStop() {
-        super.onStop();
-        //mPathOverlay.clearPath();
-        mStreamStatusUpdateTimer.cancel();
-        mStreamStatusUpdateTimer = null;
-    }
-
-    @Override
-    public void onDestroyView() {
-        super.onDestroyView();
-        mMapView = null;
-        mPathOverlay = null;
-        mMyLocationOverlay = null;
-        mCompassOverlay = null;
-        mScaleBarOverlay = null;
-       // ButterKnife.reset(this);
+        menu.findItem(mMapMode.mMenuId).setChecked(true);
     }
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-
-        final String tileSource;
-
-        switch (item.getItemId()) {
-        case R.id.menu_map_mode_osm:
-            tileSource = OSM_TILE_SOURCE.name();
-            break;
-        case R.id.menu_map_mode_bing_aerial:
-            tileSource = MAP_MODE_BING_AERIAL;
-            break;
-        case R.id.menu_map_mode_bing_road:
-            tileSource = MAP_MODE_BING_ROAD;
-            break;
-        case R.id.menu_map_mode_geoportail_cadastral:
-            tileSource = GeoportailLayer.CADASTRALPARCELS.getLayer();
-            break;
-        case R.id.menu_map_mode_geoportail_orthoimages:
-            tileSource = GeoportailLayer.ORTHOIMAGE.getLayer();
-            break;
-        case R.id.menu_map_mode_geoportail_map:
-            tileSource = GeoportailLayer.MAPS.getLayer();
-            break;
-        default:
-            return super.onOptionsItemSelected(item);
+        for (MapMode mode : MapMode.values()) {
+            if (mode.mMenuId == item.getItemId()) {
+                setMapMode(mode);
+                return true;
+            }
         }
-
-        setTileSource(tileSource);
-
-        return true;
+        return super.onOptionsItemSelected(item);
     }
 
     void updateStatus() {
-        MainActivity ma;
-        RtkNaviService rtks;
-        int serverStatus;
+        final MainActivity ma = (MainActivity)getActivity();
+        final int serverStatus;
 
-        // XXX
-        ma = (MainActivity)getActivity();
+        if (ma == null || mMapView == null) return;
 
-        if (ma == null) return;
-
-        rtks = ma.getRtkService();
+        final RtkNaviService rtks = ma.getRtkService();
         if (rtks == null) {
             serverStatus = RtkServerStreamStatus.STATE_CLOSE;
             mStreamStatus.clear();
@@ -327,155 +292,116 @@ public class MapFragment extends Fragment {
             rtks.getStreamStatus(mStreamStatus);
             rtks.getRtkStatus(mRtkStatus);
             serverStatus = rtks.getServerStatus();
-            appendSolutions(rtks.readSolutionBuffer());
-            mMyLocationProvider.setStatus(mRtkStatus, !mMapView.isAnimating());
+            mTrack.addSolutions(rtks.readSolutionBuffer());
+            updatePosition(mRtkStatus.getSolution());
             mGTimeView.setTime(mRtkStatus.getSolution().getTime());
-            mSolutionView.setStats(mRtkStatus,
-                    serverStatus != RtkServerStreamStatus.STATE_CLOSE);
-            zoomToFirstPosition();
         }
+        mSolutionView.setStats(mRtkStatus,
+                serverStatus != RtkServerStreamStatus.STATE_CLOSE);
 
         requireNonNull(mStreamStatus.mMsg);
 
         mStreamIndicatorsView.setStats(mStreamStatus, serverStatus);
     }
 
-    /** The very first time the map shows the whole world */
-    private void zoomToFirstPosition() {
-        if (mInitialZoomDone || mMyLocationProvider.getLastKnownLocation() == null) return;
-        mInitialZoomDone = true;
-        if (mMapView.getZoomLevel() < MIN_USEFUL_ZOOM) {
-            mMapView.getController().setZoom(DEFAULT_ZOOM);
+    private void updatePosition(Solution solution) {
+        final Position3d pos;
+        final double accuracy;
+        final SolutionStatus status;
+
+        if (MainActivity.getDemoModeLocation().isInDemoMode() && RtkNaviService.mbStarted) {
+            pos = MainActivity.getDemoModeLocation().getPosition();
+            if (pos == null) return;
+            accuracy = 0;
+            status = SolutionStatus.INTERNAL;
+        }else {
+            status = solution.getSolutionStatus();
+            if (status == SolutionStatus.NONE) return;
+            pos = RtkCommon.ecef2pos(solution.getPosition());
+            // The same value as in the solution panel
+            accuracy = SolutionView.computeHRMS(RtkCommon.covenu(
+                    pos.getLat(), pos.getLon(), solution.getQrMatrix()).getValues());
         }
+
+        final double lat = Math.toDegrees(pos.getLat());
+        final double lon = Math.toDegrees(pos.getLon());
+        mLastPosition = new LatLng(lat, lon);
+        mTrack.setPosition(lat, lon, accuracy, status);
+        if (mFollow) moveToPosition();
+    }
+
+    private void setFollow(boolean follow) {
+        mFollow = follow;
+        mFollowButton.setVisibility(follow ? View.GONE : View.VISIBLE);
+    }
+
+    private void moveToPosition() {
+        if (mMap == null || mLastPosition == null) return;
+        if (mMap.getCameraPosition().zoom < MIN_USEFUL_ZOOM) {
+            mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(mLastPosition, DEFAULT_ZOOM));
+        }else {
+            mMap.moveCamera(CameraUpdateFactory.newLatLng(mLastPosition));
+        }
+    }
+
+    /** The center of the map is in the middle of the part above the panel */
+    private void updateMapPadding() {
+        if (mMap == null) return;
+        mMap.setPadding(0, mStreamIndicatorsView.getTop(), 0, mPanelView.getHeight());
+        if (mFollow) moveToPosition();
+    }
+
+    private void updateScaleBar() {
+        if (mMap == null || mMapView == null) return;
+        final float y = mMapView.getHeight() / 2f;
+        final float width = mMapView.getWidth();
+        if (width <= 0) return;
+        final LatLng left = mMap.getProjection().fromScreenLocation(new PointF(0, y));
+        final LatLng right = mMap.getProjection().fromScreenLocation(new PointF(width, y));
+        mScaleBarView.setMetersPerPixel(SolutionTrack.distance(
+                left.getLatitude(), left.getLongitude(),
+                right.getLatitude(), right.getLongitude()) / width);
+    }
+
+    private void setMapMode(MapMode mode) {
+        mMapMode = mode;
+        mAttributionView.setText(mode.mAttributionId);
+        if (mMap == null) return;
+        mTrack.detach();
+        mMap.setStyle(new Style.Builder().fromUri(mode.mStyleUri), style -> {
+            if (mMap != null) mTrack.attach(style);
+        });
     }
 
     private void saveMapPreferences() {
-
+        // Do not overwrite the settings before they are loaded
+        if (mMap == null) return;
+        final CameraPosition camera = mMap.getCameraPosition();
+        if (camera.target == null) return;
         getActivity()
-            .getSharedPreferences(SHARED_PREFS_NAME,Context.MODE_PRIVATE)
+            .getSharedPreferences(SHARED_PREFS_NAME, Context.MODE_PRIVATE)
             .edit()
-            .putString(PREFS_TITLE_SOURCE, getTileSourceName())
-            .putInt(PREFS_SCROLL_X, mMapView.getScrollX())
-            .putInt(PREFS_SCROLL_Y, mMapView.getScrollY())
-            .putInt(PREFS_ZOOM_LEVEL, mMapView.getZoomLevel())
-            .commit();
-
+            .putString(PREFS_MAP_MODE, mMapMode.name())
+            .putString(PREFS_LATITUDE, Double.toString(camera.target.getLatitude()))
+            .putString(PREFS_LONGITUDE, Double.toString(camera.target.getLongitude()))
+            .putString(PREFS_ZOOM, Double.toString(camera.zoom))
+            .apply();
     }
 
     private void loadMapPreferences() {
-        SharedPreferences prefs = getActivity().getSharedPreferences(SHARED_PREFS_NAME, Context.MODE_PRIVATE);
+        final SharedPreferences prefs = getActivity().getSharedPreferences(
+                SHARED_PREFS_NAME, Context.MODE_PRIVATE);
 
-        final String tileSourceName = prefs.getString(PREFS_TITLE_SOURCE, OSM_TILE_SOURCE.name());
-        setTileSource(tileSourceName);
-
-        mMapView.getController().setZoom(prefs.getInt(PREFS_ZOOM_LEVEL, 1));
-
-        mMapView.scrollTo(
-                prefs.getInt(PREFS_SCROLL_X, 0),
-                prefs.getInt(PREFS_SCROLL_Y, 0)
-                );
+        MapMode mode = MapMode.OPENFREEMAP;
+        try {
+            mode = MapMode.valueOf(prefs.getString(PREFS_MAP_MODE, mode.name()));
+            mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(new LatLng(
+                    Double.parseDouble(prefs.getString(PREFS_LATITUDE, "0")),
+                    Double.parseDouble(prefs.getString(PREFS_LONGITUDE, "0"))),
+                    Double.parseDouble(prefs.getString(PREFS_ZOOM, "1"))));
+        }catch (IllegalArgumentException e) {
+            e.printStackTrace();
+        }
+        setMapMode(mode);
     }
-
-    private void setTileSource(String name) {
-        ITileSource tileSource;
-
-        if (MAP_MODE_BING_AERIAL.equals(name)) {
-            tileSource = mBingAerialTileSource;
-        }else if (MAP_MODE_BING_ROAD.equals(name)) {
-            tileSource = mBingRoadTileSource;
-        }else if (GeoportailLayer.CADASTRALPARCELS.getLayer().equals(name)) {
-            tileSource = mGeoportailCadastralTileSource;
-        }else if (GeoportailLayer.MAPS.getLayer().equals(name)) {
-            tileSource = mGeoportailMapTileSource;
-        }else if (GeoportailLayer.ORTHOIMAGE.getLayer().equals(name)) {
-            tileSource = mGeoportailOrthoimageTileSource;
-        }else {
-            tileSource = OSM_TILE_SOURCE;
-        }
-
-        if (!tileSource.equals(mMapView.getTileProvider().getTileSource())) {
-            mMapView.setTileSource(tileSource);
-        }
-        mAttributionView.setVisibility(tileSource == OSM_TILE_SOURCE ? View.VISIBLE : View.GONE);
-    }
-
-    private String getTileSourceName() {
-        final ITileSource provider = mMapView.getTileProvider().getTileSource();
-
-        if (MAP_MODE_BING.equals(provider.name())) {
-            if (BingMapTileSource.IMAGERYSET_ROAD.equals(((BingMapTileSource)provider).getStyle())) {
-                return MAP_MODE_BING_ROAD;
-            }else {
-                return MAP_MODE_BING_AERIAL;
-            }
-        }else {
-            return provider.name();
-        }
-    }
-
-    private void appendSolutions(Solution solutions[]) {
-        mPathOverlay.addSolutions(solutions);
-    }
-
-    MyLocationProvider mMyLocationProvider = new MyLocationProvider();
-
-    static class MyLocationProvider implements IMyLocationProvider {
-
-        private Location mLastLocation = new Location("");
-        private boolean mLocationKnown = false;
-        private IMyLocationConsumer mConsumer;
-
-        @Override
-        public boolean startLocationProvider(
-                IMyLocationConsumer myLocationConsumer) {
-            mConsumer = myLocationConsumer;
-            return true;
-        }
-
-        @Override
-        public void stopLocationProvider() {
-            mConsumer = null;
-        }
-
-        @Override
-        public Location getLastKnownLocation() {
-            return mLocationKnown ? mLastLocation : null;
-        }
-
-        private void setSolution(Solution s, boolean notifyConsumer) {
-            Position3d pos;
-            if (MainActivity.getDemoModeLocation().isInDemoMode() && RtkNaviService.mbStarted) {
-                pos=MainActivity.getDemoModeLocation().getPosition();
-                if (pos == null)
-                    return;
-            }else{
-                if (s.getSolutionStatus() == SolutionStatus.NONE) {
-                    return;
-                }
-                pos = RtkCommon.ecef2pos(s.getPosition());
-            }
-
-
-            mLastLocation.setTime(s.getTime().getUtcTimeMillis());
-            mLastLocation.setLatitude(Math.toDegrees(pos.getLat()));
-            mLastLocation.setLongitude(Math.toDegrees(pos.getLon()));
-            mLastLocation.setAltitude(pos.getHeight());
-
-            mLocationKnown = true;
-            if (mConsumer != null) {
-                if (notifyConsumer) {
-                    mConsumer.onLocationChanged(mLastLocation, this);
-                }else {
-                    // XXX
-                    if (DBG) Log.v(TAG, "onLocationChanged() skipped while animating");
-                }
-            }
-        }
-
-        public void setStatus(RtkControlResult status, boolean notifyConsumer) {
-            setSolution(status.getSolution(), notifyConsumer);
-        }
-
-    };
-
 }

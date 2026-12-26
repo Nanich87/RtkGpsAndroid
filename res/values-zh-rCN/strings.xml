@@ -22,11 +22,6 @@
   <string name="menu_about">关于</string>
   <string name="menu_map_mode">地图模式</string>
   <string name="menu_map_mode_osm">OpenStreetMap</string>
-  <string name="menu_map_mode_bing_aerial">Bing航拍图</string>
-  <string name="menu_map_mode_bing_road">Bing导航图</string>
-  <string name="menu_map_mode_geoportail_map">Geoportail地图</string>
-  <string name="menu_map_mode_geoportail_cadastral">Geoportail地面图</string>
-  <string name="menu_map_mode_geoportail_orthoimages">Geoportail航拍图</string>
   <string name="local_service_started">本地服务已启动</string>
   <string name="local_service_stopped">本地服务已停止</string>
   <string name="local_service_label">RtkGps</string>

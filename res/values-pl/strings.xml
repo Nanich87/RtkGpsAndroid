@@ -22,11 +22,6 @@
   <string name="menu_about">O...</string>
   <string name="menu_map_mode">Typ mapy</string>
   <string name="menu_map_mode_osm">OpenStreetMap</string>
-  <string name="menu_map_mode_bing_aerial">Lotnicza Bing</string>
-  <string name="menu_map_mode_bing_road">Drogowa Bing</string>
-  <string name="menu_map_mode_geoportail_map">Mapa Geoportail</string>
-  <string name="menu_map_mode_geoportail_cadastral">Działka gruntowa Geoportail</string>
-  <string name="menu_map_mode_geoportail_orthoimages">Lotnicza Geoportail</string>
   <string name="local_service_started">Usługa rozpoczęta</string>
   <string name="local_service_stopped">Usługa zatrzymana</string>
   <string name="local_service_label">RtkGps</string>

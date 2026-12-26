@@ -22,11 +22,6 @@
   <string name="menu_about">Über</string>
   <string name="menu_map_mode">Kartenmodus</string>
   <string name="menu_map_mode_osm">OpenStreetMap</string>
-  <string name="menu_map_mode_bing_aerial">Bing Luftbild</string>
-  <string name="menu_map_mode_bing_road">Bing Straßenkarte</string>
-  <string name="menu_map_mode_geoportail_map">Geoportail Karte</string>
-  <string name="menu_map_mode_geoportail_cadastral">Geoportail Kataster</string>
-  <string name="menu_map_mode_geoportail_orthoimages">Geoportail Luftbild</string>
   <string name="local_service_started">Lokaler Dienst gestartet</string>
   <string name="local_service_stopped">Lokaler Dienst gestoppt</string>
   <string name="local_service_label">RtkGps</string>
