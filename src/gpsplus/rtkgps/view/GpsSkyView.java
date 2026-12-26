@@ -35,7 +35,11 @@ public class GpsSkyView extends View {
     private static final float SAT_RING_WIDTH = 3.0f;
 
     /** Drawn over the flags of satellites that are not used */
-    private static final int COLOR_NOT_VALID_SHADE = Color.argb(0xa0, 0, 0, 0);
+    private static final int COLOR_NOT_VALID_SHADE = Color.argb(0x70, 0, 0, 0);
+
+    private static final int COLOR_GRID = Color.rgb(0xa0, 0xa0, 0xa0);
+
+    private static final int COLOR_TEXT = Color.rgb(0xf0, 0xf0, 0xf0);
 
     static final int COLOR_NOT_VALID_SAT = Color.LTGRAY;
 
@@ -88,12 +92,12 @@ public class GpsSkyView extends View {
         mBand = BAND_L1;
 
         mGridStrokePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        mGridStrokePaint.setColor(Color.DKGRAY);
+        mGridStrokePaint.setColor(COLOR_GRID);
         mGridStrokePaint.setStyle(Paint.Style.STROKE);
         mGridStrokePaint.setStrokeWidth(density);
 
         mSkyTextPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FAKE_BOLD_TEXT_FLAG);
-        mSkyTextPaint.setColor(Color.LTGRAY);
+        mSkyTextPaint.setColor(COLOR_TEXT);
         mSkyTextPaint.setTextSize(mGridTextSize);
         mSkyTextPaint.setTextAlign(Paint.Align.CENTER);
 
