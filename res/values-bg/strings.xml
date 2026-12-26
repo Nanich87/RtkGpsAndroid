@@ -273,8 +273,8 @@
     </string-array>
     <string name="procopt_navigation_system_title">Навигационни системи</string>
     <string name="procopt_navigation_system_dialog_title">Избери навигационни системи</string>
-    <string name="procopt_elevation_mask_title">Минимална елевация (°)</string>
-    <string name="procopt_elevation_mask_dialog_title">Избери минимална елевация (°)</string>
+    <string name="procopt_elevation_mask_title">Мин. ъгъл над хоризонта (°)</string>
+    <string name="procopt_elevation_mask_dialog_title">Избери мин. ъгъл над хоризонта (°)</string>
     <string-array name="procopt_elevation_mask_entries">
         <item>0</item>
         <item>5</item>
@@ -355,7 +355,7 @@
     <string name="procopt_ambiguity_resolution_sub_preference_title">Целочислени неопределености</string>
     <string name="procopt_min_ratio_to_fix_ambiguity_title">Минимално ratio за Fixed</string>
     <string name="procopt_min_lock_to_fix_ambiguity_title">Минимално следене за Fixed</string>
-    <string name="procopt_min_elevation_to_fix_ambiguity_title">Минимална елевация за Fixed</string>
+    <string name="procopt_min_elevation_to_fix_ambiguity_title">Мин. ъгъл за Fixed (°)</string>
     <string name="procopt_max_pos_var_ambiguity_title">Макс. дисперсия за Fixed</string>
     <string name="procopt_number_of_ar_iterations_title">Макс. брой AR итерации</string>
     <string name="procopt_number_of_filter_iterations_title">Итерации на филтъра</string>
@@ -420,7 +420,7 @@
         <item>1</item>
     </string-array>
     <string name="procopt_armin_fix_ambiguity_title">Брой Fixed преди задържане</string>
-    <string name="procopt_min_elevation_to_hold_ambiguity_title">Мин. елевация за задържане</string>
+    <string name="procopt_min_elevation_to_hold_ambiguity_title">Мин. ъгъл за задържане (°)</string>
     <string name="procopt_outage_to_reset_ambiguity_title">Нулиране след прекъсване</string>
     <string name="procopt_slip_threshold_title">Праг за скок на фазата (m)</string>
     <string name="procopt_max_age_of_diff_s_title">Възраст на корекциите (s)</string>
