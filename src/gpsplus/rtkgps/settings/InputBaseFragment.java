@@ -122,7 +122,8 @@ public class InputBaseFragment extends InputRoverFragment {
         lat = Double.valueOf(prefs.getString(KEY_TRANSMIT_GPGGA_LAT, "0"));
         lon = Double.valueOf(prefs.getString(KEY_TRANSMIT_GPGGA_LON, "0"));
 
-        stream.setTransmitNmeaPosition(type, RtkCommon.pos2ecef(lat,lon,0,null));
+        stream.setTransmitNmeaPosition(type, RtkCommon.pos2ecef(
+                Math.toRadians(lat), Math.toRadians(lon), 0, null));
 
         return stream;
     }
