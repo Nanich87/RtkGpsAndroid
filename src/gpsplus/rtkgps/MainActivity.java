@@ -20,6 +20,9 @@ import android.os.Environment;
 import android.os.IBinder;
 import android.preference.PreferenceActivity;
 import androidx.legacy.app.ActionBarDrawerToggle;
+import androidx.core.content.ContextCompat;
+import java.util.ArrayList;
+import java.util.List;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.appcompat.app.AlertDialog;
 import android.text.InputType;
@@ -37,7 +40,6 @@ import com.karumi.dexter.Dexter;
 import com.karumi.dexter.listener.multi.DialogOnAnyDeniedMultiplePermissionsListener;
 import com.karumi.dexter.listener.multi.MultiplePermissionsListener;
 
-import butterknife.BindString;
 import butterknife.ButterKnife;
 import butterknife.BindView;
 
@@ -91,9 +93,6 @@ public class MainActivity extends Activity implements OnSharedPreferenceChangeLi
     @BindView(R.id.navdraw_server_switch) Switch mNavDrawerServerSwitch;
     @BindView(R.id.navdraw_ntripcaster_switch) Switch mNavDrawerCasterSwitch;
 
-    @BindString(R.string.permissions_request_title) String permissionTitle;
-    @BindString(R.string.permissions_request_message) String permissionMessage;
-
     private ActionBarDrawerToggle mDrawerToggle;
 
     private int mNavDraverSelectedItem;
@@ -103,27 +102,7 @@ public class MainActivity extends Activity implements OnSharedPreferenceChangeLi
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        MultiplePermissionsListener dialogMultiplePermissionsListener =
-                DialogOnAnyDeniedMultiplePermissionsListener.Builder
-                        .withContext(this)
-                        .withTitle(permissionTitle)
-                        .withMessage(permissionMessage)
-                        .withButtonText(android.R.string.ok)
-                        .build();
-        // New Permissions request for newer Android SDK
-        Dexter.withActivity(this)
-                .withPermissions(
-                        Manifest.permission.ACCESS_NETWORK_STATE,
-                        Manifest.permission.BLUETOOTH,
-                        Manifest.permission.INTERNET,
-                        Manifest.permission.WAKE_LOCK,
-                        Manifest.permission.ACCESS_WIFI_STATE,
-                        Manifest.permission.ACCESS_FINE_LOCATION,
-                        Manifest.permission.ACCESS_COARSE_LOCATION,
-                        Manifest.permission.BLUETOOTH_ADMIN,
-                        Manifest.permission.WRITE_EXTERNAL_STORAGE
-                ).withListener(dialogMultiplePermissionsListener)
-                .check();
+        requestMissingPermissions();
 
         PackageManager m = getPackageManager();
         String s = getPackageName();
@@ -377,6 +356,37 @@ public class MainActivity extends Activity implements OnSharedPreferenceChangeLi
             intent.putExtra(RtkNaviService.EXTRA_POINT_NAME, m_PointName);
             startService(intent);
         }
+    }
+
+    /**
+     * Ask only for the runtime permissions that are really missing. Dexter takes
+     * a location permission granted "while using the app" for denied when it is
+     * checked before the activity is visible.
+     */
+    private void requestMissingPermissions() {
+        final List<String> missing = new ArrayList<String>();
+        for (String permission: new String[] {
+                Manifest.permission.ACCESS_FINE_LOCATION,
+                Manifest.permission.ACCESS_COARSE_LOCATION,
+                Manifest.permission.WRITE_EXTERNAL_STORAGE }) {
+            if (ContextCompat.checkSelfPermission(this, permission)
+                    != PackageManager.PERMISSION_GRANTED) {
+                missing.add(permission);
+            }
+        }
+        if (missing.isEmpty()) return;
+
+        final MultiplePermissionsListener deniedDialog =
+                DialogOnAnyDeniedMultiplePermissionsListener.Builder
+                        .withContext(this)
+                        .withTitle(R.string.permissions_request_title)
+                        .withMessage(R.string.permissions_request_message)
+                        .withButtonText(android.R.string.ok)
+                        .build();
+        Dexter.withActivity(this)
+                .withPermissions(missing)
+                .withListener(deniedDialog)
+                .check();
     }
 
     private void copyAssetsDirToApplicationDirectory(String sourceDir, File destDir) throws FileNotFoundException, IOException
