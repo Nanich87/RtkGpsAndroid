@@ -68,10 +68,11 @@ public class UsbFTDIController extends UsbSerialController {
 
     @Override
     public void attach() throws UsbControllerException {
-        if (ftDev != null) {
-            inputStream = new FTDIInputStream();
-            outputStream = new FTDIOutputStream();
+        if (ftDev == null || !ftDev.isOpen()) {
+            throw new UsbControllerException("FTDI device not opened");
         }
+        inputStream = new FTDIInputStream();
+        outputStream = new FTDIOutputStream();
     }
 
     @Override

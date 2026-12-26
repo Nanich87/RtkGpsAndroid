@@ -149,6 +149,9 @@ public class UsbToRtklib {
 
         private UsbServiceThread mServiceThread;
 
+        /** Name of the last device for which the permission was requested */
+        private String mAskedDevice;
+
         public UsbReceiver(Context pContext) {
 
             this.mContext = pContext;
@@ -171,8 +174,22 @@ public class UsbToRtklib {
             mServiceThread = new UsbServiceThread();
             mServiceThread.start();
 
+            findDevice();
+        }
+
+        /** Uses the connected device, and asks for the permission once per connection */
+        synchronized void findDevice() {
+            if (mServiceThread == null || mServiceThread.getController() != null) return;
+            if (mUsbManager.getDeviceList().isEmpty()) {
+                mAskedDevice = null;
+                return;
+            }
             final UsbDevice d = findSupportedDevice();
-            if (d != null) {
+            if (d == null) return;
+            if (mUsbManager.hasPermission(d)) {
+                onUsbPermissionGranted(d);
+            } else if (!d.getDeviceName().equals(mAskedDevice)) {
+                mAskedDevice = d.getDeviceName();
                 requestPermission(d);
             }
         }
@@ -247,10 +264,6 @@ public class UsbToRtklib {
 
         private void requestPermission(UsbDevice d) {
             if (DBG) Log.d(TAG, "requestPermission() device=" + d.toString());
-            if (mUsbManager.hasPermission(d)) {
-                onUsbPermissionGranted(d);
-                return;
-            }
             final Intent intent =
                     new Intent(ACTION_USB_PERMISSION).setPackage(mContext.getPackageName());
             // The system adds the device and the answer, so the intent has to be mutable
@@ -262,9 +275,7 @@ public class UsbToRtklib {
         void onUsbDeviceAttached(UsbDevice device) {
             if (DBG) Log.d(TAG, "onUsbDeviceAttached() device=" + device.toString());
 
-            if (probeDevice(device) != null) {
-                requestPermission(device);
-            }
+            findDevice();
         }
 
         synchronized void onUsbDeviceDetached(UsbDevice device) {
@@ -281,6 +292,7 @@ public class UsbToRtklib {
 
         synchronized void onUsbPermissionGranted(UsbDevice device) {
             if (DBG) Log.d(TAG, "onUsbPermissionGranted() device=" + device.toString());
+            if (mServiceThread == null) return;
             UsbSerialController controller = mServiceThread.getController();
 
             if (controller != null) return;
@@ -373,6 +385,7 @@ public class UsbToRtklib {
             public synchronized void cancel() {
                 cancelRequested = true;
                 serialControllerSet.open(); // connect() may be waiting for a device
+                notifyAll();
                 mCallbacks.onStopped();
                 if (mUsbController != null) {
                     mUsbController.detach();
@@ -402,11 +415,14 @@ public class UsbToRtklib {
 
             private void connect() throws UsbControllerException, CancelRequestedException {
 
-                serialControllerSet.block();
+                while (!serialControllerSet.block(RECONNECT_TIMEOUT_MS)) findDevice();
 
                 synchronized (UsbReceiver.this) {
                     synchronized (this) {
                         throwIfCancelRequested();
+                        if (mUsbController == null) {
+                            throw new UsbControllerException("Device removed");
+                        }
                         if (DBG)
                             Log.v(
                                     TAG,
@@ -433,6 +449,8 @@ public class UsbToRtklib {
                     } catch (UsbControllerException e) {
                         synchronized (this) {
                             throwIfCancelRequested();
+                            Log.w(TAG, "USB device not opened", e);
+                            setController(null);
                             setState(STATE_RECONNECTING);
                             try {
                                 wait(RECONNECT_TIMEOUT_MS);
@@ -463,7 +481,8 @@ public class UsbToRtklib {
                     }
                 } catch (IOException e) {
                     synchronized (this) {
-                        if (mUsbController != null) mUsbController.detach();
+                        // It can not be opened again, findDevice() makes a new one
+                        setController(null);
                         mInputStream = RtklibLocalSocketThread.DummyInputStream.instance;
                         mOutputStream = RtklibLocalSocketThread.DummyOutputStream.instance;
                         throwIfCancelRequested();
