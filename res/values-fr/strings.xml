@@ -9,7 +9,6 @@
   <string name="menu_settings">Paramètres</string>
   <string name="menu_start_service">Démarrage du service</string>
   <string name="menu_stop_service">Arrêter le service</string>
-  <string name="menu_dropbox">Dropbox</string>
   <string name="menu_tools">Outils</string>
   <string name="menu_select_solution_format">Format de la solution</string>
   <string name="menu_select_gtime_format">Format de l\'heure</string>
@@ -533,10 +532,6 @@
   <string name="ntrip_client_mountpoint_title">Point de montage NTRIP</string>
   <string name="ntrip_client_user_title">Utilisateur NTRIP</string>
   <string name="ntrip_client_password_title">Mot de passe NTRIP</string>
-  <string name="file_syncdropbox_title">Synchronisation vers Dropbox</string>
-  <string name="file_syncdropbox_summary">A besoin d\'un nom de fichier réel (c\'est à dire: ne contenant ne pas de %Y %m...), le fichier sur Dropbox est renommé selon la date de démarrage.</string>
-  <string name="file_zipbeforesync_title">Zipper avant la synchronisation</string>
-  <string name="file_zipbeforesync_summary">Compresser ce fichier avant de l\'envoyer à Dropbox</string>
   <!-- TCP client stream preferences -->
   <string name="tcp_client_host_title">Hôte</string>
   <string name="tcp_client_port_title">Port</string>

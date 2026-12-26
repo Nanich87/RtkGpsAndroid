@@ -30,14 +30,6 @@ import android.util.Log;
 import android.widget.Toast;
 import butterknife.BindString;
 
-//import com.dropbox.sync.android.DbxAccountManager;
-//import com.dropbox.sync.android.DbxException;
-//import com.dropbox.sync.android.DbxException.Unauthorized;
-//import com.dropbox.sync.android.DbxFile;
-//import com.dropbox.sync.android.DbxFileSystem;
-//import com.dropbox.sync.android.DbxPath;
-//import com.dropbox.sync.android.DbxPath.InvalidPathException;
-
 import com.karumi.dexter.Dexter;
 import com.karumi.dexter.listener.single.DialogOnDeniedPermissionListener;
 import com.karumi.dexter.listener.single.PermissionListener;
@@ -77,44 +69,6 @@ import java.util.Locale;
 public class RtkNaviService extends IntentService implements LocationListener {
 
     private String m_pointName = "POINT";
-
-    private class dpFile {
-        private String localFilenameWithPath;
-        private String remoteFilename;
-
-        public dpFile(String localFilenameWithPath, String remoteFilename) {
-            super();
-            this.localFilenameWithPath = localFilenameWithPath;
-            this.remoteFilename = remoteFilename;
-        }
-
-        @SuppressWarnings("unused")
-        public dpFile(String filename) {
-            super();
-            this.localFilenameWithPath = filename;
-            File _file = new File(filename);
-            this.remoteFilename = _file.getName();
-        }
-
-        public String getLocalFilenameWithPath() {
-            return localFilenameWithPath;
-        }
-
-        @SuppressWarnings("unused")
-        public void setLocalFilenameWithPath(String localFilenameWithPath) {
-            this.localFilenameWithPath = localFilenameWithPath;
-        }
-
-        public String getRemoteFilename() {
-            return remoteFilename;
-        }
-
-        @SuppressWarnings("unused")
-        public void setRemoteFilename(String remoteFilename) {
-            this.remoteFilename = remoteFilename;
-        }
-
-    }
 
     public RtkNaviService() {
         super(RtkNaviService.class.getSimpleName());
@@ -156,7 +110,6 @@ public class RtkNaviService extends IntentService implements LocationListener {
     private boolean mBoolLocationServiceIsConnected = false;
     private boolean mBoolMockLocationsPref = false;
     private Location mLocationPrec = null;
-    private long mLStartingTime = 0;
     private boolean mBoolGenerateGPXTrace = false;
     private GPXTrace mGpxTrace = null;
     private long mLProcessingCycle = 5;
@@ -420,7 +373,6 @@ public class RtkNaviService extends IntentService implements LocationListener {
 
         mRtkServer.setServerSettings(settings);
 
-        mLStartingTime = System.currentTimeMillis();
         if (!mRtkServer.start()) {
             Log.e(TAG, "rtkSrvStart() error");
             return;
@@ -515,7 +467,6 @@ public class RtkNaviService extends IntentService implements LocationListener {
         }
         stop();
         finalizeGpxTrace();
-//        syncDropbox();
         stopSelf();
     }
 
@@ -534,133 +485,6 @@ public class RtkNaviService extends IntentService implements LocationListener {
         }
     }
 
-    private String getZipFilename(String filename)
-    {
-        return filename+".zip";
-    }
-/*
-    private String insertDateTimeInDropboxFilename(String file)
-    {
-        File _file = new File(file);
-        if (!file.contains("%Y") && !file.contains("%m")
-                && !file.contains("%d")
-                && !file.contains("%h")
-                && !file.contains("%M")
-                && !file.contains("%S"))
-        {
-            SimpleDateFormat sdtFormat = new SimpleDateFormat("yyyyMMddHHmmss");
-            sdtFormat.setTimeZone(TimeZone.getTimeZone("GMT"));
-            Date dt = new Date(mLStartingTime);
-            String szDate = sdtFormat.format(dt);
-            int dotposition= _file.getName().lastIndexOf(".");
-            String remoteFileName = _file.getName().substring(0, dotposition)+"-"+szDate+"."+_file.getName().substring(dotposition + 1, _file.getName().length());
-            return remoteFileName;
-        }else{
-            return _file.getName();
-        }
-    }
-
-    private void addToDropboxIfNeeded(SharedPreferences prefs, ArrayList<dpFile> alDropboxed, String file)
-    {
-        if(prefs.getBoolean(StreamFileClientFragment.KEY_SYNCDROPBOX, false)
-                && prefs.getBoolean(StreamFileClientFragment.KEY_ENABLE, false))
-            {
-                if (prefs.getBoolean(StreamFileClientFragment.KEY_ZIPBEFORESYNCING, false))
-                {
-                    String[] _files = {file};
-                    String zipFileName = getZipFilename(file);
-                    ZipHelper.zip(_files, zipFileName);
-                    String fileName = insertDateTimeInDropboxFilename(zipFileName);
-                    alDropboxed.add(new dpFile(zipFileName,fileName));
-                }else{
-                    alDropboxed.add(new dpFile(file,insertDateTimeInDropboxFilename(file)));
-                }
-            }
-    }
-    private void syncDropbox()
-    {
-        DbxAccountManager mDbxAcctMgr;
-        mDbxAcctMgr = DbxAccountManager.getInstance(getApplicationContext(), MainActivity.APP_KEY, MainActivity.APP_SECRET);
-        if (mDbxAcctMgr.hasLinkedAccount())
-        {
-            ArrayList<dpFile> alDropboxed = new ArrayList<dpFile>();
-            //Log rover
-            if ( mRtkServer.getServerSettings().getLogRover().getType() == StreamType.FILE)
-                {
-                SharedPreferences prefs= this.getBaseContext().getSharedPreferences(LogRoverFragment.SHARED_PREFS_NAME, 0);
-                addToDropboxIfNeeded(prefs, alDropboxed, mRtkServer.getServerSettings().getLogRover().getPath());
-                }
-            //Log base
-            if ( mRtkServer.getServerSettings().getLogBase().getType() == StreamType.FILE)
-            {
-                SharedPreferences prefs= this.getBaseContext().getSharedPreferences(LogBaseFragment.SHARED_PREFS_NAME, 0);
-                addToDropboxIfNeeded(prefs, alDropboxed, mRtkServer.getServerSettings().getLogBase().getPath());
-            }
-            //Solution 1
-            if ( mRtkServer.getServerSettings().getOutputSolution1().getType() == StreamType.FILE)
-            {
-                SharedPreferences prefs= this.getBaseContext().getSharedPreferences(OutputSolution1Fragment.SHARED_PREFS_NAME, 0);
-                addToDropboxIfNeeded(prefs, alDropboxed, mRtkServer.getServerSettings().getOutputSolution1().getPath());
-            }
-            //Solution 2
-            if ( mRtkServer.getServerSettings().getOutputSolution2().getType() == StreamType.FILE)
-            {
-                SharedPreferences prefs= this.getBaseContext().getSharedPreferences(OutputSolution2Fragment.SHARED_PREFS_NAME, 0);
-                addToDropboxIfNeeded(prefs, alDropboxed, mRtkServer.getServerSettings().getOutputSolution2().getPath());
-            }
-            //GPX Trace (not zippable)
-            SharedPreferences prefs= this.getBaseContext().getSharedPreferences(OutputGPXTraceFragment.SHARED_PREFS_NAME, 0);
-            if((prefs.getBoolean(OutputGPXTraceFragment.KEY_SYNCDROPBOX, false))
-                    && (prefs.getBoolean(OutputGPXTraceFragment.KEY_ENABLE, false))
-                    && (mGpxTrace != null))
-                {
-                    String szFilename = prefs.getString(OutputGPXTraceFragment.KEY_FILENAME, "");
-                    if (szFilename.length()>0)
-                    {
-                        String szPath = MainActivity.getFileStorageDirectory() + File.separator + szFilename;
-                        alDropboxed.add(new dpFile(szPath,insertDateTimeInDropboxFilename(szFilename)));
-                    }
-
-                }
-
-             for(int i=0;i<alDropboxed.size();i++)
-             {
-                 String szCurrentPath = alDropboxed.get(i).getLocalFilenameWithPath();
-
-                            if (!szCurrentPath.contains("%Y") && !szCurrentPath.contains("%m")
-                                    && !szCurrentPath.contains("%d")
-                                    && !szCurrentPath.contains("%h")
-                                    && !szCurrentPath.contains("%M")
-                                    && !szCurrentPath.contains("%S"))
-                            {
-                                DbxFileSystem dbxFs;
-                                try {
-                                    dbxFs = DbxFileSystem.forAccount(mDbxAcctMgr.getLinkedAccount());
-                                    File f = new File(szCurrentPath);
-                                    String remoteFileName = alDropboxed.get(i).getRemoteFilename();
-                                    DbxFile remoteFile = dbxFs.create(new DbxPath(remoteFileName));
-                                    remoteFile.writeFromExistingFile(f, false);
-                                    remoteFile.close();
-                                } catch (Unauthorized e) {
-                                    // TODO Auto-generated catch block
-                                    e.printStackTrace();
-                                } catch (InvalidPathException e) {
-                                    // TODO Auto-generated catch block
-                                    e.printStackTrace();
-                                } catch (DbxException e) {
-                                    // TODO Auto-generated catch block
-                                    e.printStackTrace();
-                                } catch (IOException e) {
-                                    // TODO Auto-generated catch block
-                                    e.printStackTrace();
-                                }
-
-                                Log.i(TAG, "Sync to dropbox: "+szCurrentPath);
-                            }
-             }
-        }
-    }
-*/
     private void stop() {
         stopForeground(true);
         if (mCpuLock.isHeld()) mCpuLock.release();

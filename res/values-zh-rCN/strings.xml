@@ -9,7 +9,6 @@
   <string name="menu_settings">设置</string>
   <string name="menu_start_service">启动服务</string>
   <string name="menu_stop_service">停止服务</string>
-  <string name="menu_dropbox">Dropbox</string>
   <string name="menu_tools">工具</string>
   <string name="menu_select_solution_format">选择解算结果的格式</string>
   <string name="menu_select_gtime_format">选择时间格式</string>
@@ -533,10 +532,6 @@
   <string name="ntrip_client_mountpoint_title">NTRIP 挂载点</string>
   <string name="ntrip_client_user_title">NTRIP 用户名</string>
   <string name="ntrip_client_password_title">NTRIP 密码</string>
-  <string name="file_syncdropbox_title">同步到 Dropbox</string>
-  <string name="file_syncdropbox_summary">需要一个绝对文件名（即：不能包含%Y %m...）,Dropbox上的文件将会根据起始日期被重命名</string>
-  <string name="file_zipbeforesync_title">同步前压缩文件</string>
-  <string name="file_zipbeforesync_summary">发送到Dropbox前压缩文件</string>
   <!-- TCP client stream preferences -->
   <string name="tcp_client_host_title">IP地址</string>
   <string name="tcp_client_port_title">端口</string>

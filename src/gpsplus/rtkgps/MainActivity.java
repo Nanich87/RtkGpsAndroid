@@ -41,8 +41,6 @@ import com.karumi.dexter.listener.multi.MultiplePermissionsListener;
 import butterknife.ButterKnife;
 import butterknife.BindView;
 
-// import com.dropbox.sync.android.DbxAccountManager;
-
 import gpsplus.ntripcaster.NTRIPCaster;
 import gpsplus.rtkgps.settings.NTRIPCasterSettingsFragment;
 import gpsplus.rtkgps.settings.ProcessingOptions1Fragment;
@@ -64,7 +62,6 @@ import javax.annotation.Nonnull;
 public class MainActivity extends Activity implements OnSharedPreferenceChangeListener{
 
     private static final boolean DBG = BuildConfig.DEBUG & true;
-//    public static final int REQUEST_LINK_TO_DBX = 2654;
     static final String TAG = MainActivity.class.getSimpleName();
 
     /**
@@ -72,10 +69,7 @@ public class MainActivity extends Activity implements OnSharedPreferenceChangeLi
      * current dropdown position.
      */
     private static final String STATE_SELECTED_NAVIGATION_ITEM = "selected_navigation_item";
-    public static final String APP_KEY = "6ffqsgh47v9y5dc";
-    public static final String APP_SECRET = "hfmsbkv4ktyl60h";
     public static final String RTKGPS_CHILD_DIRECTORY = "RtkGps/";
-//    private DbxAccountManager mDbxAcctMgr;
 
     RtkNaviService mRtkService;
     boolean mRtkServiceBound = false;
@@ -121,8 +115,6 @@ public class MainActivity extends Activity implements OnSharedPreferenceChangeLi
             // TODO Auto-generated catch block
             e.printStackTrace();
         }
-
-//        mDbxAcctMgr = DbxAccountManager.getInstance(getApplicationContext(), APP_KEY, APP_SECRET);
 
         mDemoModeLocation = new DemoModeLocation(this.getApplicationContext());
 
@@ -271,10 +263,6 @@ public class MainActivity extends Activity implements OnSharedPreferenceChangeLi
         menu.findItem(R.id.menu_stop_service).setVisible(serviceActive);
         menu.findItem(R.id.menu_add_point).setVisible(serviceActive);
         menu.findItem(R.id.menu_tools).setVisible(true);
-//        if (mDbxAcctMgr.hasLinkedAccount())
-//        {
-//            menu.findItem(R.id.menu_dropbox).setVisible(false);
-//        }
         return super.onPrepareOptionsMenu(menu);
     }
 
@@ -294,9 +282,6 @@ public class MainActivity extends Activity implements OnSharedPreferenceChangeLi
         case R.id.menu_tools:
             startActivity(new Intent(this, ToolsActivity.class));
             break;
-//        case R.id.menu_dropbox:
-//            mDbxAcctMgr.startLink(this, REQUEST_LINK_TO_DBX);
-//            break;
         case R.id.menu_settings:
             mDrawerLayout.openDrawer(mNavDrawer);
             break;
@@ -727,18 +712,7 @@ public class MainActivity extends Activity implements OnSharedPreferenceChangeLi
     public static File getLocalSocketPath(Context ctx, String socketName) {
         return ctx.getFileStreamPath(socketName);
     }
-    @Override
-    public void onActivityResult(int requestCode, int resultCode, Intent data) {
-//        if (requestCode == REQUEST_LINK_TO_DBX) {
-//            if (resultCode == Activity.RESULT_OK) {
-                // ... Start using Dropbox files.
-//            } else {
-                // ... Link failed or was cancelled by the user.
- //           }
- //       } else {
-            super.onActivityResult(requestCode, resultCode, data);
- //       }
-    }
+
     public static String getApplicationDirectory() {
         return MainActivity.mApplicationDirectory;
     }

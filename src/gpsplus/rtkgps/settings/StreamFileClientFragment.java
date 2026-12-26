@@ -3,8 +3,6 @@ package gpsplus.rtkgps.settings;
 import android.content.Context;
 import android.content.SharedPreferences;
 
-//import com.dropbox.sync.android.DbxAccountManager;
-
 import gpsplus.rtkgps.MainActivity;
 import gpsplus.rtklib.RtkServerSettings.TransportSettings;
 import gpsplus.rtklib.constants.StreamType;
@@ -16,8 +14,6 @@ import javax.annotation.Nonnull;
 public class StreamFileClientFragment {
 
     private static final String KEY_FILENAME = "stream_file_filename";
-//    public static final String KEY_SYNCDROPBOX = "syncdropbox";
-//    public static final String KEY_ZIPBEFORESYNCING = "zipbeforesync";
     public static final String KEY_ENABLE = "enable";
 
     public static final class Value implements TransportSettings {
