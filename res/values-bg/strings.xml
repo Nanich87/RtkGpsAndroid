@@ -356,6 +356,7 @@
     </string-array>
     <string name="procopt_ambiguity_resolution_sub_preference_title">Целочислени неопределености</string>
     <string name="procopt_min_ratio_to_fix_ambiguity_title">Минимално ratio за Fixed</string>
+    <string name="procopt_min_ratio_to_fix_ambiguity_message">Ratio показва колко пъти по-добре най-доброто решение на неопределеностите съвпада с измерванията от второто по ред. По-голяма стойност дава по-надежден Fixed, но той се получава по-бавно. Обичайната стойност е 3.</string>
     <string name="procopt_min_lock_to_fix_ambiguity_title">Минимално следене за Fixed</string>
     <string name="procopt_min_elevation_to_fix_ambiguity_title">Мин. ъгъл за Fixed (°)</string>
     <string name="procopt_max_pos_var_ambiguity_title">Макс. дисперсия за Fixed</string>

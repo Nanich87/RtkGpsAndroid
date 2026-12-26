@@ -416,6 +416,7 @@
 
     <!-- implemented so far -->
     <string name="procopt_min_ratio_to_fix_ambiguity_title">Min ratio to fix ambiguity</string>
+    <string name="procopt_min_ratio_to_fix_ambiguity_message">Ratio shows how many times better the best solution of the ambiguities fits the measurements than the second best one. A higher value gives a more reliable Fixed, but it takes longer to get. The usual value is 3.</string>
     <string name="procopt_min_lock_to_fix_ambiguity_title">Min lock to fix ambiguity</string>
     <string name="procopt_min_elevation_to_fix_ambiguity_title">Min elevation to fix ambiguity</string>
 

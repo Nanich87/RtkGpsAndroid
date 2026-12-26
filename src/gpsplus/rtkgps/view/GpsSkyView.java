@@ -29,7 +29,7 @@ public class GpsSkyView extends View {
     public static final String BAND_L5 = "L5";
 
     // Sizes in dp
-    private static final float SAT_RADIUS = 14.0f;
+    private static final float SAT_RADIUS = 16.0f;
 
     /** Ring with the color of the signal strength */
     private static final float SAT_RING_WIDTH = 3.0f;
@@ -43,7 +43,7 @@ public class GpsSkyView extends View {
 
     static final int COLOR_NOT_VALID_SAT = Color.LTGRAY;
 
-    private static final float SAT_PRN_TEXT_SIZE = 10.5f;
+    private static final float SAT_PRN_TEXT_SIZE = 13.0f;
 
     private static final float GRID_TEXT_SIZE = 13.0f;
 

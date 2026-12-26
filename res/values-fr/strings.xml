@@ -326,6 +326,7 @@
   <string name="procopt_ambiguity_resolution_sub_preference_title">Paramètres de résolution des ambiguïtés entières</string>
   <!-- implemented so far -->
   <string name="procopt_min_ratio_to_fix_ambiguity_title">Ratio mini pour résoudre l\'ambiguïté</string>
+  <string name="procopt_min_ratio_to_fix_ambiguity_message">Le ratio indique combien de fois la meilleure solution des ambiguïtés correspond mieux aux mesures que la deuxième. Une valeur plus élevée donne un Fixed plus fiable, mais plus long à obtenir. La valeur habituelle est 3.</string>
   <string name="procopt_min_lock_to_fix_ambiguity_title">Vérouillage mini pour résoudre l\'ambiguïté</string>
   <string name="procopt_min_elevation_to_fix_ambiguity_title">Elévation mini pour résoudre l\'ambiguïté</string>
   <!-- implemented from rtkexplorer -->

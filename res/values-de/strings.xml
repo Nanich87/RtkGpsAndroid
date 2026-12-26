@@ -326,6 +326,7 @@
   <string name="procopt_ambiguity_resolution_sub_preference_title">Einstellungen für Mehrdeutigkeitslösung</string>
   <!-- implemented so far -->
   <string name="procopt_min_ratio_to_fix_ambiguity_title">Min. Ratio für Mehrdeutigkeitslösung</string>
+  <string name="procopt_min_ratio_to_fix_ambiguity_message">Das Ratio zeigt, wie viel Mal besser die beste Lösung der Mehrdeutigkeiten zu den Messungen passt als die zweitbeste. Ein höherer Wert ergibt ein zuverlässigeres Fixed, es dauert aber länger. Üblich ist 3.</string>
   <string name="procopt_min_lock_to_fix_ambiguity_title">Min. Bindung für Mehrdeutigkeitslösung</string>
   <string name="procopt_min_elevation_to_fix_ambiguity_title">Min. Höhe für Mehrdeutigkeitslösung</string>
   <!-- implemented from rtkexplorer -->

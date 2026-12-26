@@ -326,6 +326,7 @@
   <string name="procopt_ambiguity_resolution_sub_preference_title">Integer ambiguity resolution settings</string>
   <!-- implemented so far -->
   <string name="procopt_min_ratio_to_fix_ambiguity_title">Min ratio to fix ambiguity</string>
+  <string name="procopt_min_ratio_to_fix_ambiguity_message">Ratio pokazuje, ile razy najlepsze rozwiązanie nieoznaczoności pasuje do pomiarów lepiej niż drugie w kolejności. Większa wartość daje pewniejszy Fixed, ale trzeba na niego dłużej czekać. Typowa wartość to 3.</string>
   <string name="procopt_min_lock_to_fix_ambiguity_title">Min lock to fix ambiguity</string>
   <string name="procopt_min_elevation_to_fix_ambiguity_title">Min elevation to fix ambiguity</string>
   <!-- implemented from rtkexplorer -->

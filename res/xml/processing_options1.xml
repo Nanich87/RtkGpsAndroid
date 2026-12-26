@@ -68,6 +68,7 @@
 
 		<EditTextPreference
 			android:defaultValue="3.0"
+			android:dialogMessage="@string/procopt_min_ratio_to_fix_ambiguity_message"
 			android:inputType="numberDecimal"
 			android:key="min_fix_ratio"
 			android:title="@string/procopt_min_ratio_to_fix_ambiguity_title" />

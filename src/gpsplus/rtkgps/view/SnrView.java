@@ -44,7 +44,7 @@ public class SnrView extends View {
 
     private static final int MAX_SNR = 60;
 
-    private static final int GRID_TEXT_SIZE = 12;
+    private static final int GRID_TEXT_SIZE = 14;
 
     private static final float FLAG_WIDTH = 15.0f;
 

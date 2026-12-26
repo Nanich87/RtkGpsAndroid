@@ -326,6 +326,7 @@
   <string name="procopt_ambiguity_resolution_sub_preference_title">Ajustes de resolución de ambigüedades</string>
   <!-- implemented so far -->
   <string name="procopt_min_ratio_to_fix_ambiguity_title">Mínimo cociente para fijar ambigüedades</string>
+  <string name="procopt_min_ratio_to_fix_ambiguity_message">El ratio indica cuántas veces la mejor solución de las ambigüedades se ajusta mejor a las medidas que la segunda. Un valor mayor da un Fixed más fiable, pero tarda más en obtenerse. El valor habitual es 3.</string>
   <string name="procopt_min_lock_to_fix_ambiguity_title">Mínimo de fijados para resolver ambigüedades</string>
   <string name="procopt_min_elevation_to_fix_ambiguity_title">Elevación mínima para fijar la ambigüedad</string>
   <!-- implemented from rtkexplorer -->

@@ -326,6 +326,7 @@
   <string name="procopt_ambiguity_resolution_sub_preference_title">整周模糊度解算设定</string>
   <!-- implemented so far -->
   <string name="procopt_min_ratio_to_fix_ambiguity_title">最小Ratio值</string>
+  <string name="procopt_min_ratio_to_fix_ambiguity_message">Ratio 表示最优模糊度解与观测值的符合程度是次优解的多少倍。数值越大，固定解越可靠，但所需时间越长。常用值为 3。</string>
   <string name="procopt_min_lock_to_fix_ambiguity_title">最小锁定</string>
   <string name="procopt_min_elevation_to_fix_ambiguity_title">最小高度角</string>
   <!-- implemented from rtkexplorer -->
