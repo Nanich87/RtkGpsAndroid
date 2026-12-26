@@ -31,11 +31,36 @@ public final class SolutionHint {
 
     private static final String[] SYSTEM_NAMES = {"GPS", "GLONASS", "Galileo", "BeiDou"};
 
+    /** Enough for more than an hour of raw data */
+    private static final long MIN_FREE_SPACE = 100_000_000;
+
+    /** In the order of the streams of RTKLIB */
+    private static final int[] STREAM_NAMES = {
+        R.string.top_bar_rover,
+        R.string.top_bar_base,
+        R.string.top_bar_correction,
+        R.string.top_bar_solution1,
+        R.string.top_bar_solution2,
+        R.string.top_bar_log_rover,
+        R.string.top_bar_log_base,
+        R.string.top_bar_log_correction
+    };
+
     private SolutionHint() {}
+
+    private static boolean isWritingFiles(RtkServerSettings settings) {
+        return settings.getOutputSolution1().getType() == StreamType.FILE
+                || settings.getOutputSolution2().getType() == StreamType.FILE
+                || settings.getLogRover().getType() == StreamType.FILE
+                || settings.getLogBase().getType() == StreamType.FILE
+                || settings.getLogCorrection().getType() == StreamType.FILE;
+    }
 
     /**
      * @param ephemerides see {@link RtkServer#getEphemerisStatus(int[])}
      * @param roverFormat has the last data of the rover
+     * @param failedStream see {@link RtkServer#getFailedStream()}
+     * @param freeSpace bytes left for the files
      * @return text to show, empty if nothing is missing
      */
     public static String get(
@@ -47,12 +72,21 @@ public final class SolutionHint {
             RtkServerObservationStatus base,
             int[] ephemerides,
             RtkControlResult result,
-            StreamFormatDetector roverFormat) {
+            StreamFormatDetector roverFormat,
+            int failedStream,
+            long freeSpace) {
 
         if (settings == null || serverStatus == RtkServerStreamStatus.STATE_CLOSE)
             return res.getString(R.string.hint_server_off);
         if (serverStatus == RtkServerStreamStatus.STATE_ERROR)
-            return res.getString(R.string.hint_server_error);
+            return failedStream >= 0 && failedStream < STREAM_NAMES.length
+                    ? res.getString(
+                            R.string.hint_stream_open_error,
+                            res.getString(STREAM_NAMES[failedStream]))
+                    : res.getString(R.string.hint_server_error);
+        // RTKLIB does not tell when it can not write, so warn before that
+        if (freeSpace < MIN_FREE_SPACE && isWritingFiles(settings))
+            return res.getString(R.string.hint_storage_low, freeSpace / 1_000_000);
         if (streams.getInputRoverStatus() < RtkServerStreamStatus.STATE_CONNECT)
             return res.getString(R.string.hint_rover_not_connected);
         if (rover.getNumSatellites() == 0 || result.isOutdated())

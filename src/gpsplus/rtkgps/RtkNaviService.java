@@ -276,12 +276,22 @@ public class RtkNaviService extends IntentService implements LocationListener {
             out.close();
             mapFileWriter.close();
         } catch (IOException e) {
-            e.printStackTrace();
+            Log.e(TAG, "Map file not written", e);
+            showError(R.string.point_not_saved);
         }
     }
 
     private void showNoPositionForPoint() {
-        Toast.makeText(this, R.string.point_no_position, Toast.LENGTH_LONG).show();
+        showError(R.string.point_no_position);
+    }
+
+    private void showError(int textId) {
+        Toast.makeText(this, textId, Toast.LENGTH_LONG).show();
+    }
+
+    /** @return index of the stream that prevented the start, negative if it was not a stream */
+    public int getFailedStream() {
+        return mRtkServer.getFailedStream();
     }
 
     private void addPointToCRW(String pointName) {
@@ -340,6 +350,7 @@ public class RtkNaviService extends IntentService implements LocationListener {
                         0D,
                         0D,
                         0D);
+        boolean saved = true;
         try {
             String szSessionDirectory = MainActivity.getAndCheckSessionDirectory(mSessionCode);
             File crwFile = new File(szSessionDirectory + File.separator + mSessionCode + ".crw");
@@ -353,21 +364,25 @@ public class RtkNaviService extends IntentService implements LocationListener {
             crwFileWriter.close();
             mHavePoint = true;
         } catch (IOException e) {
-            e.printStackTrace();
+            Log.e(TAG, "Point not written", e);
+            saved = false;
         }
-        if (mShapefile != null) {
-            mShapefile.addPoint(
-                    pointName,
-                    dLon,
-                    dLat,
-                    height,
-                    Math.sqrt(Qe[4] < 0 ? 0 : Qe[4]),
-                    Math.sqrt(Qe[0] < 0 ? 0 : Qe[0]),
-                    Math.sqrt(Qe[8] < 0 ? 0 : Qe[8]),
-                    gpsTime.getGpsWeek(),
-                    (long) gpsTime.getSecondsOfWeek(),
-                    nbSat);
+        if (mShapefile == null
+                || !mShapefile.addPoint(
+                        pointName,
+                        dLon,
+                        dLat,
+                        height,
+                        Math.sqrt(Qe[4] < 0 ? 0 : Qe[4]),
+                        Math.sqrt(Qe[0] < 0 ? 0 : Qe[0]),
+                        Math.sqrt(Qe[8] < 0 ? 0 : Qe[8]),
+                        gpsTime.getGpsWeek(),
+                        (long) gpsTime.getSecondsOfWeek(),
+                        nbSat)) {
+            Log.e(TAG, "Point not added to the shapefile");
+            saved = false;
         }
+        if (!saved) showError(R.string.point_not_saved);
     }
 
     /**
@@ -477,7 +492,8 @@ public class RtkNaviService extends IntentService implements LocationListener {
                 try {
                     locationManager.setTestProviderEnabled(GPS_PROVIDER, true);
                 } catch (Exception e) {
-                    Log.e(RTK_GPS_MOCK_LOC_SERVICE, "Mock Location cannot be enabled");
+                    Log.e(RTK_GPS_MOCK_LOC_SERVICE, "Mock Location cannot be enabled", e);
+                    showError(R.string.mock_location_error);
                 }
 
                 // MainActivity asks for the permission, a service cannot

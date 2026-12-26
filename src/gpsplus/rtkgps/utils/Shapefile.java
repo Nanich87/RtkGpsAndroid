@@ -54,6 +54,10 @@ public class Shapefile {
         }
         SpatialReference srs = new SpatialReference(osr.SRS_WKT_WGS84);
         layer = ds.CreateLayer(LAYER_NAME, srs, ogrConstants.wkbPoint25D, layerOtions);
+        if (layer == null) {
+            Log.e("GDAL", "layer not created in " + mshapefileDirectory);
+            return;
+        }
         layer.CreateField(new FieldDefn("name", ogrConstants.OFTString));
         layer.CreateField(new FieldDefn("qN", ogrConstants.OFTReal));
         layer.CreateField(new FieldDefn("qE", ogrConstants.OFTReal));

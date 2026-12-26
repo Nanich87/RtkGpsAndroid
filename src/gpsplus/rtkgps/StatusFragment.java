@@ -442,7 +442,9 @@ public class StatusFragment extends Fragment {
                                 mBaseObservationStatus,
                                 mEphemerisStatus,
                                 mRtkStatus,
-                                mRoverFormat));
+                                mRoverFormat,
+                                rtks == null ? -1 : rtks.getFailedStream(),
+                                MainActivity.getFileStorageDirectory().getUsableSpace()));
         mGTimeView.setTime(mRoverObservationStatus.getTime());
 
         switch (mCurrentStatusView) {

@@ -684,6 +684,8 @@
     <string name="solution_view_server_off">Servidor apagado</string>
     <string name="hint_server_off">Active Servidor para empezar.</string>
     <string name="hint_server_error">El servidor no pudo iniciarse. Revise los flujos de entrada.</string>
+    <string name="hint_stream_open_error">%1$s: no se pudo abrir. Revise los ajustes.</string>
+    <string name="hint_storage_low">Almacenamiento casi lleno: quedan %1$d MB. Los archivos pueden quedar incompletos.</string>
     <string name="hint_rover_not_connected">Sin conexión con el receptor. Compruebe que está encendido y emparejado.</string>
     <string name="hint_rover_no_data">Datos del receptor no reconocidos. Revise el formato y la velocidad USB.</string>
     <string name="hint_rover_silent">El receptor no envía nada. Revise los comandos y la velocidad USB.</string>
@@ -782,6 +784,8 @@
     <string name="tools_error_space">No hay suficiente espacio libre.</string>
     <string name="tools_error_storage">No se puede escribir en el almacenamiento. Revise el permiso.</string>
     <string name="point_no_position">Aún no hay posición, el punto no se añadió</string>
+    <string name="point_not_saved">El punto no se guardó. Revise el espacio libre y el permiso de almacenamiento.</string>
+    <string name="mock_location_error">La posición no se envía a otras aplicaciones. Elija RtkGps+ como app de ubicación simulada en las opciones de desarrollador.</string>
     <string name="switch_on">SÍ</string>
     <string name="switch_off">NO</string>
     <string name="stop_service_title">Parar el servidor</string>

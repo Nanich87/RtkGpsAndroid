@@ -181,6 +181,8 @@
     <string name="solution_view_server_off">Server off</string>
     <string name="hint_server_off">Turn on Server to start.</string>
     <string name="hint_server_error">The server could not start. Check the input stream settings.</string>
+    <string name="hint_stream_open_error">%1$s could not be opened. Check its settings.</string>
+    <string name="hint_storage_low">Storage almost full: %1$d MB left. The files may be cut off.</string>
     <string name="hint_rover_not_connected">No connection to the rover receiver. Check that it is on and paired.</string>
     <string name="hint_rover_no_data">Rover data not recognized. Check the data format and the USB baud rate.</string>
     <string name="hint_rover_silent">The rover sends nothing. Check the startup commands and the USB baud rate.</string>
@@ -908,6 +910,8 @@
     <string name="menu_add_point">Add point to session</string>
     <string name="point_name_input_title">Point name</string>
     <string name="point_no_position">No position yet, the point was not added</string>
+    <string name="point_not_saved">The point was not saved. Check the free space and the storage permission.</string>
+    <string name="mock_location_error">The position is not sent to other applications. Select RtkGps+ as mock location app in the developer options.</string>
     <string name="button_ok">OK</string>
     <string name="button_cancel">Cancel</string>
     <string name="switch_on">ON</string>

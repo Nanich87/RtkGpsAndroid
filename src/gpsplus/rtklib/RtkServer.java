@@ -22,6 +22,9 @@ public class RtkServer {
      */
     private int mStatus;
 
+    /** 0 started, 1..8 number of the stream that could not be opened, -1 other error */
+    private int mStartResult;
+
     /** RTKLIB keeps the last solution when the rover data stop */
     private static final int SOLUTION_TIMEOUT_MS = 15000;
 
@@ -39,9 +42,7 @@ public class RtkServer {
     }
 
     public boolean start() {
-        final boolean started;
-
-        started =
+        mStartResult =
                 _rtksvrstart(
                         mSettings.getServerCycleMs(),
                         mSettings.getBufferSize(),
@@ -58,8 +59,14 @@ public class RtkServer {
                         mSettings.getSolutionOptions1().getNative(),
                         mSettings.getSolutionOptions2().getNative());
 
+        final boolean started = mStartResult == 0;
         mStatus = started ? RtkServerStreamStatus.STATE_WAIT : RtkServerStreamStatus.STATE_ERROR;
         return started;
+    }
+
+    /** @return index of the stream that prevented the start, negative if it was not a stream */
+    public int getFailedStream() {
+        return mStartResult > 0 ? mStartResult - 1 : -1;
     }
 
     public void stop() {
@@ -271,7 +278,7 @@ public class RtkServer {
      * @param solopt_1  solution 1 options
      * @oaram solopt_2   solution 2 options
      */
-    private native boolean _rtksvrstart(
+    private native int _rtksvrstart(
             int cycle,
             int buffsize,
             int strs[],

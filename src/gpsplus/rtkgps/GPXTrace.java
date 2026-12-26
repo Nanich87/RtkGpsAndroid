@@ -160,11 +160,8 @@ public class GPXTrace {
             return documentToString(doc);
 
         } catch (ParserConfigurationException e) {
-            // TODO Auto-generated catch block
-            e.printStackTrace();
+            throw new IllegalStateException(e);
         }
-
-        return "";
     }
 
     /** @return false if the file could not be written */

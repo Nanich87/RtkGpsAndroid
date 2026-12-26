@@ -162,6 +162,8 @@
     <string name="solution_view_server_off">Сървърът е спрян</string>
     <string name="hint_server_off">Включи „Сървър“, за да започнеш.</string>
     <string name="hint_server_error">Сървърът не можа да тръгне. Провери входните потоци.</string>
+    <string name="hint_stream_open_error">%1$s: не може да се отвори. Провери настройките.</string>
+    <string name="hint_storage_low">Паметта е почти пълна: остават %1$d MB. Файловете може да останат непълни.</string>
     <string name="hint_rover_not_connected">Няма връзка с приемника. Провери дали е включен и сдвоен.</string>
     <string name="hint_rover_no_data">Непознати данни от приемника. Провери формата и скоростта на USB.</string>
     <string name="hint_rover_silent">Приемникът не праща нищо. Провери командите и скоростта на USB.</string>
@@ -726,6 +728,8 @@
     <string name="menu_add_point">Добави точка в сесията</string>
     <string name="point_name_input_title">Име на точката</string>
     <string name="point_no_position">Още няма позиция, точката не е добавена</string>
+    <string name="point_not_saved">Точката не е записана. Провери свободното място и разрешението за паметта.</string>
+    <string name="mock_location_error">Позицията не се праща на другите приложения. Избери RtkGps+ за симулирани местоположения в опциите за програмисти.</string>
     <string name="button_ok">OK</string>
     <string name="button_cancel">Отказ</string>
     <string name="switch_on">ВКЛ</string>

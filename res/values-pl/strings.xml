@@ -684,6 +684,8 @@
     <string name="solution_view_server_off">Serwer wyłączony</string>
     <string name="hint_server_off">Włącz Serwer, aby rozpocząć.</string>
     <string name="hint_server_error">Serwer nie wystartował. Sprawdź strumienie wejściowe.</string>
+    <string name="hint_stream_open_error">%1$s: nie można otworzyć. Sprawdź ustawienia.</string>
+    <string name="hint_storage_low">Pamięć prawie pełna: zostało %1$d MB. Pliki mogą być niekompletne.</string>
     <string name="hint_rover_not_connected">Brak połączenia z odbiornikiem. Sprawdź, czy jest włączony i sparowany.</string>
     <string name="hint_rover_no_data">Nierozpoznane dane odbiornika. Sprawdź format i prędkość USB.</string>
     <string name="hint_rover_silent">Odbiornik nic nie wysyła. Sprawdź polecenia i prędkość USB.</string>
@@ -782,6 +784,8 @@
     <string name="tools_error_space">Za mało wolnego miejsca.</string>
     <string name="tools_error_storage">Nie można zapisać w pamięci. Sprawdź uprawnienia.</string>
     <string name="point_no_position">Brak pozycji, punkt nie został dodany</string>
+    <string name="point_not_saved">Punkt nie został zapisany. Sprawdź wolne miejsce i uprawnienia do pamięci.</string>
+    <string name="mock_location_error">Pozycja nie jest wysyłana do innych aplikacji. Wybierz RtkGps+ jako aplikację do pozorowania lokalizacji w opcjach programisty.</string>
     <string name="switch_on">WŁ.</string>
     <string name="switch_off">WYŁ.</string>
     <string name="stop_service_title">Zatrzymaj serwer</string>

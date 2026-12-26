@@ -71,7 +71,9 @@ static void RtkServer__destroy(JNIEnv* env, jobject thiz)
    (*env)->SetLongField(env, thiz, m_object_field, 0L);
 }
 
-static jboolean RtkServer__rtksvrstart(JNIEnv* env, jclass thiz,
+/* Returns 0 if started, 1..8 the number of the stream that could not be opened,
+ * -1 other error. The text of the error has the path, maybe with a password. */
+static jint RtkServer__rtksvrstart(JNIEnv* env, jclass thiz,
       jint j_cycle,
       jint j_buffsize,
       jintArray j_strs,
@@ -91,7 +93,7 @@ static jboolean RtkServer__rtksvrstart(JNIEnv* env, jclass thiz,
    struct native_ctx_t *nctx;
    int i;
    jobject obj;
-   jboolean res;
+   jint res;
 
    /* Input stream types */
    int strs[8];
@@ -113,7 +115,7 @@ static jboolean RtkServer__rtksvrstart(JNIEnv* env, jclass thiz,
    /* nmea position */
    double nmeapos[3];
 
-   res = JNI_FALSE;
+   res = -1;
    for (i=0; i<sizeof(paths)/sizeof(paths[0]); ++i) {
       paths_jstring[i] = (*env)->GetObjectArrayElement(env, j_paths, i);
       if ((*env)->ExceptionOccurred(env))
@@ -210,8 +212,9 @@ static jboolean RtkServer__rtksvrstart(JNIEnv* env, jclass thiz,
 	    /* monitor stream */ &nctx->monistr,
         /* err */errmsg                                                  //  Modif Mathieu Peyréga : adapt to new 2.4.3b26 API
 	    )) {
+      if (sscanf(errmsg, "str%d open error", &i) == 1 && i >= 1 && i <= 8) res = i;
    }else {
-      res = JNI_TRUE;
+      res = 0;
    }
 
 rtksvrstart_end:
@@ -229,7 +232,7 @@ rtksvrstart_end:
 	 (*env)->ReleaseStringUTFChars(env, rcvopts_jstring[i], rcvopts[i]);
    }
 
-   if (!res) {
+   if (res != 0) {
       traceclose();
       rtkclosestat();
    }
@@ -939,7 +942,7 @@ static JNINativeMethod nativeMethods[] = {
 	 "Lgpsplus/rtklib/ProcessingOptions$Native;"
 	 "Lgpsplus/rtklib/SolutionOptions$Native;"
 	 "Lgpsplus/rtklib/SolutionOptions$Native;"
-	 ")Z"
+	 ")I"
 	 , (void*)RtkServer__rtksvrstart},
    {"_stop", "([Ljava/lang/String;)V", (void*)RtkServer__stop},
    {"_getStreamStatus", "(Lgpsplus/rtklib/RtkServerStreamStatus;)V", (void*)RtkServer__get_stream_status},

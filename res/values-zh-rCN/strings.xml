@@ -684,6 +684,8 @@
     <string name="solution_view_server_off">服务器已关闭</string>
     <string name="hint_server_off">打开服务器开关以开始。</string>
     <string name="hint_server_error">服务器无法启动，请检查输入数据流设置。</string>
+    <string name="hint_stream_open_error">%1$s 无法打开，请检查其设置。</string>
+    <string name="hint_storage_low">存储空间即将用完：剩余 %1$d MB，文件可能不完整。</string>
     <string name="hint_rover_not_connected">未连接接收机，请检查是否已开机并配对。</string>
     <string name="hint_rover_no_data">无法识别接收机数据，请检查数据格式和 USB 波特率。</string>
     <string name="hint_rover_silent">接收机未发送数据，请检查启动命令和 USB 波特率。</string>
@@ -782,6 +784,8 @@
     <string name="tools_error_space">可用空间不足。</string>
     <string name="tools_error_storage">无法写入存储，请检查存储权限。</string>
     <string name="point_no_position">尚无位置，未添加该点</string>
+    <string name="point_not_saved">该点未保存。请检查可用空间和存储权限。</string>
+    <string name="mock_location_error">位置未发送给其他应用。请在开发者选项中将 RtkGps+ 设为模拟位置应用。</string>
     <string name="switch_on">开</string>
     <string name="switch_off">关</string>
     <string name="stop_service_title">停止服务器</string>
