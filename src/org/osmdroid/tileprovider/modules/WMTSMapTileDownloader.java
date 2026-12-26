@@ -5,6 +5,7 @@ import android.text.TextUtils;
 import android.util.Log;
 
 import gpsplus.rtkgps.BuildConfig;
+import gpsplus.rtkgps.geoportail.GeoportailWMTSTileSource;
 import gpsplus.rtkgps.geoportail.License;
 
 import cz.msebera.android.httpclient.HttpEntity;
@@ -46,7 +47,9 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.HttpURLConnection;
 import java.net.Socket;
+import java.net.URL;
 import java.net.UnknownHostException;
 import java.security.KeyManagementException;
 import java.security.KeyStore;
@@ -74,6 +77,13 @@ public class WMTSMapTileDownloader extends MapTileModuleProviderBase {
     // ===========================================================
     private static final boolean DBG = BuildConfig.DEBUG & true;
     static final String TAG = WMTSMapTileDownloader.class.getSimpleName();
+
+    /** The OpenStreetMap servers block apps that do not identify themselves */
+    private static final String USER_AGENT = "RtkGpsPlus/"
+            + BuildConfig.VERSION_NAME.replaceAll("[^A-Za-z0-9.]+", "-")
+            + " (Android; " + BuildConfig.APPLICATION_ID + ")";
+
+    private static final int TIMEOUT_MS = 15000;
 
     // ===========================================================
     // Fields
@@ -174,7 +184,7 @@ public class WMTSMapTileDownloader extends MapTileModuleProviderBase {
             }
 
             InputStream in = null;
-            OutputStream out = null;
+            HttpURLConnection connection = null;
             final MapTile tile = aState.getMapTile();
 
             try {
@@ -195,6 +205,20 @@ public class WMTSMapTileDownloader extends MapTileModuleProviderBase {
 
                 if (TextUtils.isEmpty(tileURLString)) {
                     return null;
+                }
+
+                if (!(mTileSource instanceof GeoportailWMTSTileSource)) {
+                    connection = (HttpURLConnection) new URL(tileURLString).openConnection();
+                    connection.setConnectTimeout(TIMEOUT_MS);
+                    connection.setReadTimeout(TIMEOUT_MS);
+                    connection.setRequestProperty("User-Agent", USER_AGENT);
+                    final int code = connection.getResponseCode();
+                    if (code != HttpURLConnection.HTTP_OK) {
+                        Log.w(TAG,"WMTSMapTileDownloader -- Problem downloading MapTile: " + tile + " HTTP response: " + code);
+                        return null;
+                    }
+                    in = connection.getInputStream();
+                    return readTile(tile, in);
                 }
 
                 // The main changes are here dealing with credentials.
@@ -233,21 +257,7 @@ public class WMTSMapTileDownloader extends MapTileModuleProviderBase {
                 }
                 in = entity.getContent();
 
-                final ByteArrayOutputStream dataStream = new ByteArrayOutputStream();
-                out = new BufferedOutputStream(dataStream, StreamUtils.IO_BUFFER_SIZE);
-                StreamUtils.copy(in, out);
-                out.flush();
-                final byte[] data = dataStream.toByteArray();
-                final ByteArrayInputStream byteStream = new ByteArrayInputStream(data);
-
-                // Save the data to the filesystem cache
-                if (mFilesystemCache != null) {
-                    mFilesystemCache.saveFile(mTileSource, tile, byteStream);
-                    byteStream.reset();
-                }
-                final Drawable result = mTileSource.getDrawable(byteStream);
-
-                return result;
+                return readTile(tile, in);
             } catch (final UnknownHostException e) {
                 // no network connection so empty the queue
                 Log.w(TAG,"WMSMapTileDownloader -- UnknownHostException downloading MapTile: " + tile + " : " + e);
@@ -264,10 +274,26 @@ public class WMTSMapTileDownloader extends MapTileModuleProviderBase {
                 Log.e(TAG,"WMSMapTileDownloader -- Error downloading MapTile: " + tile, e);
             } finally {
                 StreamUtils.closeStream(in);
-                StreamUtils.closeStream(out);
+                if (connection != null) connection.disconnect();
             }
 
             return null;
+        }
+
+        private Drawable readTile(final MapTile tile, final InputStream in)
+                throws IOException, LowMemoryException {
+            final ByteArrayOutputStream dataStream = new ByteArrayOutputStream();
+            final OutputStream out = new BufferedOutputStream(dataStream, StreamUtils.IO_BUFFER_SIZE);
+            StreamUtils.copy(in, out);
+            out.flush();
+            final ByteArrayInputStream byteStream = new ByteArrayInputStream(dataStream.toByteArray());
+
+            // Save the data to the filesystem cache
+            if (mFilesystemCache != null) {
+                mFilesystemCache.saveFile(mTileSource, tile, byteStream);
+                byteStream.reset();
+            }
+            return mTileSource.getDrawable(byteStream);
         }
 
         @Override

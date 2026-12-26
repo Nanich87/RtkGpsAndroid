@@ -165,6 +165,7 @@
     <string name="times_jst">JST</string>
 
     <!-- SOLQ_XXX Solution status -->
+    <string name="map_attribution_osm">© OpenStreetMap contributors</string>
     <string name="solution_view_server_off">Server off</string>
     <string name="hint_server_off">Turn on Server to start.</string>
     <string name="hint_server_error">The server could not start. Check the input stream settings.</string>

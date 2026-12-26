@@ -35,7 +35,7 @@ import gpsplus.rtklib.constants.SolutionStatus;
 import org.osmdroid.ResourceProxy;
 import org.osmdroid.tileprovider.MapTileProviderBase;
 import org.osmdroid.tileprovider.tilesource.ITileSource;
-import org.osmdroid.tileprovider.tilesource.TileSourceFactory;
+import org.osmdroid.tileprovider.tilesource.XYTileSource;
 import org.osmdroid.tileprovider.tilesource.bing.BingMapTileSource;
 import org.osmdroid.views.MapView;
 import org.osmdroid.views.overlay.ScaleBarOverlay;
@@ -63,6 +63,18 @@ public class MapFragment extends Fragment {
     private static final String MAP_MODE_BING_AERIAL="Bing aerial";
     private static final String MAP_MODE_BING_ROAD="Bing road";
 
+    /**
+     * The library has an old address without https. The name is also the cache
+     * folder: a new one leaves out the "Access blocked" tiles in the old folder.
+     */
+    private static final ITileSource OSM_TILE_SOURCE = new XYTileSource("OpenStreetMap",
+            ResourceProxy.string.mapnik, 0, 19, 256, ".png",
+            new String[] {"https://tile.openstreetmap.org/"});
+
+    /** Below this zoom the position is not visible on the map */
+    private static final int MIN_USEFUL_ZOOM = 5;
+    private static final int DEFAULT_ZOOM = 18;
+
     private Timer mStreamStatusUpdateTimer;
     private RtkServerStreamStatus mStreamStatus;
     private ResourceProxy mResourceProxy;
@@ -83,7 +95,10 @@ public class MapFragment extends Fragment {
     @BindView(R.id.gtimeView) GTimeView mGTimeView;
     @BindView(R.id.solutionView) SolutionView mSolutionView;
 
+    @BindView(R.id.map_attribution) View mAttributionView;
+
     private MapView mMapView;
+    private boolean mInitialZoomDone;
     private MapTileProviderBase mGeoportailTileProvider;
 
 
@@ -151,10 +166,13 @@ public class MapFragment extends Fragment {
 
         mCompassOverlay = new CompassOverlay(context, new InternalCompassOrientationProvider(context),
                 mMapView, mResourceProxy);
-        mCompassOverlay.setCompassCenter(25.0f * dm.density, actionBarHeight + 5.0f * dm.density);
+        // In dp, unlike the scale bar
+        mCompassOverlay.setCompassCenter(35.0f, actionBarHeight / dm.density + 35.0f);
 
         mScaleBarOverlay = new ScaleBarOverlay(context);
         mScaleBarOverlay.setCentred(true);
+        mScaleBarOverlay.setTextSize(14.0f * dm.density);
+        mScaleBarOverlay.setLineWidth(2.0f * dm.density);
         mScaleBarOverlay.setScaleBarOffset(dm.widthPixels/2, (int)(actionBarHeight + 5.0f * dm.density));
 
         mMapView.getOverlays().add(mPathOverlay);
@@ -163,6 +181,7 @@ public class MapFragment extends Fragment {
         mMapView.getOverlays().add(mCompassOverlay);
 
         mMapViewContainer.addView(mMapView, 0);
+        mInitialZoomDone = false;
 
         return v;
     }
@@ -264,7 +283,7 @@ public class MapFragment extends Fragment {
 
         switch (item.getItemId()) {
         case R.id.menu_map_mode_osm:
-            tileSource = TileSourceFactory.MAPNIK.name();
+            tileSource = OSM_TILE_SOURCE.name();
             break;
         case R.id.menu_map_mode_bing_aerial:
             tileSource = MAP_MODE_BING_AERIAL;
@@ -311,12 +330,23 @@ public class MapFragment extends Fragment {
             appendSolutions(rtks.readSolutionBuffer());
             mMyLocationProvider.setStatus(mRtkStatus, !mMapView.isAnimating());
             mGTimeView.setTime(mRtkStatus.getSolution().getTime());
-            mSolutionView.setStats(mRtkStatus);
+            mSolutionView.setStats(mRtkStatus,
+                    serverStatus != RtkServerStreamStatus.STATE_CLOSE);
+            zoomToFirstPosition();
         }
 
         requireNonNull(mStreamStatus.mMsg);
 
         mStreamIndicatorsView.setStats(mStreamStatus, serverStatus);
+    }
+
+    /** The very first time the map shows the whole world */
+    private void zoomToFirstPosition() {
+        if (mInitialZoomDone || mMyLocationProvider.getLastKnownLocation() == null) return;
+        mInitialZoomDone = true;
+        if (mMapView.getZoomLevel() < MIN_USEFUL_ZOOM) {
+            mMapView.getController().setZoom(DEFAULT_ZOOM);
+        }
     }
 
     private void saveMapPreferences() {
@@ -335,7 +365,7 @@ public class MapFragment extends Fragment {
     private void loadMapPreferences() {
         SharedPreferences prefs = getActivity().getSharedPreferences(SHARED_PREFS_NAME, Context.MODE_PRIVATE);
 
-        final String tileSourceName = prefs.getString(PREFS_TITLE_SOURCE, TileSourceFactory.DEFAULT_TILE_SOURCE.name());
+        final String tileSourceName = prefs.getString(PREFS_TITLE_SOURCE, OSM_TILE_SOURCE.name());
         setTileSource(tileSourceName);
 
         mMapView.getController().setZoom(prefs.getInt(PREFS_ZOOM_LEVEL, 1));
@@ -360,16 +390,13 @@ public class MapFragment extends Fragment {
         }else if (GeoportailLayer.ORTHOIMAGE.getLayer().equals(name)) {
             tileSource = mGeoportailOrthoimageTileSource;
         }else {
-            try {
-                tileSource = TileSourceFactory.getTileSource(name);
-            }catch(IllegalArgumentException iae) {
-                tileSource = TileSourceFactory.MAPNIK;
-            }
+            tileSource = OSM_TILE_SOURCE;
         }
 
         if (!tileSource.equals(mMapView.getTileProvider().getTileSource())) {
             mMapView.setTileSource(tileSource);
         }
+        mAttributionView.setVisibility(tileSource == OSM_TILE_SOURCE ? View.VISIBLE : View.GONE);
     }
 
     private String getTileSourceName() {

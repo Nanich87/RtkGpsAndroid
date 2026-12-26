@@ -219,6 +219,10 @@ public class SolutionView extends TableLayout {
                 DecimalFormatSymbols.getInstance(Locale.US));
 
         if (textColor != null) {
+            ((TextView)findViewById(R.id.coordinate_system_title)).setTextColor(textColor);
+            ((TextView)findViewById(R.id.geoid_model_title)).setTextColor(textColor);
+            mTextViewCoordinateSystem.setTextColor(textColor);
+            mTextViewGeoidModel.setTextColor(textColor);
             mTextViewCoord1Name.setTextColor(textColor);
             mTextViewCoord1Value.setTextColor(textColor);
             mTextViewCoord2Name.setTextColor(textColor);
