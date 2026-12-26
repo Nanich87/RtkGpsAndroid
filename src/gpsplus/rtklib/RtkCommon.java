@@ -91,8 +91,8 @@ public class RtkCommon {
         if (model!=this.modelId)
         {
             closegeoid();
-            opengeoid(model,filename);
-            this.modelId = model;
+            // Try again next time if the file is missing, it can be installed later
+            this.modelId = opengeoid(model,filename) != 0 ? model : -1;
         }
         return getAltitudeCorrection(lat,lon);
     }

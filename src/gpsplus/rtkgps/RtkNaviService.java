@@ -51,7 +51,6 @@ import gpsplus.rtkgps.settings.StreamBluetoothFragment.Value;
 import gpsplus.rtkgps.settings.StreamMobileMapperFragment;
 import gpsplus.rtkgps.settings.StreamUsbFragment;
 import gpsplus.rtkgps.utils.GpsTime;
-import gpsplus.rtkgps.utils.PreciseEphemerisDownloader;
 import gpsplus.rtkgps.utils.PreciseEphemerisProvider;
 import gpsplus.rtkgps.utils.Shapefile;
 import gpsplus.rtkgps.view.SolutionView;
@@ -403,9 +402,8 @@ public class RtkNaviService extends IntentService implements LocationListener {
         EphemerisOption ephemerisOption = EphemerisOption.valueOf(ephemVa);
         PreciseEphemerisProvider provider = ephemerisOption.getProvider();
         if (provider != null) {
-            if (PreciseEphemerisDownloader.isCurrentOrbitsPresent(provider)) {
-                loadSP3(PreciseEphemerisDownloader.getCurrentOrbitFile(provider).getAbsolutePath());
-            }
+            final File orbits = provider.getCurrentOrbitFile();
+            if (orbits.exists()) loadSP3(orbits.getAbsolutePath());
         }
 
         startBluetoothPipes();

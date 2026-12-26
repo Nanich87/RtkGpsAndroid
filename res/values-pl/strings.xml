@@ -708,14 +708,7 @@
   <string name="status_view_skyplot_base_l2">Skyplot Base L2</string>
   <string name="status_view_skyplot_base_l5">Skyplot Base L5</string>
   <string name="status_view_baseline">Baseline</string>
-  <string name="tools_download_and_inject_igu">Pobierz i zainstaluj IGS Ultra szybkie efemerydy (500kB)</string>
-  <string name="tools_inject">Załaduj</string>
-  <string name="tools_get_inject">Pobierz+załaduj</string>
-  <string name="tools_download_raf09_geoid">Zainstalować IGN Geoid RAF09 (2MB)</string>
   <string name="tools_install">Zainstaluj</string>
-  <string name="tools_download_egm2008_m25_geoid">Zainstaluj EGM 2008 2,5\' Geo (135MB)</string>
-  <string name="tools_download_egm2008_m10_geoid">Zainstaluj EGM 2008 1.0\" Geo (825MB)</string>
-  <string name="tools_download_egm96_m150_geoid">Zainstaluj EGM 96 15\' Geoid (2MB)</string>
   <string name="changelog_full_title">Lista Zmian</string>
   <string name="changelog_title">Co nowego</string>
   <string name="changelog_ok_button">OK</string>

@@ -707,14 +707,7 @@
   <string name="status_view_skyplot_base_l2">Skyplot Basis L2</string>
   <string name="status_view_skyplot_base_l5">Skyplot Basis L5</string>
   <string name="status_view_baseline">Basislinie</string>
-  <string name="tools_download_and_inject_igu">IGS Ultra-rapid Ephemeriden laden und verwenden (500 kB)</string>
-  <string name="tools_inject">Einfüg.</string>
-  <string name="tools_get_inject">Lade+Einf.</string>
-  <string name="tools_download_raf09_geoid">IGN RAF09 Geoid installieren (2 MB)</string>
   <string name="tools_install">Install.</string>
-  <string name="tools_download_egm2008_m25_geoid">EGM 2008 2.5\' Geoid installieren (135 MB)</string>
-  <string name="tools_download_egm2008_m10_geoid">EGM 2008 1.0\' Geoid installieren (825 MB)</string>
-  <string name="tools_download_egm96_m150_geoid">EGM 96 15\' Geoid installieren (2 MB)</string>
   <string name="changelog_full_title">Entwicklungsverlauf</string>
   <string name="changelog_title">Was ist neu</string>
   <string name="changelog_ok_button">OK</string>

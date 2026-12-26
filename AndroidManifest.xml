@@ -69,7 +69,7 @@
             android:theme="@android:style/Theme.Holo.Dialog" />
         <activity
             android:name="gpsplus.rtkgps.ToolsActivity"
-            android:theme="@android:style/Theme.Holo.Dialog"
+            android:label="@string/menu_tools"
             />
         		
 		<activity android:name="gpsplus.rtkgps.AboutActivity"

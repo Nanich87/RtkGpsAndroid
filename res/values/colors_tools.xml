@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="tools_state_normal">#ffb8bec4</color>
+    <color name="tools_state_ok">#ff00c853</color>
+    <color name="tools_state_error">#ffff7060</color>
+</resources>
