@@ -7,6 +7,7 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.hardware.usb.UsbDevice;
 import android.hardware.usb.UsbManager;
+import android.os.Build;
 import android.os.ConditionVariable;
 import android.util.Log;
 import gpsplus.rtkgps.usb.SerialLineConfiguration;
@@ -15,7 +16,6 @@ import gpsplus.rtkgps.usb.UsbFTDIController;
 import gpsplus.rtkgps.usb.UsbPl2303Controller;
 import gpsplus.rtkgps.usb.UsbSerialController;
 import gpsplus.rtkgps.usb.UsbSerialController.UsbControllerException;
-import gpsplus.rtkgps.utils.HexString;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -247,9 +247,16 @@ public class UsbToRtklib {
 
         private void requestPermission(UsbDevice d) {
             if (DBG) Log.d(TAG, "requestPermission() device=" + d.toString());
-            final PendingIntent premissionIntent =
-                    PendingIntent.getBroadcast(mContext, 0, new Intent(ACTION_USB_PERMISSION), 0);
-            mUsbManager.requestPermission(d, premissionIntent);
+            if (mUsbManager.hasPermission(d)) {
+                onUsbPermissionGranted(d);
+                return;
+            }
+            final Intent intent =
+                    new Intent(ACTION_USB_PERMISSION).setPackage(mContext.getPackageName());
+            // The system adds the device and the answer, so the intent has to be mutable
+            final int flags = Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0;
+            mUsbManager.requestPermission(
+                    d, PendingIntent.getBroadcast(mContext, 0, intent, flags));
         }
 
         void onUsbDeviceAttached(UsbDevice device) {
@@ -365,6 +372,7 @@ public class UsbToRtklib {
 
             public synchronized void cancel() {
                 cancelRequested = true;
+                serialControllerSet.open(); // connect() may be waiting for a device
                 mCallbacks.onStopped();
                 if (mUsbController != null) {
                     mUsbController.detach();
@@ -446,11 +454,6 @@ public class UsbToRtklib {
                         if (rcvd >= 0) {
                             try {
                                 mLocalSocketThread.write(buf, 0, rcvd);
-                                if ((rcvd > 0) && DBG) {
-                                    Log.i(TAG, "READ from inputStream :" + rcvd + " bytes");
-                                    Log.i(TAG, HexString.bytesToHex(buf, rcvd));
-                                    Log.i(TAG, HexString.bytesToAscii(buf, rcvd));
-                                }
                             } catch (IOException e) {
                                 // TODO
                                 e.printStackTrace();

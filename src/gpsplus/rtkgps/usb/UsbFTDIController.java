@@ -159,7 +159,7 @@ public class UsbFTDIController extends UsbSerialController {
 
     private class FTDIInputStream extends InputStream {
 
-        // private final FT_Device ftDev;
+        private static final int IDLE_MS = 10;
 
         public FTDIInputStream() {
             super();
@@ -173,27 +173,23 @@ public class UsbFTDIController extends UsbSerialController {
 
         @Override
         public int read(byte[] buffer, int byteOffset, int byteCount) throws IOException {
-            int retSize = 0;
+            final byte[] data;
+            final int count;
             synchronized (ftDev) {
-                int readSize = ftDev.getQueueStatus();
-
-                if (readSize > 0) {
-                    if (readSize <= byteCount) {
-                        byte[] lBuffer = new byte[readSize];
-                        retSize = ftDev.read(lBuffer, readSize, 10);
-                        for (int i = 0; i < lBuffer.length; i++) {
-                            buffer[i + byteOffset] = lBuffer[i];
-                        }
-                    } else {
-                        byte[] lBuffer = new byte[byteCount];
-                        retSize = ftDev.read(lBuffer, byteCount, 10);
-                        for (int i = 0; i < lBuffer.length; i++) {
-                            buffer[i + byteOffset] = lBuffer[i];
-                        }
-                    }
-                }
+                if (!ftDev.isOpen()) throw new IOException("FTDI device closed");
+                data = new byte[Math.min(ftDev.getQueueStatus(), byteCount)];
+                count = data.length > 0 ? ftDev.read(data, data.length, 10) : 0;
             }
-            return retSize;
+            if (count > 0) {
+                System.arraycopy(data, 0, buffer, byteOffset, count);
+                return count;
+            }
+            try {
+                Thread.sleep(IDLE_MS); // the callers read again at once
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            return 0;
         }
 
         @Override
