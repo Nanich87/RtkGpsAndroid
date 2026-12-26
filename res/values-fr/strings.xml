@@ -648,7 +648,7 @@
   <string name="ntripcaster_options_brutal_ending_title">Fermeture brutale</string>
   <string name="ntripcaster_options_warning">Attention\nceci est une fonction très expérimentale!\nComprenez que lorsque vous arrêtez de le caster, RTKGPS+ va se fermer pour forcer le nettoyage de la mémoire et la fermeture des connexions.\nveuillez ne pas me blâmer pour ça...\n\'Nactivez cette fonction que si vous comprenez ce que vous faites.</string>
   <string name="permissions_request_title">Autorisations</string>
-  <string name="permissions_request_message">Le stockage est requis pour les geoïdes, les éphémérides et les données brutes, Bluetooth est requis pour les périphériques externes, Internet est requis pour toutes les communications IP externes... Le GPS est&#8230; vous le savez évidemment, tous les autres sont également nécessaires.</string>
+  <string name="permissions_request_message">La position montre le téléphone sur la carte, Appareils à proximité sert aux récepteurs Bluetooth et le stockage aux fichiers. Vous pouvez les autoriser dans les paramètres d\'Android.</string>
   <string name="menu_add_point">Ajouter un point à la session</string>
   <string name="point_name_input_title">Nom du point</string>
   <string name="button_ok">OK</string>
@@ -797,4 +797,7 @@
         <item>Coordonnées saisies</item>
         <item>Position actuelle (recommandé)</item>
     </string-array>
+    <string name="permissions_all_files">RtkGps+ garde les journaux, solutions et réglages dans le dossier RtkGps. Autorisez l\'accès à tous les fichiers, sinon ils ne peuvent pas y être enregistrés.</string>
+    <string name="permissions_open_settings">Paramètres</string>
+    <string name="bluetooth_no_permission">Autorisez Appareils à proximité pour RtkGps+ dans les paramètres d\'Android</string>
 </resources>

@@ -11,6 +11,7 @@ import android.preference.Preference.OnPreferenceChangeListener;
 import android.text.TextUtils;
 import gpsplus.rtkgps.MainActivity;
 import gpsplus.rtkgps.R;
+import gpsplus.rtkgps.utils.Permissions;
 import gpsplus.rtklib.RtkServerSettings.TransportSettings;
 import gpsplus.rtklib.constants.StreamType;
 import java.util.ArrayList;
@@ -141,6 +142,11 @@ public class StreamBluetoothFragment {
         final BluetoothAdapter adapter = BluetoothAdapter.getDefaultAdapter();
         final Set<BluetoothDevice> pairedDevicesSet;
 
+        if (!Permissions.canUseBluetooth(deviceSelectorPref.getContext())) {
+            deviceSelectorPref.setEnabled(false);
+            deviceSelectorPref.setSummary(R.string.bluetooth_no_permission);
+            return;
+        }
         if (adapter == null || !adapter.isEnabled()) {
             pairedDevicesSet = null;
         } else {

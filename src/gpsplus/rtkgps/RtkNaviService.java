@@ -11,6 +11,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.content.pm.ServiceInfo;
 import android.location.Criteria;
 import android.location.Location;
 import android.location.LocationListener;
@@ -27,6 +28,7 @@ import android.util.Log;
 import android.widget.Toast;
 import androidx.core.app.ActivityCompat;
 import androidx.core.app.NotificationCompat;
+import androidx.core.app.ServiceCompat;
 import gpsplus.rtkgps.settings.OutputGPXTraceFragment;
 import gpsplus.rtkgps.settings.ProcessingOptions1Fragment;
 import gpsplus.rtkgps.settings.SettingsHelper;
@@ -36,6 +38,7 @@ import gpsplus.rtkgps.settings.StreamBluetoothFragment.Value;
 import gpsplus.rtkgps.settings.StreamMobileMapperFragment;
 import gpsplus.rtkgps.settings.StreamUsbFragment;
 import gpsplus.rtkgps.utils.GpsTime;
+import gpsplus.rtkgps.utils.Permissions;
 import gpsplus.rtkgps.utils.PreciseEphemerisProvider;
 import gpsplus.rtkgps.utils.Shapefile;
 import gpsplus.rtkgps.view.SolutionView;
@@ -446,7 +449,14 @@ public class RtkNaviService extends IntentService implements LocationListener {
         mCpuLock.acquire();
 
         Notification notification = createForegroundNotification();
-        startForeground(NOTIFICATION, notification);
+        // Without the permission Android does not let a service of type location start
+        int type = 0;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            type = ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE;
+            if (Permissions.isGranted(this, Manifest.permission.ACCESS_FINE_LOCATION))
+                type |= ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION;
+        }
+        ServiceCompat.startForeground(this, NOTIFICATION, notification, type);
 
         SharedPreferences prefs =
                 this.getBaseContext()
@@ -608,7 +618,11 @@ public class RtkNaviService extends IntentService implements LocationListener {
         // The PendingIntent to launch our activity if the user selects this
         // notification
         PendingIntent contentIntent =
-                PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class), 0);
+                PendingIntent.getActivity(
+                        this,
+                        0,
+                        new Intent(this, MainActivity.class),
+                        PendingIntent.FLAG_IMMUTABLE);
 
         NotificationCompat.Builder builder =
                 new NotificationCompat.Builder(this, NOTIFICATION_CHANNEL_ID);

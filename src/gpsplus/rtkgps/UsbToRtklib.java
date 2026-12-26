@@ -10,6 +10,7 @@ import android.hardware.usb.UsbManager;
 import android.os.Build;
 import android.os.ConditionVariable;
 import android.util.Log;
+import androidx.core.content.ContextCompat;
 import gpsplus.rtkgps.usb.SerialLineConfiguration;
 import gpsplus.rtkgps.usb.UsbAcmController;
 import gpsplus.rtkgps.usb.UsbFTDIController;
@@ -169,7 +170,8 @@ public class UsbToRtklib {
             f.addAction(UsbManager.ACTION_USB_DEVICE_DETACHED);
             f.addAction(ACTION_USB_PERMISSION);
 
-            mContext.registerReceiver(mUsbStateListener, f);
+            ContextCompat.registerReceiver(
+                    mContext, mUsbStateListener, f, ContextCompat.RECEIVER_NOT_EXPORTED);
 
             mServiceThread = new UsbServiceThread();
             mServiceThread.start();

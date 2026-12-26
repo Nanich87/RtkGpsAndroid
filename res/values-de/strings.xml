@@ -648,7 +648,7 @@
   <string name="ntripcaster_options_brutal_ending_title">Brutal ending</string>
   <string name="ntripcaster_options_warning">Be carrefull\nThis is an highly experimental feature!\nRemember that when you will stop the caster, RTKGPS+ will close itself for cleaning the memory and closing the connections.\nPlease do not blame me for that...\nIf not sure to activate this feature.</string>
   <string name="permissions_request_title">Permissions</string>
-  <string name="permissions_request_message">Storage is for geoids, ephemeris and raw datas, Bluetooth is for external devices, Internet is for all external IP communications&#8230; GPS is for&#8230; you know obviously, all others are also needed.</string>
+  <string name="permissions_request_message">Standort zeigt das Telefon auf der Karte, Geräte in der Nähe ist für Bluetooth-Empfänger und Speicher für die Dateien. Sie können sie in den Android-Einstellungen erlauben.</string>
   <string name="menu_add_point">Add point to session</string>
   <string name="point_name_input_title">Point name</string>
   <string name="button_ok">OK</string>
@@ -797,4 +797,7 @@
         <item>Eingegebene Koordinaten</item>
         <item>Aktuelle Position (empfohlen)</item>
     </string-array>
+    <string name="permissions_all_files">RtkGps+ speichert Aufzeichnungen, Lösungen und Einstellungen im Ordner RtkGps. Erlauben Sie den Zugriff auf alle Dateien, sonst ist das nicht möglich.</string>
+    <string name="permissions_open_settings">Einstellungen</string>
+    <string name="bluetooth_no_permission">Geräte in der Nähe für RtkGps+ in den Android-Einstellungen erlauben</string>
 </resources>

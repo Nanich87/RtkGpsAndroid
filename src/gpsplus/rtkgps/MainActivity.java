@@ -14,6 +14,7 @@ import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.PackageManager.NameNotFoundException;
 import android.hardware.usb.UsbManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.os.IBinder;
@@ -28,14 +29,12 @@ import android.widget.CompoundButton.OnCheckedChangeListener;
 import android.widget.EditText;
 import android.widget.Switch;
 import android.widget.Toast;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
-import androidx.core.content.ContextCompat;
+import androidx.core.app.ActivityCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 import butterknife.BindView;
 import butterknife.ButterKnife;
-import com.karumi.dexter.Dexter;
-import com.karumi.dexter.listener.multi.DialogOnAnyDeniedMultiplePermissionsListener;
-import com.karumi.dexter.listener.multi.MultiplePermissionsListener;
 import gpsplus.ntripcaster.NTRIPCaster;
 import gpsplus.rtkgps.settings.NTRIPCasterSettingsFragment;
 import gpsplus.rtkgps.settings.ProcessingOptions1Fragment;
@@ -45,12 +44,12 @@ import gpsplus.rtkgps.settings.SettingsHelper;
 import gpsplus.rtkgps.settings.SolutionOutputSettingsFragment;
 import gpsplus.rtkgps.settings.StreamsActivity;
 import gpsplus.rtkgps.utils.ChangeLog;
+import gpsplus.rtkgps.utils.Permissions;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.util.ArrayList;
 import java.util.List;
 import javax.annotation.Nonnull;
 
@@ -58,6 +57,9 @@ public class MainActivity extends Activity implements OnSharedPreferenceChangeLi
 
     private static final boolean DBG = BuildConfig.DEBUG & true;
     static final String TAG = MainActivity.class.getSimpleName();
+
+    private static final int REQUEST_PERMISSIONS = 1;
+    private static final int REQUEST_ALL_FILES = 2;
 
     /** The native caster belongs to the process, not to the activity */
     private static NTRIPCaster sCaster;
@@ -98,7 +100,7 @@ public class MainActivity extends Activity implements OnSharedPreferenceChangeLi
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        requestMissingPermissions();
+        if (savedInstanceState == null) requestMissingPermissions();
 
         PackageManager m = getPackageManager();
         String s = getPackageName();
@@ -112,10 +114,10 @@ public class MainActivity extends Activity implements OnSharedPreferenceChangeLi
         // copy assets/data
         try {
             copyAssetsToApplicationDirectory();
-            copyAssetsToWorkingDirectory();
         } catch (IOException e) {
             Log.e(TAG, "Assets not copied", e);
         }
+        copyWorkingDirectory();
 
         mDemoModeLocation = new DemoModeLocation(this.getApplicationContext());
 
@@ -333,33 +335,65 @@ public class MainActivity extends Activity implements OnSharedPreferenceChangeLi
                 .show();
     }
 
-    /**
-     * Ask only for the runtime permissions that are really missing. Dexter takes
-     * a location permission granted "while using the app" for denied when it is
-     * checked before the activity is visible.
-     */
     private void requestMissingPermissions() {
-        final List<String> missing = new ArrayList<String>();
-        for (String permission :
-                new String[] {
-                    Manifest.permission.ACCESS_FINE_LOCATION,
-                    Manifest.permission.ACCESS_COARSE_LOCATION,
-                    Manifest.permission.WRITE_EXTERNAL_STORAGE
-                }) {
-            if (ContextCompat.checkSelfPermission(this, permission)
-                    != PackageManager.PERMISSION_GRANTED) {
-                missing.add(permission);
-            }
+        final List<String> missing = Permissions.getMissing(this);
+        if (missing.isEmpty()) {
+            requestAllFilesAccess();
+        } else {
+            ActivityCompat.requestPermissions(
+                    this, missing.toArray(new String[0]), REQUEST_PERMISSIONS);
         }
-        if (missing.isEmpty()) return;
+    }
 
-        final MultiplePermissionsListener deniedDialog =
-                DialogOnAnyDeniedMultiplePermissionsListener.Builder.withContext(this)
-                        .withTitle(R.string.permissions_request_title)
-                        .withMessage(R.string.permissions_request_message)
-                        .withButtonText(android.R.string.ok)
-                        .build();
-        Dexter.withActivity(this).withPermissions(missing).withListener(deniedDialog).check();
+    @Override
+    public void onRequestPermissionsResult(
+            int requestCode, @NonNull String[] permissions, @NonNull int[] results) {
+        super.onRequestPermissionsResult(requestCode, permissions, results);
+        // No results if the request was interrupted
+        if (requestCode != REQUEST_PERMISSIONS || results.length == 0) return;
+
+        final List<String> missing = Permissions.getMissing(this);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            // The server works without the notification
+            missing.remove(Manifest.permission.POST_NOTIFICATIONS);
+        }
+        copyWorkingDirectory();
+        if (missing.isEmpty()) {
+            requestAllFilesAccess();
+            return;
+        }
+        new AlertDialog.Builder(this, R.style.PointNameAlertDialogStyle)
+                .setTitle(R.string.permissions_request_title)
+                .setMessage(R.string.permissions_request_message)
+                .setPositiveButton(android.R.string.ok, null)
+                .setOnDismissListener(d -> requestAllFilesAccess())
+                .show();
+    }
+
+    private void requestAllFilesAccess() {
+        if (!Permissions.needsAllFilesAccess() || isFinishing()) return;
+        new AlertDialog.Builder(this, R.style.PointNameAlertDialogStyle)
+                .setTitle(R.string.permissions_request_title)
+                .setMessage(R.string.permissions_all_files)
+                .setPositiveButton(
+                        R.string.permissions_open_settings,
+                        (d, which) -> Permissions.openAllFilesAccess(this, REQUEST_ALL_FILES))
+                .setNegativeButton(R.string.button_cancel, null)
+                .show();
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQUEST_ALL_FILES) copyWorkingDirectory();
+    }
+
+    private void copyWorkingDirectory() {
+        try {
+            copyAssetsToWorkingDirectory();
+        } catch (IOException e) {
+            Log.e(TAG, "Assets not copied", e);
+        }
     }
 
     private void copyAssetsDirToApplicationDirectory(String sourceDir, File destDir)
@@ -399,7 +433,8 @@ public class MainActivity extends Activity implements OnSharedPreferenceChangeLi
 
         if (DBG) Log.v(TAG, "usb device attached");
 
-        final Intent proxyIntent = new Intent(UsbToRtklib.ACTION_USB_DEVICE_ATTACHED);
+        final Intent proxyIntent =
+                new Intent(UsbToRtklib.ACTION_USB_DEVICE_ATTACHED).setPackage(getPackageName());
         proxyIntent.putExtras(intent.getExtras());
         sendBroadcast(proxyIntent);
     }

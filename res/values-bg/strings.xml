@@ -724,7 +724,7 @@
     <string name="ntripcaster_options_brutal_ending_title">Принудително спиране</string>
     <string name="ntripcaster_options_warning">Внимание\nТова е силно експериментална функция!\nПри спиране на Caster RTKGPS+ се затваря, за да освободи паметта и връзките.\nАко не си сигурен, не я включвай.</string>
     <string name="permissions_request_title">Разрешения</string>
-    <string name="permissions_request_message">Файловете са за геоиди, ефемериди и сурови данни, Bluetooth е за външния приемник, интернет е за базата и корекциите, а местоположението е за GPS.</string>
+    <string name="permissions_request_message">Местоположението показва телефона на картата, „Устройства наблизо“ е за Bluetooth приемници, а паметта – за файловете. Можеш да ги разрешиш от настройките на Android.</string>
     <string name="menu_add_point">Добави точка в сесията</string>
     <string name="point_name_input_title">Име на точката</string>
     <string name="point_no_position">Още няма позиция, точката не е добавена</string>
@@ -738,4 +738,7 @@
     <string name="stop_service_question">Наистина ли да се спре сървърът?</string>
     <string name="button_yes">Да</string>
     <string name="button_no">Не</string>
+    <string name="permissions_all_files">RtkGps+ пази записите, решенията и настройките в папка RtkGps. Разреши достъп до всички файлове, иначе не могат да се записват там.</string>
+    <string name="permissions_open_settings">Настройки</string>
+    <string name="bluetooth_no_permission">Разреши „Устройства наблизо“ за RtkGps+ в настройките на Android</string>
 </resources>

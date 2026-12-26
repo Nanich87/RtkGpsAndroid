@@ -648,7 +648,7 @@
   <string name="ntripcaster_options_brutal_ending_title">Brutal ending</string>
   <string name="ntripcaster_options_warning">Be carrefull\nThis is an highly experimental feature!\nRemember that when you will stop the caster, RTKGPS+ will close itself for cleaning the memory and closing the connections.\nPlease do not blame me for that...\nIf not sure to activate this feature.</string>
   <string name="permissions_request_title">Permissions</string>
-  <string name="permissions_request_message">Storage is for geoids, ephemeris and raw datas, Bluetooth is for external devices, Internet is for all external IP communications&#8230; GPS is for&#8230; you know obviously, all others are also needed.</string>
+  <string name="permissions_request_message">位置用于在地图上显示手机，附近的设备用于蓝牙接收机，存储用于文件。您可以在 Android 设置中允许这些权限。</string>
   <string name="menu_add_point">Add point to session</string>
   <string name="point_name_input_title">Point name</string>
   <string name="button_ok">OK</string>
@@ -797,4 +797,7 @@
         <item>输入的坐标</item>
         <item>当前位置（推荐）</item>
     </string-array>
+    <string name="permissions_all_files">RtkGps+ 将记录、解算结果和设置保存在 RtkGps 文件夹中。请允许访问所有文件，否则无法保存。</string>
+    <string name="permissions_open_settings">设置</string>
+    <string name="bluetooth_no_permission">在 Android 设置中允许 RtkGps+ 使用附近的设备</string>
 </resources>

@@ -278,7 +278,8 @@ public class BluetoothToRtklib {
                 try {
                     connect();
                     return;
-                } catch (IOException e) {
+                } catch (IOException | SecurityException e) {
+                    // SecurityException: no permission for Bluetooth, it may be given later
                     synchronized (this) {
                         throwIfCancelRequested();
                         try {
