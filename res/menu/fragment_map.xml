@@ -3,25 +3,20 @@
 
     <item
         android:id="@+id/menu_map_mode"
+        android:icon="@drawable/ic_layers"
+        android:orderInCategory="150"
         android:showAsAction="never"
-		android:title="@string/menu_map_mode"
-		android:orderInCategory="150" >
-		<item
-		    android:title="@string/menu_map_mode">
-		    <menu>
-		        <group
-		            android:title="@string/menu_map_mode"
-		    		android:checkableBehavior="single">
-        			<item
-            			android:id="@+id/menu_map_mode_openfreemap"
-            			android:title="@string/menu_map_mode_openfreemap" />
-        			<item
-            			android:id="@+id/menu_map_mode_osm"
-            			android:title="@string/menu_map_mode_osm" />
-				</group>
-        	</menu>
-        </item>            
+        android:title="@string/menu_map_mode" >
+        <menu>
+            <group android:checkableBehavior="single" >
+                <item
+                    android:id="@+id/menu_map_mode_openfreemap"
+                    android:title="@string/menu_map_mode_openfreemap" />
+                <item
+                    android:id="@+id/menu_map_mode_osm"
+                    android:title="@string/menu_map_mode_osm" />
+            </group>
+        </menu>
     </item>
-	
 
 </menu>

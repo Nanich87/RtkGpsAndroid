@@ -12,18 +12,21 @@ enum Stream {
             Group.INPUT,
             StreamMonitor.ROVER,
             InputRoverFragment.SHARED_PREFS_NAME,
+            R.drawable.ic_antenna,
             R.string.input_streams_receiver,
             R.string.input_streams_receiver_info),
     BASE(
             Group.INPUT,
             StreamMonitor.BASE,
             InputBaseFragment.SHARED_PREFS_NAME,
+            R.drawable.ic_tower,
             R.string.input_streams_base,
             R.string.input_streams_base_info),
     CORRECTIONS(
             Group.INPUT,
             StreamMonitor.CORRECTION,
             InputCorrectionFragment.SHARED_PREFS_NAME,
+            R.drawable.ic_corrections,
             R.string.input_streams_corrections,
             R.string.input_streams_corrections_info),
 
@@ -31,18 +34,21 @@ enum Stream {
             Group.OUTPUT,
             StreamMonitor.SOLUTION1,
             OutputSolution1Fragment.SHARED_PREFS_NAME,
+            R.drawable.ic_position,
             R.string.output_streams_solution1,
             R.string.output_streams_solution1_info),
     SOLUTION2(
             Group.OUTPUT,
             StreamMonitor.SOLUTION2,
             OutputSolution2Fragment.SHARED_PREFS_NAME,
+            R.drawable.ic_position,
             R.string.output_streams_solution2,
             R.string.output_streams_solution2_info),
     GPX(
             Group.OUTPUT,
             StreamMonitor.GPX,
             OutputGPXTraceFragment.SHARED_PREFS_NAME,
+            R.drawable.ic_track,
             R.string.output_streams_gpx,
             R.string.output_streams_gpx_info),
 
@@ -50,18 +56,21 @@ enum Stream {
             Group.LOG,
             StreamMonitor.LOG_ROVER,
             LogRoverFragment.SHARED_PREFS_NAME,
+            R.drawable.ic_antenna,
             R.string.log_streams_receiver,
             R.string.log_streams_receiver_info),
     LOG_BASE(
             Group.LOG,
             StreamMonitor.LOG_BASE,
             LogBaseFragment.SHARED_PREFS_NAME,
+            R.drawable.ic_tower,
             R.string.log_streams_base,
             R.string.log_streams_base_info),
     LOG_CORRECTIONS(
             Group.LOG,
             StreamMonitor.LOG_CORRECTION,
             LogCorrectionFragment.SHARED_PREFS_NAME,
+            R.drawable.ic_corrections,
             R.string.log_streams_corrections,
             R.string.log_streams_corrections_info);
 
@@ -82,12 +91,19 @@ enum Stream {
     final Group group;
     final int monitorId;
     final String prefsName;
-    final int titleResId, infoResId;
+    final int iconResId, titleResId, infoResId;
 
-    Stream(Group group, int monitorId, String prefsName, int titleResId, int infoResId) {
+    Stream(
+            Group group,
+            int monitorId,
+            String prefsName,
+            int iconResId,
+            int titleResId,
+            int infoResId) {
         this.group = group;
         this.monitorId = monitorId;
         this.prefsName = prefsName;
+        this.iconResId = iconResId;
         this.titleResId = titleResId;
         this.infoResId = infoResId;
     }

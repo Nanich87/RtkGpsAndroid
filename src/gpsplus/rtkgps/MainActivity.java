@@ -13,6 +13,7 @@ import android.content.SharedPreferences.OnSharedPreferenceChangeListener;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.PackageManager.NameNotFoundException;
+import android.graphics.drawable.Drawable;
 import android.hardware.usb.UsbManager;
 import android.os.Build;
 import android.os.Bundle;
@@ -20,6 +21,8 @@ import android.os.Environment;
 import android.os.IBinder;
 import android.preference.PreferenceActivity;
 import android.text.InputType;
+import android.text.SpannableString;
+import android.text.Spanned;
 import android.util.Log;
 import android.view.Menu;
 import android.view.MenuItem;
@@ -45,6 +48,7 @@ import gpsplus.rtkgps.settings.SolutionOutputSettingsFragment;
 import gpsplus.rtkgps.settings.StreamsActivity;
 import gpsplus.rtkgps.utils.ChangeLog;
 import gpsplus.rtkgps.utils.Permissions;
+import gpsplus.rtkgps.view.CenteredImageSpan;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -280,7 +284,22 @@ public class MainActivity extends Activity implements OnSharedPreferenceChangeLi
         menu.findItem(R.id.menu_stop_service).setVisible(serviceActive);
         menu.findItem(R.id.menu_add_point).setVisible(serviceActive);
         menu.findItem(R.id.menu_tools).setVisible(true);
+        showMenuIcons(menu);
         return super.onPrepareOptionsMenu(menu);
+    }
+
+    /** Android hides the icons of this menu, so they are put in the text */
+    private void showMenuIcons(Menu menu) {
+        final int size = Math.round(20 * getResources().getDisplayMetrics().density);
+        for (int i = 0; i < menu.size(); ++i) {
+            final MenuItem item = menu.getItem(i);
+            final Drawable icon = item.getIcon();
+            if (icon == null || item.getTitle() instanceof Spanned) continue;
+            icon.setBounds(0, 0, size, size);
+            final SpannableString title = new SpannableString("  \u2002" + item.getTitle());
+            title.setSpan(new CenteredImageSpan(icon), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            item.setTitle(title);
+        }
     }
 
     @Override

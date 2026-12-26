@@ -2,7 +2,7 @@
 <ScrollView
     xmlns:android="http://schemas.android.com/apk/res/android"
         android:id="@+id/navigation_drawer"
-        android:layout_width="290dp"
+        android:layout_width="320dp"
         android:layout_height="match_parent"
         android:layout_gravity="left|bottom"
         android:layout_marginTop="?android:attr/actionBarSize"
@@ -22,10 +22,12 @@
 
             <Switch
                 android:id="@+id/navdraw_server_switch"
+                android:drawableLeft="@drawable/ic_server"
                 style="@style/NavigationDrawerItem"
                 android:background="@null"
                 android:text="@string/navdraw_item_server_switch"
                 android:switchMinWidth="72dp"
+                android:switchPadding="4dp"
                 android:textOff="@string/switch_off"
                 android:textOn="@string/switch_on"
                 android:thumbTextPadding="2dp" />
@@ -33,12 +35,14 @@
             <TextView
                 style="@style/NavigationDrawerItem"
                 android:id="@+id/navdraw_item_status"
+                android:drawableLeft="@drawable/ic_status"
                 android:text="@string/navdraw_item_status"
                 android:onClick="onNavDrawevItemClicked" />
 
             <TextView
                 style="@style/NavigationDrawerItem"
                 android:id="@+id/navdraw_item_map"
+                android:drawableLeft="@drawable/ic_map"
                 android:text="@string/navdraw_item_map"
                 android:onClick="onNavDrawevItemClicked" />
 
@@ -50,18 +54,21 @@
             <TextView
                 style="@style/NavigationDrawerItem"
                 android:id="@+id/navdraw_item_input_streams"
+                android:drawableLeft="@drawable/ic_input"
                 android:text="@string/navdraw_item_input_streams"
                 android:onClick="onNavDrawevItemClicked" />
 
             <TextView
                 style="@style/NavigationDrawerItem"
                 android:id="@+id/navdraw_item_output_streams"
+                android:drawableLeft="@drawable/ic_output"
                 android:text="@string/navdraw_item_output_streams"
                 android:onClick="onNavDrawevItemClicked" />
 
             <TextView
                 style="@style/NavigationDrawerItem"
                 android:id="@+id/navdraw_item_log_streams"
+                android:drawableLeft="@drawable/ic_record"
                 android:text="@string/navdraw_item_log_streams"
                 android:onClick="onNavDrawevItemClicked" />
 
@@ -71,10 +78,12 @@
 
             <Switch
                 android:id="@+id/navdraw_ntripcaster_switch"
+                android:drawableLeft="@drawable/ic_tower"
                 style="@style/NavigationDrawerItem"
                 android:background="@null"
                 android:text="@string/navdraw_ntripcaster_server_switch"
                 android:switchMinWidth="72dp"
+                android:switchPadding="4dp"
                 android:textOff="@string/switch_off"
                 android:textOn="@string/switch_on"
                 android:thumbTextPadding="2dp" />
@@ -82,6 +91,7 @@
             <TextView
                 style="@style/NavigationDrawerItem"
                 android:id="@+id/navdraw_item_ntripcaster_options"
+                android:drawableLeft="@drawable/ic_settings"
                 android:text="@string/navdraw_item_ntripcaster_options"
                 android:onClick="onNavDrawevItemClicked" />
 
@@ -93,24 +103,28 @@
             <TextView
                 style="@style/NavigationDrawerItem"
                 android:id="@+id/navdraw_item_processing_options"
+                android:drawableLeft="@drawable/ic_tune"
                 android:text="@string/navdraw_item_processing_options"
                 android:onClick="onNavDrawevItemClicked" />
 
             <TextView
                 style="@style/NavigationDrawerItem"
                 android:id="@+id/navdraw_item_solution_options"
+                android:drawableLeft="@drawable/ic_position"
                 android:text="@string/navdraw_item_solution_options"
                 android:onClick="onNavDrawevItemClicked" />
 
             <TextView
                 style="@style/NavigationDrawerItem"
                 android:id="@+id/navdraw_item_save_settings"
+                android:drawableLeft="@drawable/ic_save"
                 android:text="@string/navdraw_item_save_settings"
                 android:onClick="onNavDrawevItemClicked" />
 
             <TextView
                 style="@style/NavigationDrawerItem"
                 android:id="@+id/navdraw_item_load_settings"
+                android:drawableLeft="@drawable/ic_folder"
                 android:text="@string/navdraw_item_load_settings"
                 android:onClick="onNavDrawevItemClicked" />
 

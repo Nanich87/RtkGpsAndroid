@@ -53,7 +53,9 @@ public class StreamsActivity extends StreamsBaseActivity {
 
     private void addCard(ViewGroup list, Stream stream) {
         final View card = getLayoutInflater().inflate(R.layout.item_stream, list, false);
-        ((TextView) card.findViewById(R.id.stream_name)).setText(stream.titleResId);
+        final TextView name = card.findViewById(R.id.stream_name);
+        name.setText(stream.titleResId);
+        name.setCompoundDrawablesWithIntrinsicBounds(stream.iconResId, 0, 0, 0);
         ((TextView) card.findViewById(R.id.stream_info)).setText(stream.infoResId);
         getDot(card).mutate();
         card.setOnClickListener(v -> StreamDetailActivity.show(this, stream));

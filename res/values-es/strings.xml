@@ -36,7 +36,7 @@
   <string name="navdraw_item_input_streams">Flujos de entrada</string>
   <string name="navdraw_item_output_streams">Flujos de salida</string>
   <string name="navdraw_item_log_streams">Registrar secuencias</string>
-  <string name="navdraw_item_processing_options">Opciones de procesamiento</string>
+  <string name="navdraw_item_processing_options">Procesamiento</string>
   <string name="navdraw_item_solution_options">Opciones de solución</string>
   <string name="navdraw_item_ntripcaster_options">Caster options</string>
   <string-array name="rtk_server_receiver">

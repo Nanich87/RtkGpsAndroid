@@ -2,11 +2,13 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android" >
 	<item
 		android:id="@+id/menu_select_gtime_format"
+		android:icon="@drawable/ic_time"
 		android:showAsAction="never"
 		android:title="@string/menu_select_gtime_format"
 		android:orderInCategory="150"		/>
 	<item
 		android:id="@+id/menu_select_solution_format"
+		android:icon="@drawable/ic_format"
 		android:showAsAction="never"
 		android:title="@string/menu_select_solution_format"
 		android:orderInCategory="150"

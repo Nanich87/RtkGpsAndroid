@@ -53,6 +53,9 @@
         <item name="android:gravity">center_vertical</item>
         <item name="android:paddingLeft">?android:attr/listPreferredItemPaddingLeft</item>
         <item name="android:paddingRight">?android:attr/listPreferredItemPaddingRight</item>
+        <item name="android:drawablePadding">12dp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
         <item name="android:textAppearance">?android:attr/textAppearanceListItemSmall</item>
         <item name="android:background">?android:attr/selectableItemBackground</item>
         <item name="android:clickable">true</item>
