@@ -5,15 +5,6 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent" >
     
-	<gpsplus.rtkgps.view.StreamIndicatorsView
-	    android:id="@+id/streamIndicatorsView"
-	    android:layout_width="wrap_content"
-	    android:layout_height="wrap_content"
-	    android:layout_gravity="top|right"
-	    android:layout_marginBottom="5dp"
-	    android:layout_marginTop="?android:attr/actionBarSize"
-	    android:background="#aa333333"
-	    android:padding="4dp" />
 	
 	<gpsplus.rtkgps.view.ScaleBarView
 	    android:id="@+id/map_scale_bar"

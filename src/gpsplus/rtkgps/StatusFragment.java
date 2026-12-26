@@ -36,7 +36,6 @@ import gpsplus.rtkgps.view.SnrView;
 import gpsplus.rtkgps.view.SolutionHint;
 import gpsplus.rtkgps.view.SolutionView;
 import gpsplus.rtkgps.view.SolutionView.Format;
-import gpsplus.rtkgps.view.StreamIndicatorsView;
 import gpsplus.rtklib.RtkControlResult;
 import gpsplus.rtklib.RtkServerObservationStatus;
 import gpsplus.rtklib.RtkServerStreamStatus;
@@ -64,7 +63,6 @@ public class StatusFragment extends Fragment {
     private RtkControlResult mRtkStatus;
     private final int[] mEphemerisStatus = new int[8];
 
-    @BindView(R.id.streamIndicatorsView) StreamIndicatorsView mStreamIndicatorsView;
     @BindView(R.id.gtimeView) GTimeView mGTimeView;
     @BindView(R.id.solutionView) SolutionView mSolutionView;
     @BindView(R.id.solution_hint) TextView mSolutionHintView;
@@ -399,7 +397,6 @@ public class StatusFragment extends Fragment {
         requireNonNull(mStreamStatus.mMsg);
         mStreamStatusView.setText(mStreamStatus.mMsg);
 
-        mStreamIndicatorsView.setStats(mStreamStatus, serverStatus);
         mSolutionView.setStats(mRtkStatus,
                 serverStatus != RtkServerStreamStatus.STATE_CLOSE);
         mSolutionHintView.setText(MainActivity.getDemoModeLocation().isInDemoMode() ? ""

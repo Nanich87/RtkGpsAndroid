@@ -13,13 +13,11 @@ import android.content.SharedPreferences.OnSharedPreferenceChangeListener;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.PackageManager.NameNotFoundException;
-import android.content.res.Configuration;
 import android.hardware.usb.UsbManager;
 import android.os.Bundle;
 import android.os.Environment;
 import android.os.IBinder;
 import android.preference.PreferenceActivity;
-import androidx.legacy.app.ActionBarDrawerToggle;
 import androidx.core.content.ContextCompat;
 import java.util.ArrayList;
 import java.util.List;
@@ -93,7 +91,7 @@ public class MainActivity extends Activity implements OnSharedPreferenceChangeLi
     @BindView(R.id.navdraw_server_switch) Switch mNavDrawerServerSwitch;
     @BindView(R.id.navdraw_ntripcaster_switch) Switch mNavDrawerCasterSwitch;
 
-    private ActionBarDrawerToggle mDrawerToggle;
+    private TopBar mTopBar;
 
     private int mNavDraverSelectedItem;
     private static String mApplicationDirectory = "";
@@ -135,7 +133,13 @@ public class MainActivity extends Activity implements OnSharedPreferenceChangeLi
 
         toggleCasterSwitch();
 
-        createDrawerToggle();
+        mTopBar = new TopBar(this, this::getRtkService, v -> {
+            if (mDrawerLayout.isDrawerOpen(mNavDrawer)) {
+                mDrawerLayout.closeDrawer(mNavDrawer);
+            }else {
+                mDrawerLayout.openDrawer(mNavDrawer);
+            }
+        });
 
         if (savedInstanceState == null) {
             SettingsHelper.setDefaultValues(this, false);
@@ -215,6 +219,7 @@ public class MainActivity extends Activity implements OnSharedPreferenceChangeLi
             final Intent intent = new Intent(this, RtkNaviService.class);
             bindService(intent, mConnection, Context.BIND_AUTO_CREATE);
         }
+        mTopBar.start();
     }
 
     @Override
@@ -224,20 +229,9 @@ public class MainActivity extends Activity implements OnSharedPreferenceChangeLi
     }
 
     @Override
-    protected void onPostCreate(Bundle savedInstanceState) {
-        super.onPostCreate(savedInstanceState);
-        mDrawerToggle.syncState();
-    }
-
-    @Override
-    public void onConfigurationChanged(Configuration newConfig) {
-        super.onConfigurationChanged(newConfig);
-        mDrawerToggle.onConfigurationChanged(newConfig);
-    }
-
-    @Override
     protected void onStop() {
         super.onStop();
+        mTopBar.stop();
 
         // Unbind from the service
         if (mRtkServiceBound) {
@@ -287,10 +281,6 @@ public class MainActivity extends Activity implements OnSharedPreferenceChangeLi
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-
-        if (mDrawerToggle.onOptionsItemSelected(item)) {
-            return true;
-        }
 
         switch (item.getItemId()) {
         case R.id.menu_start_service:
@@ -448,27 +438,6 @@ public class MainActivity extends Activity implements OnSharedPreferenceChangeLi
         sendBroadcast(proxyIntent);
     }
 
-    private void createDrawerToggle() {
-        mDrawerToggle = new ActionBarDrawerToggle(
-                this,
-                mDrawerLayout,
-                R.drawable.ic_drawer,
-                R.string.drawer_open,
-                R.string.drawer_close
-                ) {
-            @Override
-            public void onDrawerClosed(View view) {
-                //getActionBar().setTitle(mTitle);
-            }
-
-            @Override
-            public void onDrawerOpened(View drawerView) {
-                //getActionBar().setTitle(mDrawerTitle);
-            }
-
-        };
-    }
-
     private void selectDrawerItem(int itemId) {
         switch (itemId) {
         case R.id.navdraw_item_status:
@@ -540,6 +509,8 @@ public class MainActivity extends Activity implements OnSharedPreferenceChangeLi
             mNavDrawer.findViewById(i).setActivated(itemId == i);
         }
         mNavDraverSelectedItem = itemId;
+        mTopBar.setTitle(itemId == R.id.navdraw_item_map
+                ? R.string.navdraw_item_map : R.string.navdraw_item_status);
     }
 
     private void refreshServiceSwitchStatus() {

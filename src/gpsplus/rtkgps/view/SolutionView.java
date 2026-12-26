@@ -589,6 +589,12 @@ public class SolutionView extends TableLayout {
         );
     }
 
+    public static double computeHRMS(Solution solution) {
+        final Position3d pos = RtkCommon.ecef2pos(solution.getPosition());
+        return computeHRMS(RtkCommon.covenu(
+                pos.getLat(), pos.getLon(), solution.getQrMatrix()).getValues());
+    }
+
     public static double computeHRMS(double[] Qe) {
         return 2*Math.sqrt(Qe[4] < 0 ? 0 : Qe[4] + Qe[0] < 0 ? 0 : Qe[0]);
     }

@@ -1,7 +1,5 @@
 package gpsplus.rtkgps;
 
-import static java.util.Objects.requireNonNull;
-
 import android.app.Activity;
 import android.app.Fragment;
 import android.content.Context;
@@ -22,7 +20,6 @@ import butterknife.ButterKnife;
 import gpsplus.rtkgps.view.GTimeView;
 import gpsplus.rtkgps.view.ScaleBarView;
 import gpsplus.rtkgps.view.SolutionView;
-import gpsplus.rtkgps.view.StreamIndicatorsView;
 import gpsplus.rtklib.RtkCommon;
 import gpsplus.rtklib.RtkCommon.Position3d;
 import gpsplus.rtklib.RtkControlResult;
@@ -85,11 +82,9 @@ public class MapFragment extends Fragment {
     private static boolean sHttpConfigured;
 
     private Timer mStreamStatusUpdateTimer;
-    private final RtkServerStreamStatus mStreamStatus = new RtkServerStreamStatus();
     private final RtkControlResult mRtkStatus = new RtkControlResult();
     private final SolutionTrack mTrack = new SolutionTrack();
 
-    @BindView(R.id.streamIndicatorsView) StreamIndicatorsView mStreamIndicatorsView;
     @BindView(R.id.map_container) ViewGroup mMapViewContainer;
     @BindView(R.id.gtimeView) GTimeView mGTimeView;
     @BindView(R.id.solutionView) SolutionView mSolutionView;
@@ -287,9 +282,7 @@ public class MapFragment extends Fragment {
         final RtkNaviService rtks = ma.getRtkService();
         if (rtks == null) {
             serverStatus = RtkServerStreamStatus.STATE_CLOSE;
-            mStreamStatus.clear();
         }else {
-            rtks.getStreamStatus(mStreamStatus);
             rtks.getRtkStatus(mRtkStatus);
             serverStatus = rtks.getServerStatus();
             mTrack.addSolutions(rtks.readSolutionBuffer());
@@ -298,10 +291,6 @@ public class MapFragment extends Fragment {
         }
         mSolutionView.setStats(mRtkStatus,
                 serverStatus != RtkServerStreamStatus.STATE_CLOSE);
-
-        requireNonNull(mStreamStatus.mMsg);
-
-        mStreamIndicatorsView.setStats(mStreamStatus, serverStatus);
     }
 
     private void updatePosition(Solution solution) {
@@ -319,8 +308,7 @@ public class MapFragment extends Fragment {
             if (status == SolutionStatus.NONE) return;
             pos = RtkCommon.ecef2pos(solution.getPosition());
             // The same value as in the solution panel
-            accuracy = SolutionView.computeHRMS(RtkCommon.covenu(
-                    pos.getLat(), pos.getLon(), solution.getQrMatrix()).getValues());
+            accuracy = SolutionView.computeHRMS(solution);
         }
 
         final double lat = Math.toDegrees(pos.getLat());
@@ -347,7 +335,7 @@ public class MapFragment extends Fragment {
     /** The center of the map is in the middle of the part above the panel */
     private void updateMapPadding() {
         if (mMap == null) return;
-        mMap.setPadding(0, mStreamIndicatorsView.getTop(), 0, mPanelView.getHeight());
+        mMap.setPadding(0, mScaleBarView.getTop(), 0, mPanelView.getHeight());
         if (mFollow) moveToPosition();
     }
 
