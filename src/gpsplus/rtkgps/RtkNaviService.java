@@ -92,6 +92,11 @@ public class RtkNaviService extends IntentService implements LocationListener {
 
     private static final RtkServer mRtkServer = new RtkServer();
 
+    /** Ephemerides of the last session, so that they need not be collected again */
+    private static final String EPHEMERIDES_FILE = "ephemerides.bin";
+    /** The native server keeps them while the process lives */
+    private static boolean sEphemeridesLoaded;
+
     /** Stream settings of the running server */
     private static String mStreamSettings;
 
@@ -379,6 +384,12 @@ public class RtkNaviService extends IntentService implements LocationListener {
 
         mRtkServer.setServerSettings(settings);
 
+        if (!sEphemeridesLoaded) {
+            sEphemeridesLoaded = true;
+            final boolean loaded = mRtkServer.loadEphemerides(new File(getFilesDir(), EPHEMERIDES_FILE));
+            Log.i(TAG, "Saved ephemerides loaded: " + loaded);
+        }
+
         if (!mRtkServer.start()) {
             Log.e(TAG, "rtkSrvStart() error");
             return;
@@ -492,6 +503,9 @@ public class RtkNaviService extends IntentService implements LocationListener {
 
         if (isServiceStarted()) {
             mRtkServer.stop();
+            if (!mRtkServer.saveEphemerides(new File(getFilesDir(), EPHEMERIDES_FILE))) {
+                Log.w(TAG, "Ephemerides not saved");
+            }
 
             stopBluetoothPipes();
             stopUsb();
@@ -534,6 +548,10 @@ public class RtkNaviService extends IntentService implements LocationListener {
 
         return builder.build();
     }
+
+    private static final int ROVER_DATA_TIMEOUT_MS = 10000;
+    /** A base may send rarely */
+    private static final int BASE_DATA_TIMEOUT_MS = 60000;
 
     private class BluetoothCallbacks implements BluetoothToRtklib.Callbacks {
 
@@ -636,7 +654,8 @@ public class RtkNaviService extends IntentService implements LocationListener {
 
         if (roverSettngs.getType() == StreamType.BLUETOOTH) {
             StreamBluetoothFragment.Value btSettings = (Value)roverSettngs;
-            mBtRover = new BluetoothToRtklib(btSettings.getAddress().toUpperCase(), btSettings.getPath());
+            mBtRover = new BluetoothToRtklib(btSettings.getAddress().toUpperCase(), btSettings.getPath(),
+                    ROVER_DATA_TIMEOUT_MS);
             mBtRover.setCallbacks(new BluetoothCallbacks(RtkServer.RECEIVER_ROVER));
             mBtRover.start();
         }else {
@@ -646,7 +665,8 @@ public class RtkNaviService extends IntentService implements LocationListener {
         baseSettings = settings.getInputBase().getTransportSettings();
         if (baseSettings.getType() == StreamType.BLUETOOTH) {
             StreamBluetoothFragment.Value btSettings = (Value)baseSettings;
-            mBtBase = new BluetoothToRtklib(btSettings.getAddress(), btSettings.getPath());
+            mBtBase = new BluetoothToRtklib(btSettings.getAddress(), btSettings.getPath(),
+                    BASE_DATA_TIMEOUT_MS);
             mBtBase.setCallbacks(new BluetoothCallbacks(RtkServer.RECEIVER_BASE));
             mBtBase.start();
         }else {

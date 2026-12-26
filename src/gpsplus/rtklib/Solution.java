@@ -86,6 +86,11 @@ public class Solution {
         dst.mRatio = this.mRatio;
     }
 
+    /** Used if the solution is too old to show */
+    void clearStatus() {
+        mStatus = SolutionStatus.NONE;
+    }
+
     public GTime getTime() {
         GTime r = new GTime();
         mTime.copyTo(r);

@@ -4,6 +4,7 @@ import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
 import android.bluetooth.BluetoothSocket;
 import android.os.ConditionVariable;
+import android.os.SystemClock;
 import android.util.Log;
 
 import java.io.IOException;
@@ -28,6 +29,13 @@ public class BluetoothToRtklib {
     private static final java.util.UUID UUID_SPP = java.util.UUID.fromString("00001101-0000-1000-8000-00805F9B34FB");
 
     public static final int RECONNECT_TIMEOUT_MS = 2000;
+
+    /** Time for the first data: the receiver may start only after the commands */
+    private static final int FIRST_DATA_TIMEOUT_MS = 30000;
+
+    private static final int WATCHDOG_PERIOD_MS = 1000;
+
+    private final int mDataTimeoutMs;
 
     final LocalSocketThread mLocalSocketThread;
 
@@ -56,8 +64,12 @@ public class BluetoothToRtklib {
 
     }
 
+    /**
+     * @param dataTimeoutMs reconnect if the connected device sends nothing for so long
+     */
     public BluetoothToRtklib(@Nonnull String bluetoothAddress,
-            @Nonnull String localSocketPath) {
+            @Nonnull String localSocketPath, int dataTimeoutMs) {
+        mDataTimeoutMs = dataTimeoutMs;
         mLocalSocketThread = new LocalSocketThread(localSocketPath);
 
         mBluetoothThread = new BluetoothServiceThread(bluetoothAddress);
@@ -117,6 +129,43 @@ public class BluetoothToRtklib {
         @Override
         protected void onLocalSocketConnected() {
             mCallbacks.onConnected();
+        }
+    }
+
+    /**
+     * Closes a connected socket without data. A read of a Bluetooth socket has
+     * no timeout, it would wait forever if the receiver hangs.
+     */
+    private final class DataWatchdog extends Thread {
+
+        private final BluetoothSocket mWatchedSocket;
+        private volatile long mDeadline;
+
+        DataWatchdog(BluetoothSocket socket) {
+            super("BluetoothDataWatchdog");
+            setDaemon(true);
+            mWatchedSocket = socket;
+            // Not elapsedRealtime(): the time in deep sleep must not count
+            mDeadline = SystemClock.uptimeMillis() + Math.max(FIRST_DATA_TIMEOUT_MS, mDataTimeoutMs);
+        }
+
+        void onData() {
+            mDeadline = SystemClock.uptimeMillis() + mDataTimeoutMs;
+        }
+
+        @Override
+        public void run() {
+            try {
+                while (SystemClock.uptimeMillis() < mDeadline) sleep(WATCHDOG_PERIOD_MS);
+            }catch (InterruptedException e) {
+                return;
+            }
+            Log.w(TAG, "No data from the Bluetooth device, reconnecting");
+            try {
+                mWatchedSocket.close();
+            }catch (IOException e) {
+                Log.e(TAG, "close() of silent socket failed", e);
+            }
         }
     }
 
@@ -246,10 +295,13 @@ public class BluetoothToRtklib {
         private void transferDataLoop() throws CancelRequestedException {
             int rcvd;
             final byte buf[] = new byte[4096];
+            final DataWatchdog watchdog = new DataWatchdog(mSocket);
 
+            watchdog.start();
             try {
                 while(true) {
                     rcvd =  mInputStream.read(buf, 0, buf.length);
+                    if (rcvd > 0) watchdog.onData();
                     if (rcvd >= 0) {
                         try {
                             mLocalSocketThread.write(buf, 0, rcvd);
@@ -272,6 +324,8 @@ public class BluetoothToRtklib {
                     mOutputStream = RtklibLocalSocketThread.DummyOutputStream.instance;
                     throwIfCancelRequested();
                 }
+            }finally {
+                watchdog.interrupt();
             }
         }
 

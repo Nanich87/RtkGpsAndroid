@@ -3,6 +3,8 @@ package gpsplus.rtklib;
 import gpsplus.rtkgps.MainActivity;
 import proguard.annotation.Keep;
 
+import android.os.SystemClock;
+
 import java.io.File;
 
 import javax.annotation.Nonnull;
@@ -24,6 +26,11 @@ public class RtkServer {
      * {@link RtkServerStreamStatus.STATE_ACTIVE}.
      */
     private int mStatus;
+
+    /** RTKLIB keeps the last solution when the rover data stop */
+    private static final int SOLUTION_TIMEOUT_MS = 15000;
+
+    private long mLastSolutionTime, mLastSolutionChange;
 
     private final Solution.SolutionBuffer mSolutionBuffer;
 
@@ -108,7 +115,29 @@ public class RtkServer {
     public RtkControlResult getRtkStatus(RtkControlResult dst) {
         if (dst == null) dst = new RtkControlResult();
         _getRtkStatus(dst);
+        dst.setOutdated(isSolutionOld(dst.getSolution()));
         return dst;
+    }
+
+    private synchronized boolean isSolutionOld(Solution solution) {
+        final long time = solution.getTime().getGpsTimeMillis();
+        final long now = SystemClock.elapsedRealtime();
+        if (time != mLastSolutionTime) {
+            mLastSolutionTime = time;
+            mLastSolutionChange = now;
+        }
+        return now - mLastSolutionChange > SOLUTION_TIMEOUT_MS;
+    }
+
+    /** Only for a stopped server */
+    public boolean saveEphemerides(@Nonnull File file) {
+        final File temp = new File(file.getPath() + ".tmp");
+        return _saveEphemerides(temp.getPath()) && temp.renameTo(file);
+    }
+
+    /** Only for a stopped server. Old ephemerides are dropped at the start. */
+    public boolean loadEphemerides(@Nonnull File file) {
+        return _loadEphemerides(file.getPath());
     }
 
     public void setServerSettings(RtkServerSettings settings) {
@@ -193,6 +222,10 @@ public class RtkServer {
     private native void _readSolutionBuffer(Solution.SolutionBuffer dst);
 
     private native void _getEphemerisStatus(int counts[]);
+
+    private native boolean _saveEphemerides(String file);
+
+    private native boolean _loadEphemerides(String file);
 
     private native void _writeCommands(String cmds[]);
 

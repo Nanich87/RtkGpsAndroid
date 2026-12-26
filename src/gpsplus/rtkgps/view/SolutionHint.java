@@ -43,7 +43,7 @@ public final class SolutionHint {
             return res.getString(R.string.hint_server_error);
         if (streams.getInputRoverStatus() < RtkServerStreamStatus.STATE_CONNECT)
             return res.getString(R.string.hint_rover_not_connected);
-        if (rover.getNumSatellites() == 0)
+        if (rover.getNumSatellites() == 0 || result.isOutdated())
             return res.getString(R.string.hint_rover_no_data);
 
         final Solution sol = result.getSolution();

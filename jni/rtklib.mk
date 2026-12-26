@@ -69,7 +69,7 @@ LOCAL_SRC_FILES += \
     $(RTKLIB_PATH)/src/rcv/septentrio.c \
     $(RTKLIB_PATH)/src/rcv/skytraq.c \
     $(RTKLIB_PATH)/src/rcv/swiftnav.c \
-    $(RTKLIB_PATH)/src/rcv/ublox.c \
+    rtklib-android/ublox.c \
     $(RTKLIB_PATH)/src/rcv/unicore.c
 
 LOCAL_SRC_FILES += log.c

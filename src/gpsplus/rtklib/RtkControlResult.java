@@ -47,6 +47,9 @@ public class RtkControlResult {
      */
     private String mErrMsg;
 
+    /** No new solution for a while, the values are the last known ones */
+    private boolean mOutdated;
+
     public RtkControlResult() {
         sol = new Solution();
         mRb = new double[6];
@@ -71,6 +74,16 @@ public class RtkControlResult {
         this.mTt = tt;
         this.mNfix = nfix;
         this.mErrMsg = errMsg;
+    }
+
+    /** An outdated solution has the status NONE */
+    void setOutdated(boolean outdated) {
+        mOutdated = outdated;
+        if (outdated) sol.clearStatus();
+    }
+
+    public boolean isOutdated() {
+        return mOutdated;
     }
 
     public Position3d getBasePosition() {

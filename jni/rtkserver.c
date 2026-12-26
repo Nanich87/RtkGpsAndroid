@@ -30,6 +30,7 @@ struct native_ctx_t {
 
 
 static jboolean open_trace_file(JNIEnv* env, int trace_level, gtime_t timestamp);
+static void drop_old_ephemerides(nav_t *nav);
 static jboolean open_solution_status_file(JNIEnv* env, int level, gtime_t timestamp);
 
 static void RtkServer__create(JNIEnv* env, jobject thiz)
@@ -188,6 +189,8 @@ static jboolean RtkServer__rtksvrstart(JNIEnv* env, jclass thiz,
     char errmsg[2048]="";                       //  Modif Mathieu Peyréga : adapt to new 2.4.3b26 API
     const char *cmds_periodic[]={NULL,NULL,NULL};     //  Modif Mathieu Peyréga : adapt to new 2.4.3b26 API
 
+   if (!nctx->rtksvr.state) drop_old_ephemerides(&nctx->rtksvr.nav);
+
    if (!rtksvrstart(
 	    &nctx->rtksvr,
 	    /* SvrCycle ms */ j_cycle,
@@ -231,6 +234,92 @@ rtksvrstart_end:
       rtkclosestat();
    }
 
+   return res;
+}
+
+/* File with the ephemerides, only read by the build that has the same structs */
+#define EPH_FILE_MAGIC 0x31485045
+#define NUM_EPH        (MAXSAT*4)
+#define NUM_GEPH       (MAXPRNGLO*2)
+
+static const int32_t eph_file_header[5] = {
+   EPH_FILE_MAGIC, sizeof(eph_t), NUM_EPH, sizeof(geph_t), NUM_GEPH
+};
+
+/* Remove ephemerides that are too old to use. RTKLIB takes a new GLONASS
+ * ephemeris only if its iode differs, and the iode repeats every day. */
+static void drop_old_ephemerides(nav_t *nav)
+{
+   static const eph_t eph0 = {0, -1, -1};
+   static const geph_t geph0 = {0, -1};
+   const gtime_t now = utc2gpst(timeget());
+   int i;
+
+   for (i=0; i<NUM_EPH; ++i) {
+      if (fabs(timediff(nav->eph[i].toe, now)) > 4*3600.0) nav->eph[i] = eph0;
+   }
+   for (i=0; i<NUM_GEPH; ++i) {
+      if (fabs(timediff(nav->geph[i].toe, now)) > 3600.0) nav->geph[i] = geph0;
+   }
+}
+
+/* The server must be stopped */
+static jboolean RtkServer__save_ephemerides(JNIEnv* env, jobject thiz, jstring j_file)
+{
+   struct native_ctx_t *nctx;
+   const char *file;
+   FILE *fp;
+   jboolean res = JNI_FALSE;
+
+   nctx = (struct native_ctx_t *)(uintptr_t)(*env)->GetLongField(env, thiz, m_object_field);
+   if (nctx == NULL || nctx->rtksvr.state) return JNI_FALSE;
+   file = (*env)->GetStringUTFChars(env, j_file, NULL);
+   if (file == NULL) return JNI_FALSE;
+
+   fp = fopen(file, "wb");
+   if (fp != NULL) {
+      const nav_t *nav = &nctx->rtksvr.nav;
+      res = fwrite(eph_file_header, sizeof(eph_file_header), 1, fp) == 1
+	 && fwrite(nav->eph, sizeof(eph_t), NUM_EPH, fp) == NUM_EPH
+	 && fwrite(nav->geph, sizeof(geph_t), NUM_GEPH, fp) == NUM_GEPH;
+      if (fclose(fp) != 0) res = JNI_FALSE;
+   }
+   (*env)->ReleaseStringUTFChars(env, j_file, file);
+   return res;
+}
+
+/* The server must be stopped */
+static jboolean RtkServer__load_ephemerides(JNIEnv* env, jobject thiz, jstring j_file)
+{
+   struct native_ctx_t *nctx;
+   const char *file;
+   FILE *fp;
+   jboolean res = JNI_FALSE;
+
+   nctx = (struct native_ctx_t *)(uintptr_t)(*env)->GetLongField(env, thiz, m_object_field);
+   if (nctx == NULL || nctx->rtksvr.state) return JNI_FALSE;
+   file = (*env)->GetStringUTFChars(env, j_file, NULL);
+   if (file == NULL) return JNI_FALSE;
+
+   fp = fopen(file, "rb");
+   if (fp != NULL) {
+      int32_t header[5];
+      eph_t *eph = malloc(sizeof(eph_t)*NUM_EPH);
+      geph_t *geph = malloc(sizeof(geph_t)*NUM_GEPH);
+      if (eph != NULL && geph != NULL
+	    && fread(header, sizeof(header), 1, fp) == 1
+	    && memcmp(header, eph_file_header, sizeof(header)) == 0
+	    && fread(eph, sizeof(eph_t), NUM_EPH, fp) == NUM_EPH
+	    && fread(geph, sizeof(geph_t), NUM_GEPH, fp) == NUM_GEPH) {
+	 memcpy(nctx->rtksvr.nav.eph, eph, sizeof(eph_t)*NUM_EPH);
+	 memcpy(nctx->rtksvr.nav.geph, geph, sizeof(geph_t)*NUM_GEPH);
+	 res = JNI_TRUE;
+      }
+      free(eph);
+      free(geph);
+      fclose(fp);
+   }
+   (*env)->ReleaseStringUTFChars(env, j_file, file);
    return res;
 }
 
@@ -829,6 +918,8 @@ static JNINativeMethod nativeMethods[] = {
    {"_getRtkStatus", "(Lgpsplus/rtklib/RtkControlResult;)V", (void*)RtkServer__get_rtk_status},
    {"_getObservationStatus", "(ILgpsplus/rtklib/RtkServerObservationStatus$Native;)V", (void*)RtkServer__get_observation_status},
    {"_getEphemerisStatus", "([I)V", (void*)RtkServer__get_ephemeris_status},
+   {"_saveEphemerides", "(Ljava/lang/String;)Z", (void*)RtkServer__save_ephemerides},
+   {"_loadEphemerides", "(Ljava/lang/String;)Z", (void*)RtkServer__load_ephemerides},
    {"_writeCommands", "([Ljava/lang/String;)V", (void*)RtkServer__write_commands},
    {"_readsp3","(Ljava/lang/String;)V", (void*)RtkServer__readsp3},
    {"_readsatant","(Ljava/lang/String;)V", (void*)RtkServer__readsatant}
