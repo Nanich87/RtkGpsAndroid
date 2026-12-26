@@ -189,6 +189,7 @@ public class GTimeView extends TextView {
             time="time time time";
         }
 
-        setText(time);
+        // There is no time before the first data
+        setText(mGTime.getGpsWeek() > 0 ? time : "");
     }
 }

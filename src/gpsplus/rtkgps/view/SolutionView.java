@@ -573,7 +573,8 @@ public class SolutionView extends TableLayout {
         mTextViewCoord3Name.setText(headers[2]);
         if (headers.length == 4)
         {
-            mTextViewCoord4Name.setText(headers[3]);
+            // Named together with its value, it can be missing
+            mTextViewCoord4Name.setText("");
         }else{
             mTextViewCoord4Name.setText("");
             mTextViewCoord4Value.setText("");
