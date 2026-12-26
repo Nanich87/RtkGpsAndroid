@@ -1,47 +1,23 @@
 *~
 *.swp
-*.DS_Store*
+.DS_Store
 
-/bin
-/trash
-/gen
-/local.properties
-
-/.apt_generated/
-/.lint4jprefs
-/lint.xml
-/proguard/
-/projectSet.psf
-
+# Build
+/.gradle/
+/build/
+/.cxx/
+/.externalNativeBuild/
 /obj/
-/libs/mips/librtkgps.so
-/libs/armeabi-v7a/librtkgps.so
-/libs/armeabi/librtkgps.so
-/libs/x86/librtkgps.so
+/local.properties
+*.apk
 
-/.gradle
-/build
+# IDE
+/.idea/
+*.iml
+/.classpath
+/.project
+/.settings/
 
-
-
-.README.md.html
-
-.settings/org.eclipse.core.resources.prefs
-
-custom_rules.xml
-
-egm2008_se.geoid
-
-my-release-key.keystore
-
-.crowdin-api-key
-
-*.setup
-
-libs/armeabi-v7a/gdbserver
-
-libs/armeabi/gdbserver
-
-libs/mips/gdbserver
-
-libs/x86/gdbserver
+# Signing keys
+*.keystore
+*.jks

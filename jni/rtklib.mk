@@ -15,7 +15,6 @@ LOCAL_MODULE    := rtklib
 
 RTKLIB_CFLAGS += -D_HAVE_FGETLN_
 
-#LOCAL_STATIC_LIBRARIES += clapack blas f2c
 
 LOCAL_CFLAGS += -fvisibility=hidden
 LOCAL_CFLAGS += $(RTKLIB_CFLAGS)

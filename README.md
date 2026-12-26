@@ -82,9 +82,8 @@ A coarse EGM96 model (1°x1°) is built in. **Tools** downloads EGM96 15' and
 EGM2008 2.5'. Then select the height type and the model in **Solution options**.
 
 Other models supported by RTKLIB can be copied to the `RtkGps` folder by hand
-under these names: `EGM2008_M10.geoid`, `GSI2000_M15.geoid`,
-`RAF09_M15x20.geoid`. If the file is missing, the built-in model or the
-ellipsoidal height is used.
+under these names: `EGM2008_M10.geoid`, `GSI2000_M15.geoid`. If the file is
+missing, the built-in model or the ellipsoidal height is used.
 
 ## NTRIP caster
 
