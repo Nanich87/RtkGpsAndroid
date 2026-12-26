@@ -11,12 +11,13 @@ import android.preference.ListPreference;
 import android.preference.Preference;
 import android.preference.Preference.OnPreferenceChangeListener;
 import android.preference.PreferenceFragment;
-import android.text.TextUtils;
 import gpsplus.rtkgps.BuildConfig;
 import gpsplus.rtkgps.R;
 import gpsplus.rtklib.SolutionOptions;
 import gpsplus.rtklib.constants.GeoidModel;
 import gpsplus.rtklib.constants.TimeSystem;
+import java.util.Arrays;
+import java.util.List;
 
 public class SolutionOutputSettingsFragment extends PreferenceFragment {
 
@@ -32,6 +33,24 @@ public class SolutionOutputSettingsFragment extends PreferenceFragment {
     public static final String KEY_LAT_LON_FORMAT = "lat_lon_format";
     public static final String KEY_FIELD_SEPARATOR = "field_separator";
     public static final String KEY_HEIGHT = "height";
+
+    /** Values of solopt_height_entry_values */
+    public static final String HEIGHT_ELLIPSOIDAL = "Ellipsoidal";
+
+    private static final String HEIGHT_GEODETIC = "Geodetic";
+
+    /** The first is the current value, older versions stored the translated ones */
+    private static final List<String> HEIGHTS_GEODETIC =
+            Arrays.asList(
+                    HEIGHT_GEODETIC,
+                    "Géodésique",
+                    "Ortométrica",
+                    "Geodezyjne",
+                    "Geodätisch",
+                    "大地测量");
+
+    private static final List<String> FORMATS_DMS = Arrays.asList("dms", "gms", "Grad/Min/Sek");
+
     public static final String KEY_GEOID_MODEL = "geoid_model";
     public static final String KEY_NMEA_INTERVAL_RMC_GGA = "nmea_interval_rmc_gga";
     public static final String KEY_NMEA_INTERVAL_GSA_GSV = "nmea_interval_gsa_gsv";
@@ -73,13 +92,19 @@ public class SolutionOutputSettingsFragment extends PreferenceFragment {
         reloadSummaries();
     }
 
+    /** @param height value of {@link #KEY_HEIGHT} */
+    public static boolean isEllipsoidal(String height) {
+        return !HEIGHTS_GEODETIC.contains(height);
+    }
+
+    private static boolean isDms(String format) {
+        return FORMATS_DMS.contains(format);
+    }
+
     public static SolutionOptions readPrefs(Context ctx) {
         final SolutionOptions opts;
         final SharedPreferences prefs;
         String v;
-        mSzEllipsoidal = ctx.getResources().getStringArray(R.array.solopt_height_entries)[0];
-        mSzGeodetic = ctx.getResources().getStringArray(R.array.solopt_height_entries)[1];
-
         opts = new SolutionOptions();
         prefs = ctx.getSharedPreferences(SHARED_PREFS_NAME, Activity.MODE_PRIVATE);
 
@@ -101,10 +126,7 @@ public class SolutionOutputSettingsFragment extends PreferenceFragment {
         try {
             v = prefs.getString(KEY_LAT_LON_FORMAT, null);
             if (v != null) {
-                if (!"degree".equals(v) && !"dms".equals(v)) {
-                    throw new IllegalArgumentException("Wrong lat_lon format");
-                }
-                opts.setLatLonFormat("degree".equals(v) ? 0 : 1);
+                opts.setLatLonFormat(isDms(v) ? 1 : 0);
             }
         } catch (IllegalArgumentException iae) {
             iae.printStackTrace();
@@ -121,15 +143,7 @@ public class SolutionOutputSettingsFragment extends PreferenceFragment {
 
         try {
             v = prefs.getString(KEY_HEIGHT, null);
-            if (v != null) {
-
-                if (!mSzEllipsoidal.equals(v) && !mSzGeodetic.equals(v)) {
-                    throw new IllegalArgumentException("Wrong height");
-                }
-                opts.setIsEllipsoidalHeight(mSzEllipsoidal.equals(v));
-            }
-        } catch (IllegalArgumentException iae) {
-            iae.printStackTrace();
+            if (v != null) opts.setIsEllipsoidalHeight(isEllipsoidal(v));
         } catch (ClassCastException cce) {
             cce.printStackTrace();
         }
@@ -212,7 +226,8 @@ public class SolutionOutputSettingsFragment extends PreferenceFragment {
         mFieldSeparatorPref.setOnPreferenceChangeListener(mOnPreferenceChangeListener);
 
         mHeightPref = (ListPreference) findPreference(KEY_HEIGHT);
-        mHeightPref.setValue(mSolutionOptions.isEllipsoidalHeight() ? mSzEllipsoidal : mSzGeodetic);
+        mHeightPref.setValue(
+                mSolutionOptions.isEllipsoidalHeight() ? HEIGHT_ELLIPSOIDAL : HEIGHT_GEODETIC);
         mHeightPref.setOnPreferenceChangeListener(mOnPreferenceChangeListener);
 
         mGeoidModelPref = (ListPreference) findPreference(KEY_GEOID_MODEL);
@@ -255,7 +270,7 @@ public class SolutionOutputSettingsFragment extends PreferenceFragment {
         mFieldSeparatorPref.setSummary(mSolutionOptions.getFieldSeparator());
 
         summary =
-                r.getStringArray(R.array.solopt_height_entry_values)[
+                r.getStringArray(R.array.solopt_height_entries)[
                         mSolutionOptions.isEllipsoidalHeight() ? 0 : 1];
         mHeightPref.setSummary(summary);
 
@@ -289,13 +304,11 @@ public class SolutionOutputSettingsFragment extends PreferenceFragment {
                         mSolutionOptions.setTimeSystem(
                                 TimeSystem.valueOf(String.valueOf(newValue)));
                     } else if (mLatLonFormatPref.equals(preference)) {
-                        mSolutionOptions.setLatLonFormat(
-                                TextUtils.equals((CharSequence) newValue, "dms") ? 1 : 0);
+                        mSolutionOptions.setLatLonFormat(isDms(newValue.toString()) ? 1 : 0);
                     } else if (mFieldSeparatorPref.equals(preference)) {
                         mSolutionOptions.setFieldSeparator(newValue.toString());
                     } else if (mHeightPref.equals(preference)) {
-                        mSolutionOptions.setIsEllipsoidalHeight(
-                                TextUtils.equals((CharSequence) newValue, mSzEllipsoidal));
+                        mSolutionOptions.setIsEllipsoidalHeight(isEllipsoidal(newValue.toString()));
                     } else if (mGeoidModelPref.equals(preference)) {
                         mSolutionOptions.setGeoidModel(GeoidModel.valueOf(newValue.toString()));
                     } else if (mNmeaIntervalRmcPref.equals(preference)) {
@@ -312,6 +325,4 @@ public class SolutionOutputSettingsFragment extends PreferenceFragment {
                     return true;
                 }
             };
-    private static String mSzEllipsoidal;
-    private static String mSzGeodetic;
 }

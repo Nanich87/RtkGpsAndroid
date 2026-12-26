@@ -24,7 +24,7 @@
 
     <ListPreference
         android:key="stream_mobilemapper_dynmodel"
-        android:title="Dynamic model"
+        android:title="@string/stream_mobilemapper_dynmodel_title"
         android:entries="@array/stream_mobilemapper_dynmodel_entries"
         android:entryValues="@array/stream_mobilemapper_dynmodel_values"
         android:defaultValue="1" />

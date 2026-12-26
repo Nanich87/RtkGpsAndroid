@@ -462,20 +462,12 @@
     <item>DDD.dddddddd: stopni</item>
     <item>DDD mm ss.sss: stopni minuty sekundy</item>
   </string-array>
-  <string-array name="solopt_lat_lon_format_entry_values">
-    <item>stopień</item>
-    <item>dms</item>
-  </string-array>
   <!-- Field Separator -->
   <string name="solopt_field_separator_title">Separator pól</string>
   <!-- Height -->
   <string name="solopt_height_title">Wysokość</string>
   <string name="solopt_height_dialog_title">Ustaw typ wysokość</string>
   <string-array name="solopt_height_entries">
-    <item>Elipsoidalnym</item>
-    <item>Geodezyjne</item>
-  </string-array>
-  <string-array name="solopt_height_entry_values">
     <item>Elipsoidalnym</item>
     <item>Geodezyjne</item>
   </string-array>

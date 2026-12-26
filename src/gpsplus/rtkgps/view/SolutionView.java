@@ -295,14 +295,14 @@ public class SolutionView extends TableLayout {
     private double getAltitudeCorrection(double lat, double lon) {
         // Gets if solution height is geodetic or ellipsoidal
         double dGeoidHeight = 0.0;
-        String mSzEllipsoidal =
-                this.getContext().getResources().getStringArray(R.array.solopt_height_entries)[0];
         SharedPreferences prefs =
                 this.getContext()
                         .getSharedPreferences(SolutionOutputSettingsFragment.SHARED_PREFS_NAME, 0);
         String strHeightPref =
-                prefs.getString(SolutionOutputSettingsFragment.KEY_HEIGHT, mSzEllipsoidal);
-        if (strHeightPref.equals(mSzEllipsoidal)) {
+                prefs.getString(
+                        SolutionOutputSettingsFragment.KEY_HEIGHT,
+                        SolutionOutputSettingsFragment.HEIGHT_ELLIPSOIDAL);
+        if (SolutionOutputSettingsFragment.isEllipsoidal(strHeightPref)) {
             dGeoidHeight = 0.0;
             mBoolIsGeodetic = false;
             model = null;

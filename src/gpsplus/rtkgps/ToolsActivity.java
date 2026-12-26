@@ -100,10 +100,10 @@ public class ToolsActivity extends Activity {
         final SharedPreferences prefs =
                 getSharedPreferences(
                         SolutionOutputSettingsFragment.SHARED_PREFS_NAME, MODE_PRIVATE);
-        final String ellipsoidal =
-                getResources().getStringArray(R.array.solopt_height_entry_values)[0];
-        return !ellipsoidal.equals(
-                        prefs.getString(SolutionOutputSettingsFragment.KEY_HEIGHT, ellipsoidal))
+        return !SolutionOutputSettingsFragment.isEllipsoidal(
+                        prefs.getString(
+                                SolutionOutputSettingsFragment.KEY_HEIGHT,
+                                SolutionOutputSettingsFragment.HEIGHT_ELLIPSOIDAL))
                 && geoid.model
                         .name()
                         .equals(

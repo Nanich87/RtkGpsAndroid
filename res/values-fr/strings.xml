@@ -462,20 +462,12 @@
     <item>DDD.dddddddd : degrés</item>
     <item>DDD mm ss.sss : degrés minutes secondes</item>
   </string-array>
-  <string-array name="solopt_lat_lon_format_entry_values">
-    <item>degré</item>
-    <item>dms</item>
-  </string-array>
   <!-- Field Separator -->
   <string name="solopt_field_separator_title">Séparateur de champ</string>
   <!-- Height -->
   <string name="solopt_height_title">Altitude</string>
   <string name="solopt_height_dialog_title">Définissez le type d\'altitude</string>
   <string-array name="solopt_height_entries">
-    <item>Ellipsoïdale</item>
-    <item>Géodésique</item>
-  </string-array>
-  <string-array name="solopt_height_entry_values">
     <item>Ellipsoïdale</item>
     <item>Géodésique</item>
   </string-array>

@@ -462,20 +462,12 @@
     <item>ddd.dddddddd (Dezimalgrad)</item>
     <item>ddd mm ss.sss (Grad, Minuten, Dezimalsekunden)</item>
   </string-array>
-  <string-array name="solopt_lat_lon_format_entry_values">
-    <item>Grad</item>
-    <item>Grad/Min/Sek</item>
-  </string-array>
   <!-- Field Separator -->
   <string name="solopt_field_separator_title">Feldtrennzeichen</string>
   <!-- Height -->
   <string name="solopt_height_title">Höhe</string>
   <string name="solopt_height_dialog_title">Höhenbezug</string>
   <string-array name="solopt_height_entries">
-    <item>Ellipsoid</item>
-    <item>Geodätisch</item>
-  </string-array>
-  <string-array name="solopt_height_entry_values">
     <item>Ellipsoid</item>
     <item>Geodätisch</item>
   </string-array>

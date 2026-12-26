@@ -496,11 +496,11 @@ public class MainActivity extends Activity implements OnSharedPreferenceChangeLi
     private void stopRtkService() {
         AlertDialog.Builder builder =
                 new AlertDialog.Builder(this, R.style.PointNameAlertDialogStyle);
-        builder.setTitle("Confirm stop");
-        builder.setMessage("Do you really want to stop service?");
+        builder.setTitle(R.string.stop_service_title);
+        builder.setMessage(R.string.stop_service_question);
         builder.setIcon(R.drawable.ic_launcher);
         builder.setPositiveButton(
-                "Yes",
+                R.string.button_yes,
                 new DialogInterface.OnClickListener() {
                     public void onClick(DialogInterface dialog, int id) {
                         dialog.dismiss();
@@ -508,7 +508,7 @@ public class MainActivity extends Activity implements OnSharedPreferenceChangeLi
                     }
                 });
         builder.setNegativeButton(
-                "No",
+                R.string.button_no,
                 new DialogInterface.OnClickListener() {
                     public void onClick(DialogInterface dialog, int id) {
                         dialog.dismiss();

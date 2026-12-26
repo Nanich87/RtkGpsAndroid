@@ -1,0 +1,745 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">RTKGPS+</string>
+    <string name="app_url">https://github.com/Nanich87/RtkGpsAndroid</string>
+    <string name="about_licenses">Лицензи</string>
+    <string name="about_version">Версия %1$s</string>
+    <string name="about_rtklib_version">RTKLIB-EX %1$s</string>
+    <string name="about_description">Прецизно позициониране с RTKLIB на Android.</string>
+    <string name="about_authors">Автори</string>
+    <string name="about_changelog">История на промените</string>
+    <string name="about_activity_label">За приложението</string>
+    <string name="crash_toast_text">Приложението се срина. Изпратен е отчет до разработчика, за да се поправи проблемът.</string>
+    <string name="menu_settings">Настройки</string>
+    <string name="menu_start_service">Пусни сървъра</string>
+    <string name="menu_stop_service">Спри сървъра</string>
+    <string name="menu_tools">Инструменти</string>
+    <string name="menu_select_solution_format">Формат на решението</string>
+    <string name="menu_select_gtime_format">Формат на времето</string>
+    <string name="menu_about">За приложението</string>
+    <string name="menu_map_mode">Вид на картата</string>
+    <string name="menu_map_mode_osm">OpenStreetMap</string>
+    <string name="local_service_started">Сървърът е пуснат</string>
+    <string name="local_service_stopped">Сървърът е спрян</string>
+    <string name="local_service_label">RtkGps</string>
+    <string name="sky_plot_north">С</string>
+    <string name="sky_plot_west">З</string>
+    <string name="sky_plot_south">Ю</string>
+    <string name="sky_plot_east">И</string>
+    <string name="sky_plot_num_of_sat">Сателити: %d</string>
+    <string name="drawer_open">Отвори менюто</string>
+    <string name="drawer_close">Затвори менюто</string>
+    <string name="navdraw_category_server">Сървър</string>
+    <string name="navdraw_category_streams">Потоци</string>
+    <string name="navdraw_category_settings">Настройки</string>
+    <string name="navdraw_item_server_switch">Сървър</string>
+    <string name="navdraw_ntripcaster_server_switch">NTRIP Caster</string>
+    <string name="navdraw_item_status">Статус</string>
+    <string name="navdraw_item_map">Карта</string>
+    <string name="navdraw_item_input_streams">Входни потоци</string>
+    <string name="navdraw_item_output_streams">Изходни потоци</string>
+    <string name="navdraw_item_log_streams">Записи</string>
+    <string name="navdraw_item_processing_options">Обработка</string>
+    <string name="navdraw_item_solution_options">Решение</string>
+    <string name="navdraw_item_ntripcaster_options">Настройки на Caster</string>
+    <string name="navdraw_item_save_settings">Запиши настройките</string>
+    <string name="navdraw_item_save_settings_finished">Настройките са записани без паролите (%s).</string>
+    <string name="navdraw_item_save_settings_failed">Настройките не са записани (%s).</string>
+    <string name="navdraw_item_load_settings">Зареди настройките</string>
+    <string name="navdraw_item_load_settings_finished">Настройките са заредени. Провери паролите в потоците (%s).</string>
+    <string name="navdraw_item_load_settings_failed">Няма файл с настройки (%s).</string>
+    <string name="navdraw_item_load_settings_invalid">Файлът с настройки е повреден или невалиден, нищо не е променено (%s).</string>
+    <string-array name="rtk_server_receiver">
+        <item>Ровър</item>
+        <item>База</item>
+        <item>Ефемериди</item>
+    </string-array>
+    <string name="gtime_format_gps">GPS</string>
+    <string name="gtime_format_utc">UTC</string>
+    <string name="gtime_format_local">Местно</string>
+    <string name="gtime_format_gps_tow">GPS TOW</string>
+    <string name="solution_view_solution">Решение:</string>
+    <string name="solution_view_geoid">Геоид:</string>
+    <string name="solution_view_crs">Коорд.:</string>
+    <string name="solution_view_age_text_format">Възраст: %1$.1fs\nRatio: %2$.1f\nСателити: %3$d</string>
+    <string name="solution_view_format_wgs84">Шир./Дълж./Вис.</string>
+    <string name="solution_view_format_wgs84_float">Шир./Дълж./Вис. (десет.)</string>
+    <string name="solution_view_format_utm">UTM E/N/H/Зона</string>
+    <string name="solution_view_format_proj4_lambertIIextended">Lambert II extended E/N/H</string>
+    <string name="solution_view_format_proj4_lambert93">RGF93 E/N/H</string>
+    <string name="solution_view_format_proj4_lambert93_cc43">RGF93 CC43 E/N/H</string>
+    <string name="solution_view_format_proj4_lambert93_cc44">RGF93 CC44 E/N/H</string>
+    <string name="solution_view_format_proj4_lambert93_cc45">RGF93 CC45 E/N/H</string>
+    <string name="solution_view_format_proj4_lambert93_cc46">RGF93 CC46 E/N/H</string>
+    <string name="solution_view_format_proj4_lambert93_cc47">RGF93 CC47 E/N/H</string>
+    <string name="solution_view_format_proj4_lambert93_cc48">RGF93 CC48 E/N/H</string>
+    <string name="solution_view_format_proj4_lambert93_cc49">RGF93 CC49 E/N/H</string>
+    <string name="solution_view_format_proj4_lambert93_cc50">RGF93 CC50 E/N/H</string>
+    <string name="solution_view_format_proj4_nad83">NAD83 E/N/H</string>
+    <string name="solution_view_format_ecef">X/Y/Z — ECEF</string>
+    <string name="solution_view_format_enu_baseline">E/N/U — базова линия</string>
+    <string name="solution_view_format_pyl_baseline">Наклон/Курс/Дължина — базова линия</string>
+    <string name="solution_view_format_proj4_custom">Собствена Proj4 a/b/c</string>
+    <string-array name="solution_view_coordinates_wgs84">
+        <item>Шир.:</item>
+        <item>Дълж.:</item>
+        <item>Височина:</item>
+        <item>Надм. вис.:</item>
+    </string-array>
+    <string-array name="solution_view_coordinates_utm">
+        <item>Изток:</item>
+        <item>Север:</item>
+        <item>Надм. вис.:</item>
+        <item>Зона:</item>
+    </string-array>
+    <string-array name="solution_view_coordinates_proj4_lambert93">
+        <item>Изток:</item>
+        <item>Север:</item>
+        <item>Надм. вис.:</item>
+    </string-array>
+    <string-array name="solution_view_coordinates_proj4_nad83">
+        <item>Изток:</item>
+        <item>Север:</item>
+        <item>Надм. вис.:</item>
+    </string-array>
+    <string-array name="solution_view_coordinates_ecef">
+        <item>X:</item>
+        <item>Y:</item>
+        <item>Z:</item>
+    </string-array>
+    <string-array name="solution_view_coordinates_baseline_enu">
+        <item>E:</item>
+        <item>N:</item>
+        <item>U:</item>
+    </string-array>
+    <string-array name="solution_view_coordinates_baseline_pyl">
+        <item>Наклон:</item>
+        <item>Курс:</item>
+        <item>Дължина:</item>
+    </string-array>
+    <string-array name="solution_view_coordinates_proj4_custom">
+        <item>a:</item>
+        <item>b:</item>
+        <item>височина:</item>
+    </string-array>
+    <string name="pmode_single">Единично (Single)</string>
+    <string name="pmode_dgps">DGPS/DGNSS</string>
+    <string name="pmode_kinema">Кинематичен</string>
+    <string name="pmode_static">Статичен</string>
+    <string name="pmode_statstart">Статичен — начало</string>
+    <string name="pmode_moveb">Подвижна база</string>
+    <string name="pmode_fixed">Фиксирана позиция</string>
+    <string name="pmode_ppp_kinema">PPP — кинематичен</string>
+    <string name="pmode_ppp_static">PPP — статичен</string>
+    <string name="pmode_ppp_fixed">PPP — фиксирана позиция</string>
+    <string name="navsys_none">Няма</string>
+    <string name="navsys_gps">GPS</string>
+    <string name="navsys_sbs">SBAS</string>
+    <string name="navsys_glo">GLONASS</string>
+    <string name="navsys_gal">Galileo</string>
+    <string name="navsys_qzs">QZSS</string>
+    <string name="navsys_cmp">BeiDou</string>
+    <string name="navsys_all">Всички</string>
+    <string name="times_gpst">GPS време</string>
+    <string name="times_utc">UTC</string>
+    <string name="times_jst">JST</string>
+    <string name="menu_map_mode_openfreemap">OpenFreeMap</string>
+    <string name="map_follow">Центрирай на моята позиция</string>
+    <string name="map_attribution_openfreemap">OpenFreeMap © OpenMapTiles Данни от OpenStreetMap</string>
+    <string name="map_attribution_osm">© участниците в OpenStreetMap</string>
+    <string name="top_bar_streams_title">Потоци от данни</string>
+    <string name="top_bar_rover">Ровър</string>
+    <string name="top_bar_base">База</string>
+    <string name="top_bar_correction">Корекции</string>
+    <string name="top_bar_solution1">Решение 1</string>
+    <string name="top_bar_solution2">Решение 2</string>
+    <string name="top_bar_log_rover">Запис на ровъра</string>
+    <string name="top_bar_log_base">Запис на базата</string>
+    <string name="top_bar_log_correction">Запис на корекциите</string>
+    <string name="stream_state_off">изключен</string>
+    <string name="stream_state_error">грешка</string>
+    <string name="stream_state_connecting">свързва се</string>
+    <string name="stream_state_connected">свързан</string>
+    <string name="stream_state_receiving">получава данни</string>
+    <string name="stream_state_no_data">свързан, но няма измервания</string>
+    <string name="solution_view_server_off">Сървърът е спрян</string>
+    <string name="hint_server_off">Включи „Сървър“, за да започнеш.</string>
+    <string name="hint_server_error">Сървърът не можа да тръгне. Провери входните потоци.</string>
+    <string name="hint_rover_not_connected">Няма връзка с приемника. Провери дали е включен и сдвоен.</string>
+    <string name="hint_rover_no_data">Непознати данни от приемника. Провери формата и скоростта на USB.</string>
+    <string name="hint_rover_silent">Приемникът не праща нищо. Провери командите и скоростта на USB.</string>
+    <string name="hint_rover_no_measurements">Идва %1$s, но без сурови измервания. Провери командите при старт.</string>
+    <string name="hint_rover_other_format">Приемникът праща %1$s, а е избран %2$s. Смени го във входните потоци.</string>
+    <string name="hint_rover_nmea">Приемникът праща само NMEA, без сурови данни. Провери командите.</string>
+    <string name="hint_few_satellites">Твърде малко сателити: %1$d. Премести антената на открито.</string>
+    <string name="hint_no_ephemerides">Чакат се ефемериди: %1$s. Може да отнеме няколко минути.</string>
+    <string name="hint_no_solution">Още няма позиция, въпреки че се следят сателити.</string>
+    <string name="hint_base_not_configured">Във входните потоци не е зададена база.</string>
+    <string name="hint_base_not_connected">Няма връзка с базата. Провери интернета, адреса и паролата.</string>
+    <string name="hint_base_waits_position">Базата не праща нищо. Може да чака позицията ти: избери „Текуща позиция“.</string>
+    <string name="hint_base_no_data">Базата е свързана, но не праща корекции.</string>
+    <string name="hint_base_stale">Корекциите от базата спряха преди %1$d s.</string>
+    <string name="hint_few_common_satellites">Малко общи сателити с базата. Ефемериди: %1$s.</string>
+    <string name="hint_float_converging">Още не е достатъчно точно. Дръж антената неподвижна на открито.</string>
+    <string name="hint_float_ratio">Чака се Fixed: ratio %1$s, трябва %2$s.</string>
+    <string name="solq_none">Няма</string>
+    <string name="solq_fix">Fixed</string>
+    <string name="solq_float">Float</string>
+    <string name="solq_sbas">SBAS</string>
+    <string name="solq_dgps">DGPS/DGNSS</string>
+    <string name="solq_single">Single</string>
+    <string name="solq_ppp">PPP</string>
+    <string name="solq_dr">Изчислено движение</string>
+    <string name="solq_internal">Вътрешен GPS</string>
+    <string name="solf_llh">Ширина/Дължина/Височина</string>
+    <string name="solf_xyz">X/Y/Z — ECEF</string>
+    <string name="solf_enu">E/N/U — базова линия</string>
+    <string name="solf_nmea">NMEA 0183</string>
+    <string name="solf_gsif">GSI-F1/2/3</string>
+    <string name="strfmt_rtcm2">RTCM 2</string>
+    <string name="strfmt_rtcm3">RTCM 3</string>
+    <string name="strfmt_oem4">NovAtel OEMV/4</string>
+    <string name="strfmt_ubx">u-blox (UBX)</string>
+    <string name="strfmt_cres">Hemisphere</string>
+    <string name="strfmt_stq">SkyTraq S1315F</string>
+    <string name="strfmt_javad">JAVAD GRIL/GREIS</string>
+    <string name="strfmt_nvs">NVS NVC08C</string>
+    <string name="strfmt_binex">BINEX</string>
+    <string name="strfmt_rt17">Trimble RT17</string>
+    <string name="strfmt_sept">Septentrio</string>
+    <string name="strfmt_unicore">Unicore</string>
+    <string name="strfmt_rinex">RINEX</string>
+    <string name="strfmt_sp3">SP3</string>
+    <string name="strfmt_rnxclk">RINEX CLK</string>
+    <string name="strfmt_sbas">SBAS съобщения</string>
+    <string name="strfmt_nmea">NMEA 0183</string>
+    <string name="str_none">Няма</string>
+    <string name="str_serial">Сериен порт</string>
+    <string name="str_file">Файл</string>
+    <string name="str_tcpsvr">TCP сървър</string>
+    <string name="str_tcpcli">TCP клиент</string>
+    <string name="str_udp">UDP</string>
+    <string name="str_ntripsvr">NTRIP сървър</string>
+    <string name="str_ntripcli">NTRIP клиент</string>
+    <string name="str_ftp">FTP</string>
+    <string name="str_http">HTTP</string>
+    <string name="str_udpcli">UDP клиент</string>
+    <string name="str_unixsvr">Unix сокет сървър</string>
+    <string name="str_bluetooth">Bluetooth</string>
+    <string name="str_mobilemapper">MobileMapper 50 вътрешен</string>
+    <string name="str_usb">USB</string>
+    <string name="ionoopt_off">Изключена</string>
+    <string name="ionoopt_brdc">Излъчван модел</string>
+    <string name="ionoopt_sbas">Модел SBAS</string>
+    <string name="ionoopt_iflc">Комбинация без йоносфера L1/L2 или L1/L5</string>
+    <string name="ionoopt_est">Оценка на STEC</string>
+    <string name="ionoopt_tec">Модел IONEX TEC</string>
+    <string name="ionoopt_qzs">Излъчван модел на QZSS</string>
+    <string name="tropopt_off">Изключена</string>
+    <string name="tropopt_saas">Модел на Saastamoinen</string>
+    <string name="tropopt_sbas">Модел SBAS</string>
+    <string name="tropopt_est">Оценка на ZTD</string>
+    <string name="tropopt_estg">Оценка на ZTD и градиент</string>
+    <string name="geoid_embedded">Вграден</string>
+    <string name="geoid_egm96_m150">EGM96 15x15\'</string>
+    <string name="geoid_egm2008_m25">EGM2008 2.5x2.5\'</string>
+    <string name="geoid_egm2008_m10">EGM2008 1.0x1.0\'</string>
+    <string name="geoid_gsi2000_m15">Геоид GSI 2000 1.0x1.5\'</string>
+    <string name="ephopt_brdc">Излъчвани ефемериди</string>
+    <string name="ephopt_prec_ign">Точни ефемериди IGU от IGN</string>
+    <string name="ephopt_prec_nasa">Точни ефемериди IGU от NASA</string>
+    <string name="ephopt_prec">Точни ефемериди ESU от ESA</string>
+    <string name="ephopt_sbas">Излъчвани + SBAS</string>
+    <string name="ephopt_ssrapc">Излъчвани + SSR APC</string>
+    <string name="ephopt_ssrcom">Излъчвани + SSR CoM</string>
+    <string name="stapos_in_prcopt">Зададена позиция</string>
+    <string name="stapos_avg_of_single">Средно от единични позиции</string>
+    <string name="stapos_read_from_file">От файл</string>
+    <string name="stapos_rinex_hdr">От заглавието на RINEX</string>
+    <string name="stapos_rtcm_pos">Позиция на антената от RTCM</string>
+    <string name="procopt_category_processing_options_1">Обработка</string>
+    <string name="procopt_category_solution_options">Решение</string>
+    <string name="procopt_positioning_mode_title">Режим на позициониране</string>
+    <string name="procopt_positioning_mode_dialog_title">Избери режим на позициониране</string>
+    <string name="procopt_number_of_freqencies_title">Честоти</string>
+    <string name="procopt_number_of_freqencies_dialog_title">Избери брой честоти</string>
+    <string-array name="procopt_number_of_frequencies_entries">
+        <item>L1</item>
+        <item>L1 + L2</item>
+        <item>L1 + L2 + L5</item>
+    </string-array>
+    <string-array name="procopt_number_of_frequencies_values">
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+    </string-array>
+    <string name="procopt_navigation_system_title">Навигационни системи</string>
+    <string name="procopt_navigation_system_dialog_title">Избери навигационни системи</string>
+    <string name="procopt_elevation_mask_title">Минимална елевация (°)</string>
+    <string name="procopt_elevation_mask_dialog_title">Избери минимална елевация (°)</string>
+    <string-array name="procopt_elevation_mask_entries">
+        <item>0</item>
+        <item>5</item>
+        <item>10</item>
+        <item>15</item>
+        <item>20</item>
+        <item>25</item>
+        <item>30</item>
+        <item>35</item>
+        <item>40</item>
+        <item>45</item>
+        <item>50</item>
+        <item>55</item>
+        <item>60</item>
+        <item>65</item>
+        <item>70</item>
+    </string-array>
+    <string name="procopt_snr_mask_title">Минимално SNR (dBHz)</string>
+    <string name="procopt_snr_mask_dialog_title">Избери минимално SNR (dBHz)</string>
+    <string-array name="procopt_snr_entries">
+        <item>0</item>
+        <item>5</item>
+        <item>10</item>
+        <item>15</item>
+        <item>20</item>
+        <item>25</item>
+        <item>30</item>
+        <item>35</item>
+        <item>40</item>
+    </string-array>
+    <string name="procopt_ambiguity_resolution_title">Метод за неопределености</string>
+    <string name="procopt_ambiguity_resolution_dialog_title">Метод за неопределености</string>
+    <string-array name="procopt_ambiguity_resolution_entries">
+        <item>Изключено</item>
+        <item>Непрекъснато</item>
+        <item>Моментално</item>
+        <item>Fix and Hold</item>
+    </string-array>
+    <string-array name="procopt_ambiguity_resolution_values">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+    </string-array>
+    <string name="procopt_ambiguity_glonass_resolution_title">Неопределености на GLONASS</string>
+    <string name="procopt_ambiguity_glonass_resolution_dialog_title">Неопределености на GLONASS</string>
+    <string-array name="procopt_glonass_ambiguity_resolution_entries">
+        <item>Изключено</item>
+        <item>Включено</item>
+        <item>Автоматично калибриране</item>
+        <item>Fix and Hold</item>
+    </string-array>
+    <string-array name="procopt_glonass_ambiguity_resolution_values">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+    </string-array>
+    <string name="procopt_ambiguity_gps_resolution_title">Неопределености на GPS</string>
+    <string-array name="procopt_gps_ambiguity_resolution_entries">
+        <item>Изключено</item>
+        <item>Включено</item>
+    </string-array>
+    <string-array name="procopt_gps_ambiguity_resolution_values">
+        <item>0</item>
+        <item>1</item>
+    </string-array>
+    <string name="procopt_ambiguity_bds_resolution_title">Неопределености на BeiDou</string>
+    <string name="procopt_ambiguity_bds_resolution_dialog_title">Неопределености на BeiDou</string>
+    <string-array name="procopt_bds_ambiguity_resolution_entries">
+        <item>Изключено</item>
+        <item>Включено</item>
+    </string-array>
+    <string-array name="procopt_bds_ambiguity_resolution_values">
+        <item>0</item>
+        <item>1</item>
+    </string-array>
+    <string name="procopt_ambiguity_resolution_sub_preference_title">Целочислени неопределености</string>
+    <string name="procopt_min_ratio_to_fix_ambiguity_title">Минимално ratio за Fixed</string>
+    <string name="procopt_min_lock_to_fix_ambiguity_title">Минимално следене за Fixed</string>
+    <string name="procopt_min_elevation_to_fix_ambiguity_title">Минимална елевация за Fixed</string>
+    <string name="procopt_max_pos_var_ambiguity_title">Макс. дисперсия за Fixed</string>
+    <string name="procopt_number_of_ar_iterations_title">Макс. брой AR итерации</string>
+    <string name="procopt_number_of_filter_iterations_title">Итерации на филтъра</string>
+    <string name="procopt_max_averaging_epochs_title">Епохи за осредняване</string>
+    <string name="procopt_ar_filter_title">AR филтър срещу лоши сателити</string>
+    <string-array name="procopt_ar_filter_entries">
+        <item>Изключено</item>
+        <item>Включено</item>
+    </string-array>
+    <string-array name="procopt_ar_filter_values">
+        <item>0</item>
+        <item>1</item>
+    </string-array>
+    <string name="procopt_min_fix_sats_title">Мин. сателити за Fixed</string>
+    <string name="procopt_min_hold_sats_title">Мин. сателити за задържане</string>
+    <string name="procopt_min_drop_sats_title">Мин. сателити за отпадане</string>
+    <string name="procopt_var_hold_amb_title">Дисперсия за Fix and Hold</string>
+    <string name="procopt_gain_hold_amb_title">Коефициент GLONASS/SBAS</string>
+    <string name="procopt_rcv_stds_title">Отклонения от приемника</string>
+    <string-array name="procopt_rcv_stds_entries">
+        <item>Изключено</item>
+        <item>Включено</item>
+    </string-array>
+    <string-array name="procopt_rcv_stds_values">
+        <item>0</item>
+        <item>1</item>
+    </string-array>
+    <string name="procopt_init_rst_title">Начална позиция при рестарт</string>
+    <string-array name="procopt_init_rst_entries">
+        <item>Изключено</item>
+        <item>Включено</item>
+    </string-array>
+    <string-array name="procopt_init_rst_values">
+        <item>0</item>
+        <item>1</item>
+    </string-array>
+    <string name="procopt_out_single_title">Показвай единично решение</string>
+    <string-array name="procopt_out_single_entries">
+        <item>Изключено</item>
+        <item>Включено</item>
+    </string-array>
+    <string-array name="procopt_out_single_values">
+        <item>0</item>
+        <item>1</item>
+    </string-array>
+    <string name="procopt_sync_sol_title">Синхронно решение</string>
+    <string-array name="procopt_sync_sol_entries">
+        <item>Изключено</item>
+        <item>Включено</item>
+    </string-array>
+    <string-array name="procopt_sync_sol_values">
+        <item>0</item>
+        <item>1</item>
+    </string-array>
+    <string name="procopt_freq_opt_title">Без AR на L2</string>
+    <string-array name="procopt_freq_opt_entries">
+        <item>Изключено</item>
+        <item>Включено</item>
+    </string-array>
+    <string-array name="procopt_freq_opt_values">
+        <item>0</item>
+        <item>1</item>
+    </string-array>
+    <string name="procopt_armin_fix_ambiguity_title">Брой Fixed преди задържане</string>
+    <string name="procopt_min_elevation_to_hold_ambiguity_title">Мин. елевация за задържане</string>
+    <string name="procopt_outage_to_reset_ambiguity_title">Нулиране след прекъсване</string>
+    <string name="procopt_slip_threshold_title">Праг за скок на фазата (m)</string>
+    <string name="procopt_max_age_of_diff_s_title">Възраст на корекциите (s)</string>
+    <string name="procopt_reject_threshold_of_innov_title">Праг за отхвърляне (m)</string>
+    <string name="procopt_min_confidence_to_fix_ambiguity_title">Минимална достоверност за Fixed</string>
+    <string name="procopt_max_fcb_to_fix_ambiguity_title">Максимално FCB за Fixed</string>
+    <string name="procopt_rec_dynamics_title">Динамика на приемника</string>
+    <string name="procopt_rec_dynamics_summary">Оценява скоростта и ускорението на приемника</string>
+    <string name="procopt_rec_earth_tides_correction_title">Корекция за земни приливи</string>
+    <string name="procopt_ionosphere_correction_title">Корекция за йоносферата</string>
+    <string name="procopt_ionosphere_correction_dialog_title">Избери корекция за йоносферата</string>
+    <string name="procopt_troposphere_correction_title">Корекция за тропосферата</string>
+    <string name="procopt_troposphere_correction_dialog_title">Избери корекция за тропосферата</string>
+    <string name="procopt_satellite_ephemeris_clock_title">Ефемериди и часовници</string>
+    <string name="procopt_satellite_ephemeris_clock_dialog_title">Ефемериди и часовници</string>
+    <string name="procopt_sat_antenna_pcv_title">PCV на сателитите</string>
+    <string name="procopt_sat_antenna_pcv_summary">Отчита фазовия център на сателитните антени</string>
+    <string name="procopt_receiver_antenna_pcv_title">PCV на приемника</string>
+    <string name="procopt_receiver_antenna_pcv_summary">Отчита фазовия център на антената на приемника</string>
+    <string name="procopt_phase_windup_correction_title">Завъртане на фазата</string>
+    <string name="procopt_phase_windup_correction_summary">Отчита завъртането на фазата</string>
+    <string name="procopt_exclude_eclipsing_sat_measurements_title">Без сателити в сянка</string>
+    <string name="procopt_exclude_eclipsing_sat_measurements_summary">Изключва сателитите в сянката на Земята</string>
+    <string name="procopt_raim_fde_title">RAIM FDE</string>
+    <string name="procopt_raim_fde_summary">Открива и изключва грешните сателити</string>
+    <string name="procopt_processing_cycle_title">Период на обработка (s)</string>
+    <string name="procopt_processing_cycle_summary">Период за симулираната позиция и GPX следата</string>
+    <string-array name="procopt_processing_cycle_entries">
+        <item>1</item>
+        <item>2</item>
+        <item>5</item>
+        <item>10</item>
+        <item>15</item>
+        <item>30</item>
+        <item>60</item>
+    </string-array>
+    <string name="solopt_output_header_title">Заглавие във файла</string>
+    <string name="solopt_output_header_summary">Записва заглавие в началото на файла</string>
+    <string name="solopt_output_mocklocation_title">Симулирана GPS позиция</string>
+    <string name="solopt_output_mocklocation_summary">Праща решението на другите приложения вместо вътрешния GPS</string>
+    <string name="solopt_time_format_title">Формат на времето</string>
+    <string name="solopt_time_format_dialog_title">Избери формат на времето</string>
+    <string name="solopt_lat_lon_format_title">Формат на ширина/дължина</string>
+    <string name="solopt_lat_lon_format_dialog_title">Формат на ширина/дължина</string>
+    <string name="earth_tide_correction_off">Изключена</string>
+    <string name="earth_tide_correction_solid">Твърди приливи</string>
+    <string name="earth_tide_correction_solid_otl_pole">Твърди, океански, полюсни</string>
+    <string-array name="solopt_lat_lon_format_entries">
+        <item>ddd.dddddddd : градуси</item>
+        <item>ddd mm ss.sss : градуси минути секунди</item>
+    </string-array>
+    <string name="solopt_field_separator_title">Разделител на полетата</string>
+    <string name="solopt_height_title">Височина</string>
+    <string name="solopt_height_dialog_title">Избери вид височина</string>
+    <string-array name="solopt_height_entries">
+        <item>Елипсоидна</item>
+        <item>Надморска</item>
+    </string-array>
+    <string name="solopt_geoid_model_title">Модел на геоида</string>
+    <string name="solopt_geoid_model_dialog_title">Избери модел на геоида</string>
+    <string name="solopt_nmea_interval_rmc_gga_title">NMEA период (s) за RMC/GGA</string>
+    <string name="solopt_nmea_interval_gsa_gsv_title">NMEA период (s) за GSA/GSV</string>
+    <string name="solopt_output_solution_status_title">Файл за състоянието</string>
+    <string name="solopt_output_solution_status_dialog_title">Избери подробност на файла със състоянието</string>
+    <string-array name="solopt_output_solution_status_entries">
+        <item>Изключено</item>
+        <item>Състояния</item>
+        <item>Остатъци</item>
+    </string-array>
+    <string-array name="solopt_output_solution_status_entry_values">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+    </string-array>
+    <string name="solopt_debug_trace_title">Файл за диагностика</string>
+    <string name="solopt_debug_trace_dialog_title">Избери подробност на диагностиката</string>
+    <string-array name="solopt_debug_trace_entries">
+        <item>Изключено</item>
+        <item>Ниво 1</item>
+        <item>Ниво 2</item>
+        <item>Ниво 3</item>
+        <item>Ниво 4</item>
+        <item>Ниво 5</item>
+    </string-array>
+    <string-array name="solopt_debug_trace_entry_values">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+        <item>5</item>
+    </string-array>
+    <string name="solopt_output_customproj4_title">Собствена Proj4 проекция</string>
+    <string name="solopt_output_customproj4_summary">За напреднали. Трябва да е правилен proj4 низ</string>
+    <string name="solopt_output_customproj4_default">+proj=longlat +ellps=WGS84 +datum=WGS84 +no_defs</string>
+    <string name="solopt_output_testmode_title">Тестов режим</string>
+    <string name="solopt_output_testmode_summary">Ако е включен, а приемникът, базата и корекциите са изключени, позициите идват от вътрешния GPS. Алгоритмите на RTKLIB не работят в този режим</string>
+    <string name="stream_state_recording">записва</string>
+    <string name="streams_input_off">няма какво да се записва, този вход е изключен</string>
+    <string name="streams_filename">Име на файла</string>
+    <string name="streams_filename_info" formatted="false">Дата и час в името: %Y година, %m месец, %d ден, %h час, %M минути, %S секунди</string>
+    <string name="streams_folder">Папка</string>
+    <string name="output_streams_destination">Къде</string>
+    <string name="output_streams_type">Изпращай към</string>
+    <string name="output_streams_format">Формат на позицията</string>
+    <string name="output_streams_solution1">Решение 1</string>
+    <string name="output_streams_solution1_info">Изчислените позиции към файл или друго устройство</string>
+    <string name="output_streams_solution1_enable">Записвай</string>
+    <string name="output_streams_solution2">Решение 2</string>
+    <string name="output_streams_solution2_info">Второ копие, например в друг формат</string>
+    <string name="output_streams_solution2_enable">Записвай</string>
+    <string name="output_streams_gpx">GPX следа</string>
+    <string name="output_streams_gpx_info">Следа за карти и навигационни програми</string>
+    <string name="output_streams_gpx_enable">Записвай</string>
+    <string name="output_streams_gpx_folder">В папката на всяка сесия, записва се при спиране на сървъра</string>
+    <string name="output_streams_gpx_error">GPX следата не е записана: %1$s</string>
+    <string name="log_streams_receiver">Запис на приемника</string>
+    <string name="log_streams_receiver_info">Сурови данни от приемника за последваща обработка</string>
+    <string name="log_streams_receiver_enable">Записвай</string>
+    <string name="log_streams_base">Запис на базата</string>
+    <string name="log_streams_base_info">Сурови данни от базата за последваща обработка</string>
+    <string name="log_streams_base_enable">Записвай</string>
+    <string name="log_streams_corrections">Запис на корекциите</string>
+    <string name="log_streams_corrections_info">Получени орбити и часовници</string>
+    <string name="log_streams_corrections_enable">Записвай</string>
+    <string name="input_streams_receiver">Приемник</string>
+    <string name="input_streams_receiver_info">GNSS приемникът, чиято позиция се измерва</string>
+    <string name="input_streams_receiver_enable">Използвай</string>
+    <string name="input_streams_base">Базова станция</string>
+    <string name="input_streams_base_info">Данни за сантиметрова точност</string>
+    <string name="input_streams_base_enable">Използвай</string>
+    <string name="input_streams_corrections">Корекции</string>
+    <string name="input_streams_corrections_info">Точни орбити и часовници, по избор</string>
+    <string name="input_streams_corrections_enable">Използвай</string>
+    <string name="streams_not_used">не се използва</string>
+    <string name="streams_not_set">Не е зададено</string>
+    <string name="input_streams_connection">Връзка</string>
+    <string name="input_streams_type">Вид връзка</string>
+    <string name="input_streams_format">Формат на данните</string>
+    <string name="input_streams_position_title">Позиция към базата</string>
+    <string name="input_streams_position_info">Някои услуги избират най-близката станция по твоята позиция и без нея не пращат нищо.</string>
+    <string name="input_streams_position_source">Позиция</string>
+    <string-array name="input_streams_position_entries">
+        <item>Не изпращай</item>
+        <item>Въведени координати</item>
+        <item>Текуща позиция (препоръчва се)</item>
+    </string-array>
+    <string name="input_streams_latitude">Ширина, градуси</string>
+    <string name="input_streams_longitude">Дължина, градуси</string>
+    <string name="streams_wrong_number">Въведи число от %1$s до %2$s</string>
+    <string name="input_streams_commands_group">Настройка на приемника</string>
+    <string name="input_streams_advanced">Допълнителни</string>
+    <string name="input_streams_advanced_show">Покажи допълнителните</string>
+    <string name="input_streams_advanced_hide">Скрий допълнителните</string>
+    <string name="input_streams_antenna">Антена</string>
+    <string name="input_streams_antenna_info">Име на антената по IGS</string>
+    <string name="input_streams_antenna_from_base">Изпратена от базата</string>
+    <string name="input_streams_receiver_option">Опции на приемника</string>
+    <string name="input_streams_fixed_position">Известна позиция</string>
+    <string name="streams_restart_info">Промените влизат в сила след рестарт на сървъра.</string>
+    <string name="streams_restart">Рестартирай</string>
+    <string name="commands_title">Команди към приемника</string>
+    <string name="commands_none">Няма</string>
+    <string name="commands_custom">Собствени</string>
+    <string name="commands_edit">Редактирай\u2026</string>
+    <string name="commands_c099_gps_glo_gal">C099-F9P Bluetooth: GPS + GLONASS + Galileo</string>
+    <string name="commands_c099_gps_glo">C099-F9P Bluetooth: GPS + GLONASS</string>
+    <string name="commands_c099_all">C099-F9P Bluetooth: всички съзвездия (може да претовари връзката)</string>
+    <string name="ntrip_client_host_title">Адрес</string>
+    <string name="ntrip_client_port_title">Порт</string>
+    <string name="ntrip_client_mountpoint_title">NTRIP mountpoint</string>
+    <string name="ntrip_client_user_title">NTRIP потребител</string>
+    <string name="ntrip_client_password_title">NTRIP парола</string>
+    <string name="tcp_client_host_title">Адрес</string>
+    <string name="tcp_client_port_title">Порт</string>
+    <string name="udp_client_host_title">Адрес</string>
+    <string name="udp_client_port_title">Порт</string>
+    <string name="bluetooth_device_not_selected">не е избрано устройство</string>
+    <string name="bluetooth_disabled_summary">Включи Bluetooth и избери приемника</string>
+    <string name="bluetooth_device_address_title">Bluetooth устройство</string>
+    <string name="bluetooth_system_settings_title">Системни настройки на Bluetooth</string>
+    <string name="bluetooth_system_settings_summary">Отваря системния екран за Bluetooth</string>
+    <string name="bluetooth_connected">Bluetooth е свързан</string>
+    <string name="bluetooth_connection_lost">Bluetooth връзката прекъсна</string>
+    <string name="mobilemapper_autocapture_title">Автоматичен запис от u-blox</string>
+    <string name="stream_mobilemapper_force_coldstart_title">Студен старт</string>
+    <string name="stream_mobilemapper_enable_native_sbas_title">Включи вградения SBAS</string>
+    <string name="stream_mobilemapper_disable_NMEA_title">Изключи NMEA</string>
+    <string name="stream_mobilemapper_dynmodel_title">Динамичен модел</string>
+    <string-array name="stream_mobilemapper_dynmodel_entries">
+        <item>Въздушен 4g</item>
+        <item>Въздушен 1g</item>
+        <item>Въздушен 2g</item>
+        <item>Автомобил</item>
+        <item>Пешеходец</item>
+        <item>Преносим</item>
+        <item>Море</item>
+        <item>Неподвижен</item>
+    </string-array>
+    <string-array name="stream_mobilemapper_dynmodel_values">
+        <item>8</item>
+        <item>6</item>
+        <item>7</item>
+        <item>4</item>
+        <item>3</item>
+        <item>0</item>
+        <item>5</item>
+        <item>1</item>
+    </string-array>
+    <string name="usb_any_device">Всяко USB устройство, %1$s</string>
+    <string name="usb_connected">USB е свързан</string>
+    <string name="usb_connection_lost">USB връзката прекъсна</string>
+    <string name="usb_device_baudrate_title">Скорост (baud)</string>
+    <string-array name="usb_device_baudrate_entries">
+        <item>300</item>
+        <item>1200</item>
+        <item>1800</item>
+        <item>2400</item>
+        <item>3600</item>
+        <item>4800</item>
+        <item>7200</item>
+        <item>9600</item>
+        <item>14400</item>
+        <item>19200</item>
+        <item>28800</item>
+        <item>38400</item>
+        <item>57600</item>
+        <item>115200</item>
+        <item>230400</item>
+    </string-array>
+    <string name="usb_device_data_bits_title">Битове за данни</string>
+    <string-array name="usb_device_data_bits_entries">
+        <item>5</item>
+        <item>6</item>
+        <item>7</item>
+        <item>8</item>
+    </string-array>
+    <string name="usb_device_parity_title">Четност</string>
+    <string-array name="usb_device_parity_entries">
+        <item>Няма</item>
+        <item>Нечетна</item>
+        <item>Четна</item>
+        <item>Mark</item>
+        <item>Space</item>
+    </string-array>
+    <string-array name="usb_device_parity_values">
+        <item>N</item>
+        <item>O</item>
+        <item>E</item>
+        <item>M</item>
+        <item>S</item>
+    </string-array>
+    <string name="usb_device_stop_bits_title">Стоп битове</string>
+    <string-array name="usb_device_stop_bits_entries">
+        <item>1</item>
+        <item>2</item>
+    </string-array>
+    <string name="send_commands_at_startup">Изпращай команди при старт</string>
+    <string name="send_commands_at_shutdown">Изпращай команди при спиране</string>
+    <string name="commands_at_startup">Команди при старт</string>
+    <string name="commands_at_shutdown">Команди при спиране</string>
+    <string name="load_startup_shutdown_commands">Зареди</string>
+    <string name="load_startup_shutdown_dialog_title">Избери файл</string>
+    <string name="station_position_format_llh">Ширина/Дължина/Височина (град./m)</string>
+    <string name="station_position_format_llh_dms">Ширина/Дължина/Височина (гмс/m)</string>
+    <string name="station_position_format_ecef">X/Y/Z — ECEF</string>
+    <string name="station_position_for_fixed_mode">За режим с фиксирана позиция</string>
+    <string name="station_position_for_relative_mode">За относителен режим</string>
+    <string name="status_view_snr">SNR ровър/база</string>
+    <string name="status_view_snr_l1">SNR ровър/база L1</string>
+    <string name="status_view_snr_l2">SNR ровър/база L2</string>
+    <string name="status_view_snr_l5">SNR ровър/база L5</string>
+    <string name="status_view_skyplot_rover_l1">Небе, ровър L1</string>
+    <string name="status_view_skyplot_rover_l2">Небе, ровър L2</string>
+    <string name="status_view_skyplot_rover_l5">Небе, ровър L5</string>
+    <string name="status_view_skyplot_base_l1">Небе, база L1</string>
+    <string name="status_view_skyplot_base_l2">Небе, база L2</string>
+    <string name="status_view_skyplot_base_l5">Небе, база L5</string>
+    <string name="status_view_baseline">Базова линия</string>
+    <string name="tools_install">Инсталирай</string>
+    <string name="tools_delete">Изтрий</string>
+    <string name="tools_geoids_title">Модели на геоида</string>
+    <string name="tools_geoids_info">Служат за надморската височина. Видът височина и моделът се избират в „Решение“. Не влияят на фикса.</string>
+    <string name="tools_geoid_egm96">EGM96</string>
+    <string name="tools_geoid_egm96_info">мрежа 15\', малък файл</string>
+    <string name="tools_geoid_egm2008">EGM2008</string>
+    <string name="tools_geoid_egm2008_info">мрежа 2.5\', по-точен</string>
+    <string name="tools_not_installed">За изтегляне: %1$s, заема %2$s</string>
+    <string name="tools_downloading">Изтегляне: %1$d%% от %2$s</string>
+    <string name="tools_installed">Инсталиран, %1$s</string>
+    <string name="tools_installed_selected">Инсталиран и в употреба, %1$s</string>
+    <string name="tools_delete_question">Да се изтрие ли този модел? Може да го изтеглиш пак по-късно.</string>
+    <string name="tools_delete_selected">Този модел се използва. Без него височината се смята с по-неточния вграден модел. Да се изтрие ли?</string>
+    <string name="tools_error_download">Изтеглянето не успя. Провери интернета и опитай пак.</string>
+    <string name="tools_error_file">Изтегленият файл е грешен. Опитай по-късно.</string>
+    <string name="tools_error_space">Няма достатъчно свободно място.</string>
+    <string name="tools_error_storage">Не може да се пише в паметта. Провери разрешението за файлове.</string>
+    <string name="changelog_full_title">История на промените</string>
+    <string name="changelog_title">Какво ново</string>
+    <string name="changelog_ok_button">OK</string>
+    <string name="changelog_show_full">още…</string>
+    <string name="ntripcaster_options_enabled_summary">Включи експерименталния NTRIP Caster</string>
+    <string name="ntripcaster_options_enabled_title">NTRIP Caster</string>
+    <string name="ntripcaster_options_brutal_ending_summary">Спирането на NTRIP Caster затваря и RTKGPS+. Така всички връзки се затварят сигурно.</string>
+    <string name="ntripcaster_options_brutal_ending_title">Принудително спиране</string>
+    <string name="ntripcaster_options_warning">Внимание\nТова е силно експериментална функция!\nПри спиране на Caster RTKGPS+ се затваря, за да освободи паметта и връзките.\nАко не си сигурен, не я включвай.</string>
+    <string name="permissions_request_title">Разрешения</string>
+    <string name="permissions_request_message">Файловете са за геоиди, ефемериди и сурови данни, Bluetooth е за външния приемник, интернет е за базата и корекциите, а местоположението е за GPS.</string>
+    <string name="menu_add_point">Добави точка в сесията</string>
+    <string name="point_name_input_title">Име на точката</string>
+    <string name="point_no_position">Още няма позиция, точката не е добавена</string>
+    <string name="button_ok">OK</string>
+    <string name="button_cancel">Отказ</string>
+    <string name="switch_on">ВКЛ</string>
+    <string name="switch_off">ИЗКЛ</string>
+    <string name="stop_service_title">Спиране на сървъра</string>
+    <string name="stop_service_question">Наистина ли да се спре сървърът?</string>
+    <string name="button_yes">Да</string>
+    <string name="button_no">Не</string>
+</resources>

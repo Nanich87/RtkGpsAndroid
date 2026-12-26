@@ -25,8 +25,10 @@
                 style="@style/NavigationDrawerItem"
                 android:background="@null"
                 android:text="@string/navdraw_item_server_switch"
-                android:textOff="OFF"
-                android:textOn="ON" />
+                android:switchMinWidth="72dp"
+                android:textOff="@string/switch_off"
+                android:textOn="@string/switch_on"
+                android:thumbTextPadding="6dp" />
 
             <TextView
                 style="@style/NavigationDrawerItem"
@@ -72,8 +74,10 @@
                 style="@style/NavigationDrawerItem"
                 android:background="@null"
                 android:text="@string/navdraw_ntripcaster_server_switch"
-                android:textOff="OFF"
-                android:textOn="ON" />
+                android:switchMinWidth="72dp"
+                android:textOff="@string/switch_off"
+                android:textOn="@string/switch_on"
+                android:thumbTextPadding="6dp" />
 
             <TextView
                 style="@style/NavigationDrawerItem"

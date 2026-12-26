@@ -462,20 +462,12 @@
     <item>ddd.dddddddd : Grados Sexagesimales</item>
     <item>ddd mm ss.sss : Grados minutos segundos</item>
   </string-array>
-  <string-array name="solopt_lat_lon_format_entry_values">
-    <item>grados sexagesimales</item>
-    <item>gms</item>
-  </string-array>
   <!-- Field Separator -->
   <string name="solopt_field_separator_title">Separador de campos</string>
   <!-- Height -->
   <string name="solopt_height_title">Altura</string>
   <string name="solopt_height_dialog_title">Establecer el tipo de altura</string>
   <string-array name="solopt_height_entries">
-    <item>Elipsoidal</item>
-    <item>Ortométrica</item>
-  </string-array>
-  <string-array name="solopt_height_entry_values">
     <item>Elipsoidal</item>
     <item>Ortométrica</item>
   </string-array>

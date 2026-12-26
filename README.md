@@ -126,8 +126,8 @@ Run `./gradlew spotlessApply` before a commit.
 
 ## Translations
 
-The interface is partly translated to French, Spanish, Polish, German and
-Chinese. New texts are in English only.
+The interface is in English and Bulgarian, and partly translated to French,
+Spanish, Polish, German and Chinese.
 
 ## License
 

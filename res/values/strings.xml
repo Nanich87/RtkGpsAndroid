@@ -583,7 +583,7 @@
         <item>ddd.dddddddd : Degree</item>
         <item>ddd mm ss.sss : Degree minute second</item>
     </string-array>
-    <string-array name="solopt_lat_lon_format_entry_values">
+    <string-array name="solopt_lat_lon_format_entry_values" translatable="false">
         <item>degree</item>
         <item>dms</item>
     </string-array>
@@ -599,7 +599,7 @@
         <item>Ellipsoidal</item>
         <item>Geodetic</item>
     </string-array>
-    <string-array name="solopt_height_entry_values">
+    <string-array name="solopt_height_entry_values" translatable="false">
         <item>Ellipsoidal</item>
         <item>Geodetic</item>
     </string-array>
@@ -797,6 +797,7 @@
 
     <!-- USB stream preferences -->
 
+    <string name="usb_any_device">Any USB device, %1$s</string>
 	<string name="usb_connected">USB connected</string>
     <string name="usb_connection_lost">USB connection lost</string>
 
@@ -909,4 +910,10 @@
     <string name="point_no_position">No position yet, the point was not added</string>
     <string name="button_ok">OK</string>
     <string name="button_cancel">Cancel</string>
+    <string name="switch_on">ON</string>
+    <string name="switch_off">OFF</string>
+    <string name="stop_service_title">Stop the server</string>
+    <string name="stop_service_question">Do you really want to stop the server?</string>
+    <string name="button_yes">Yes</string>
+    <string name="button_no">No</string>
 </resources>

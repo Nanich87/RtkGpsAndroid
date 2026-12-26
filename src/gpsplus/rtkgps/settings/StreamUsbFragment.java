@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.Resources;
 import gpsplus.rtkgps.MainActivity;
+import gpsplus.rtkgps.R;
 import gpsplus.rtkgps.usb.SerialLineConfiguration;
 import gpsplus.rtkgps.usb.SerialLineConfiguration.Parity;
 import gpsplus.rtkgps.usb.SerialLineConfiguration.StopBits;
@@ -119,6 +120,6 @@ public class StreamUsbFragment {
     public static String readSummary(Resources r, SharedPreferences prefs) {
         final SerialLineConfiguration conf;
         conf = readSerialLineConfiguration(prefs);
-        return "Any USB device, " + conf.toString();
+        return r.getString(R.string.usb_any_device, conf);
     }
 }

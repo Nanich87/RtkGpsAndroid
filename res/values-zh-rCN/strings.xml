@@ -462,20 +462,12 @@
     <item>ddd.dddddddd : 度</item>
     <item>ddd mm ss.sss : 度分秒</item>
   </string-array>
-  <string-array name="solopt_lat_lon_format_entry_values">
-    <item>度</item>
-    <item>dms</item>
-  </string-array>
   <!-- Field Separator -->
   <string name="solopt_field_separator_title">字段分隔符</string>
   <!-- Height -->
   <string name="solopt_height_title">高度</string>
   <string name="solopt_height_dialog_title">设置高度类型</string>
   <string-array name="solopt_height_entries">
-    <item>椭球</item>
-    <item>大地测量</item>
-  </string-array>
-  <string-array name="solopt_height_entry_values">
     <item>椭球</item>
     <item>大地测量</item>
   </string-array>
