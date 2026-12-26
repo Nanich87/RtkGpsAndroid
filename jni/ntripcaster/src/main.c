@@ -135,6 +135,9 @@ increase_maximum_number_of_open_files()
 
 	after.rlim_cur = info.max_clients + info.max_sources + 20;
 	after.rlim_max = before.rlim_max > after.rlim_cur ? before.rlim_max : after.rlim_cur;
+
+	/* The limit is of the whole app: never lower it */
+	if (before.rlim_cur >= after.rlim_cur) return;
 	
 	if (setrlimit (RLIMIT_NOFILE, &after) == 0) 
 	{

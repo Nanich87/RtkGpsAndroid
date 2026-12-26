@@ -45,11 +45,11 @@ import gpsplus.rtkgps.settings.SolutionOutputSettingsFragment;
 import gpsplus.rtkgps.settings.StreamsActivity;
 import gpsplus.rtkgps.utils.ChangeLog;
 import gpsplus.rtkgps.utils.ZipHelper;
-import java.io.BufferedOutputStream;
 import java.io.File;
-import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.ArrayList;
 import java.util.List;
 import javax.annotation.Nonnull;
@@ -58,6 +58,11 @@ public class MainActivity extends Activity implements OnSharedPreferenceChangeLi
 
     private static final boolean DBG = BuildConfig.DEBUG & true;
     static final String TAG = MainActivity.class.getSimpleName();
+
+    /** The native caster belongs to the process, not to the activity */
+    private static NTRIPCaster sCaster;
+
+    private static boolean sCasterRunning;
 
     /**
      * The serialization (saved instance state) Bundle key representing the
@@ -108,12 +113,8 @@ public class MainActivity extends Activity implements OnSharedPreferenceChangeLi
         try {
             copyAssetsToApplicationDirectory();
             copyAssetsToWorkingDirectory();
-        } catch (FileNotFoundException e) {
-            // TODO Auto-generated catch block
-            e.printStackTrace();
         } catch (IOException e) {
-            // TODO Auto-generated catch block
-            e.printStackTrace();
+            Log.e(TAG, "Assets not copied", e);
         }
 
         mDemoModeLocation = new DemoModeLocation(this.getApplicationContext());
@@ -159,38 +160,43 @@ public class MainActivity extends Activity implements OnSharedPreferenceChangeLi
                         invalidateOptionsMenu();
                     }
                 });
+        // The caster runs on when the activity is recreated, so its state is not taken from the
+        // view
+        mNavDrawerCasterSwitch.setSaveEnabled(false);
+        mNavDrawerCasterSwitch.setChecked(sCasterRunning);
         mNavDrawerCasterSwitch.setOnCheckedChangeListener(
-                new OnCheckedChangeListener() {
-                    private NTRIPCaster mCaster = null;
-
-                    @Override
-                    public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
-                        mDrawerLayout.closeDrawer(mNavDrawer);
-                        if (isChecked) {
-                            if (mCaster == null) {
-                                mCaster =
-                                        new NTRIPCaster(
-                                                getFileStorageDirectory() + "/ntripcaster/conf");
-                            }
-                            mCaster.start(2101, "none");
-                            // TEST
-                        } else {
-                            if (getCasterBrutalEnding()) {
-                                stopRtkService();
-                                int ret = mCaster.stop(1);
-                                android.os.Process.killProcess(
-                                        android.os.Process.myPid()); // in case of not stopping
-                            } else {
-                                int ret = mCaster.stop(0);
-                                Log.v(TAG, "NTRIPCaster.stop(0)=" + ret);
-                            }
-                        }
-                        invalidateOptionsMenu();
+                (buttonView, isChecked) -> {
+                    mDrawerLayout.closeDrawer(mNavDrawer);
+                    if (isChecked) {
+                        startCaster();
+                    } else {
+                        stopCaster();
                     }
+                    invalidateOptionsMenu();
                 });
 
         ChangeLog cl = new ChangeLog(this);
         if (cl.firstRun()) cl.getLogDialog().show();
+    }
+
+    private static void startCaster() {
+        if (sCasterRunning) return;
+        if (sCaster == null) {
+            sCaster = new NTRIPCaster(getFileStorageDirectory() + "/ntripcaster/conf");
+        }
+        sCasterRunning = sCaster.start(2101, "none") == 0;
+    }
+
+    private void stopCaster() {
+        if (!sCasterRunning) return;
+        sCasterRunning = false;
+        if (getCasterBrutalEnding()) {
+            stopRtkService();
+            sCaster.stop(1);
+            android.os.Process.killProcess(android.os.Process.myPid()); // in case of not stopping
+        } else {
+            Log.v(TAG, "NTRIPCaster.stop(0)=" + sCaster.stop(0));
+        }
     }
 
     private void toggleCasterSwitch() {
@@ -198,7 +204,8 @@ public class MainActivity extends Activity implements OnSharedPreferenceChangeLi
                 getSharedPreferences(NTRIPCasterSettingsFragment.SHARED_PREFS_NAME, 0);
         boolean bIsCasterEnabled =
                 casterSolution.getBoolean(NTRIPCasterSettingsFragment.KEY_ENABLE_CASTER, false);
-        mNavDrawerCasterSwitch.setEnabled(bIsCasterEnabled);
+        // A running caster can always be stopped
+        mNavDrawerCasterSwitch.setEnabled(bIsCasterEnabled || sCasterRunning);
     }
 
     private boolean getCasterBrutalEnding() {
@@ -356,44 +363,31 @@ public class MainActivity extends Activity implements OnSharedPreferenceChangeLi
     }
 
     private void copyAssetsDirToApplicationDirectory(String sourceDir, File destDir)
-            throws FileNotFoundException, IOException {
-        // copy assets/data to appdir/data
-        java.io.InputStream stream = null;
-        java.io.OutputStream output = null;
+            throws IOException {
+        final File dir = new File(destDir, sourceDir);
+        final byte[] data = new byte[8192];
 
-        for (String fileName : this.getAssets().list(sourceDir)) {
-            stream = this.getAssets().open(sourceDir + File.separator + fileName);
-            String dest = destDir + File.separator + sourceDir + File.separator + fileName;
-            File fdest = new File(dest);
-            if (fdest.exists()) continue;
+        for (String fileName : getAssets().list(sourceDir)) {
+            final File dest = new File(dir, fileName);
+            if (dest.exists()) continue;
+            dir.mkdirs();
 
-            File fpdestDir = new File(fdest.getParent());
-            if (!fpdestDir.exists()) fpdestDir.mkdirs();
-
-            output = new BufferedOutputStream(new FileOutputStream(dest));
-
-            byte data[] = new byte[1024];
-            int count;
-
-            while ((count = stream.read(data)) != -1) {
-                output.write(data, 0, count);
+            try (InputStream input = getAssets().open(sourceDir + File.separator + fileName);
+                    OutputStream output = new FileOutputStream(dest)) {
+                int count;
+                while ((count = input.read(data)) != -1) {
+                    output.write(data, 0, count);
+                }
             }
-
-            output.flush();
-            output.close();
-            stream.close();
-
-            stream = null;
-            output = null;
         }
     }
 
-    private void copyAssetsToApplicationDirectory() throws FileNotFoundException, IOException {
+    private void copyAssetsToApplicationDirectory() throws IOException {
         copyAssetsDirToApplicationDirectory("data", this.getFilesDir());
         copyAssetsDirToApplicationDirectory("proj4", this.getFilesDir());
     }
 
-    private void copyAssetsToWorkingDirectory() throws FileNotFoundException, IOException {
+    private void copyAssetsToWorkingDirectory() throws IOException {
         copyAssetsDirToApplicationDirectory("ntripcaster", getFileStorageDirectory());
     }
 
@@ -605,9 +599,12 @@ public class MainActivity extends Activity implements OnSharedPreferenceChangeLi
                             getResources().getString(R.string.navdraw_item_load_settings_finished),
                             zipFileName);
         } catch (IOException e) {
+            Log.w(TAG, "Settings not loaded", e);
             message =
-                    String.format(
-                            getResources().getString(R.string.navdraw_item_load_settings_failed),
+                    getString(
+                            new File(zipFileName).exists()
+                                    ? R.string.navdraw_item_load_settings_invalid
+                                    : R.string.navdraw_item_load_settings_failed,
                             zipFileName);
         }
         displayToast(message);
@@ -730,7 +727,7 @@ public class MainActivity extends Activity implements OnSharedPreferenceChangeLi
 
     @Override
     public void onSharedPreferenceChanged(SharedPreferences prefs, String key) {
-        if (key.equalsIgnoreCase(NTRIPCasterSettingsFragment.KEY_ENABLE_CASTER)) {
+        if (NTRIPCasterSettingsFragment.KEY_ENABLE_CASTER.equals(key)) {
             toggleCasterSwitch();
         }
     }
@@ -739,12 +736,14 @@ public class MainActivity extends Activity implements OnSharedPreferenceChangeLi
     protected void onPause() {
         super.onPause();
         getSharedPreferences(NTRIPCasterSettingsFragment.SHARED_PREFS_NAME, MODE_PRIVATE)
-                .registerOnSharedPreferenceChangeListener(this);
+                .unregisterOnSharedPreferenceChangeListener(this);
     }
 
     @Override
     protected void onResume() {
         super.onResume();
+        // Not notified of the changes on the settings screen
+        toggleCasterSwitch();
         getSharedPreferences(NTRIPCasterSettingsFragment.SHARED_PREFS_NAME, MODE_PRIVATE)
                 .registerOnSharedPreferenceChangeListener(this);
     }
