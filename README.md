@@ -7,11 +7,13 @@ with centimeter accuracy.
 This is a port of rtknavi from RTKLIB, based on [RtkGps][illarionov] by Alexey
 Illarionov and [RtkGps+][rtkgpsplus] by Ronan Le Meillat and contributors.
 
-| Status | Sky plot | Map | Input streams |
-|:---:|:---:|:---:|:---:|
-| <img src="docs/screenshots/status.png" width="200" alt="Status screen with a fixed solution"> | <img src="docs/screenshots/skyplot.png" width="200" alt="Sky plot"> | <img src="docs/screenshots/map.png" width="200" alt="Map"> | <img src="docs/screenshots/input-streams.png" width="200" alt="Input streams"> |
-| **Receiver** | **Output streams** | **Tools** | **About** |
-| <img src="docs/screenshots/receiver.png" width="200" alt="Receiver settings"> | <img src="docs/screenshots/output-streams.png" width="200" alt="Output streams"> | <img src="docs/screenshots/tools.png" width="200" alt="Geoid models"> | <img src="docs/screenshots/about.png" width="200" alt="About"> |
+| Status | Sky plot | Map |
+|:---:|:---:|:---:|
+| <img src="docs/screenshots/status.png" width="200" alt="Status screen with a fixed solution"> | <img src="docs/screenshots/skyplot.png" width="200" alt="Sky plot"> | <img src="docs/screenshots/map.png" width="200" alt="Map"> |
+| **Menu** | **Input streams** | **Receiver** |
+| <img src="docs/screenshots/menu.png" width="200" alt="Menu"> | <img src="docs/screenshots/input-streams.png" width="200" alt="Input streams"> | <img src="docs/screenshots/receiver.png" width="200" alt="Receiver settings"> |
+| **Output streams** | **Tools** | **About** |
+| <img src="docs/screenshots/output-streams.png" width="200" alt="Output streams"> | <img src="docs/screenshots/tools.png" width="200" alt="Geoid models"> | <img src="docs/screenshots/about.png" width="200" alt="About"> |
 
 Coordinates, addresses and device names are covered in the screenshots.
 
