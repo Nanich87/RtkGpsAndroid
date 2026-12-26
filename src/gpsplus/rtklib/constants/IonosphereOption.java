@@ -21,10 +21,6 @@ public enum IonosphereOption implements IHasRtklibId {
     TEC(5, R.string.ionoopt_tec),
     /** QZSS broadcast model */
     QZS(6, R.string.ionoopt_qzs),
-    /** QZSS LEX ionospehre */
-    LEX(7, R.string.ionoopt_lex),
-    /** SLANT TEC model */
-    STEC(8, R.string.ionoopt_stec)
     ;
 
     private final int mRtklibId;

@@ -20,8 +20,8 @@ RTKLIB_CFLAGS += -D_HAVE_FGETLN_
 LOCAL_CFLAGS += -fvisibility=hidden
 LOCAL_CFLAGS += $(RTKLIB_CFLAGS)
 LOCAL_EXPORT_CFLAGS := $(RTKLIB_CFLAGS)
-LOCAL_C_INCLUDES := $(LOCAL_PATH)/$(RTKLIB_PATH)/src
-LOCAL_EXPORT_C_INCLUDES := $(LOCAL_PATH)/$(RTKLIB_PATH)/src
+LOCAL_C_INCLUDES := $(LOCAL_PATH)/$(RTKLIB_PATH)/src $(LOCAL_PATH)/rtklib-android
+LOCAL_EXPORT_C_INCLUDES := $(LOCAL_PATH)/$(RTKLIB_PATH)/src $(LOCAL_PATH)/rtklib-android
 
 LOCAL_EXPORT_LDLIBS += -llog
 
@@ -42,9 +42,7 @@ LOCAL_SRC_FILES := \
     $(RTKLIB_PATH)/src/postpos.c \
     $(RTKLIB_PATH)/src/ppp.c \
     $(RTKLIB_PATH)/src/ppp_ar.c \
-    $(RTKLIB_PATH)/src/ppp_corr.c \
     $(RTKLIB_PATH)/src/preceph.c \
-    $(RTKLIB_PATH)/src/qzslex.c \
     $(RTKLIB_PATH)/src/rcvraw.c \
     $(RTKLIB_PATH)/src/rinex.c \
     $(RTKLIB_PATH)/src/rtcm.c \
@@ -55,28 +53,26 @@ LOCAL_SRC_FILES := \
     $(RTKLIB_PATH)/src/rtksvr.c \
     $(RTKLIB_PATH)/src/sbas.c \
     $(RTKLIB_PATH)/src/solution.c \
-    $(RTKLIB_PATH)/src/stream.c \
+    rtklib-android/stream.c \
     $(RTKLIB_PATH)/src/streamsvr.c \
     $(RTKLIB_PATH)/src/tides.c \
-    $(RTKLIB_PATH)/src/tle.c
+    $(RTKLIB_PATH)/src/tle.c \
+    $(RTKLIB_PATH)/src/sofa.c \
+    $(RTKLIB_PATH)/src/trace.c
 
 LOCAL_SRC_FILES += \
     $(RTKLIB_PATH)/src/rcv/binex.c \
     $(RTKLIB_PATH)/src/rcv/crescent.c \
-    $(RTKLIB_PATH)/src/rcv/gw10.c \
     $(RTKLIB_PATH)/src/rcv/javad.c \
     $(RTKLIB_PATH)/src/rcv/novatel.c \
     $(RTKLIB_PATH)/src/rcv/nvs.c \
-    $(RTKLIB_PATH)/src/rcv/rcvlex.c \
     $(RTKLIB_PATH)/src/rcv/rt17.c \
     $(RTKLIB_PATH)/src/rcv/septentrio.c \
     $(RTKLIB_PATH)/src/rcv/skytraq.c \
-    $(RTKLIB_PATH)/src/rcv/ss2.c \
     $(RTKLIB_PATH)/src/rcv/swiftnav.c \
     $(RTKLIB_PATH)/src/rcv/ublox.c \
-    $(RTKLIB_PATH)/src/rcv/cmr.c \
-    $(RTKLIB_PATH)/src/rcv/tersus.c \
-    $(RTKLIB_PATH)/src/rcv/comnav.c \
+    $(RTKLIB_PATH)/src/rcv/unicore.c
+
 LOCAL_SRC_FILES += log.c
 
 #

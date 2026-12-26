@@ -17,10 +17,6 @@ public enum TroposphereOption implements IHasRtklibId {
     EST(3, R.string.tropopt_est),
     /** ZTD+grad estimation */
     ESTG(4, R.string.tropopt_estg),
-    /** ZTD correction */
-    COR(5, R.string.tropopt_cor),
-    /** ZTD+grad correction */
-    CORG(6, R.string.tropopt_corg)
     ;
 
     private final int mRtklibId;

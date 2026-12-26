@@ -1,20 +1,14 @@
-diff --git a/src/rtklib.h b/src/rtklib.h
-index 0259ce1..0fa3586 100644
---- a/src/rtklib.h
-+++ b/src/rtklib.h
-@@ -432,6 +432,7 @@ extern "C" {
- #define STR_UDPSVR   12                 /* stream type: UDP server */
- #define STR_UDPCLI   13                 /* stream type: UDP server */
- #define STR_MEMBUF   14                 /* stream type: memory buffer */
-+#define STR_UNIXSVR  15                 /* stream type: unix domain socket server */
- 
- #define STRFMT_RTCM2 0                  /* stream format: RTCM 2 */
- #define STRFMT_RTCM3 1                  /* stream format: RTCM 3 */
-diff --git a/src/stream.c b/src/stream.c
-index 7b921b2..e8e0678 100644
 --- a/src/stream.c
 +++ b/src/stream.c
-@@ -73,6 +73,7 @@
+@@ -78,6 +78,7 @@
+ #define _POSIX_C_SOURCE 200112L
+ #include <ctype.h>
+ #include "rtklib.h"
++#include "rtklib_android.h"
+ #ifndef WIN32
+ #include <fcntl.h>
+ #include <unistd.h>
+@@ -90,6 +91,7 @@
  #include <errno.h>
  #include <termios.h>
  #include <sys/socket.h>
@@ -22,7 +16,7 @@ index 7b921b2..e8e0678 100644
  #include <netinet/in.h>
  #include <netinet/tcp.h>
  #include <arpa/inet.h>
-@@ -120,6 +121,10 @@ typedef int socklen_t;
+@@ -137,6 +139,10 @@
  #define closesocket         close
  #endif
  
@@ -33,8 +27,8 @@ index 7b921b2..e8e0678 100644
  /* type definition -----------------------------------------------------------*/
  
  typedef struct {            /* file control type */
-@@ -238,6 +243,22 @@ typedef struct {            /* ftp download control type */
-     thread_t thread;        /* download thread */
+@@ -254,6 +260,22 @@
+     rtklib_thread_t thread; /* download thread */
  } ftp_t;
  
 +typedef struct {            /* unix domain socket control type */
@@ -44,8 +38,8 @@ index 7b921b2..e8e0678 100644
 +    struct sockaddr_un addr; /* address resolved */
 +    socket_t sock;          /* socket descriptor */
 +    int tcon;               /* reconnect time (ms) (-1:never,0:now) */
-+    unsigned int tact;      /* data active tick */
-+    unsigned int tdis;      /* disconnect tick */
++    uint32_t tact;      /* data active tick */
++    uint32_t tdis;      /* disconnect tick */
 +} unix_t;
 +
 +typedef struct {            /* unix domain socket server type */
@@ -56,11 +50,10 @@ index 7b921b2..e8e0678 100644
  typedef struct {            /* memory buffer type */
      int state,wp,rp;        /* state,write/read pointer */
      int bufsize;            /* buffer size (bytes) */
-@@ -2515,6 +2536,212 @@ static int statexftp(ftp_t *ftp, char *msg)
- {
+@@ -2560,6 +2582,208 @@
+     (void)msg;
      return !ftp?0:(ftp->state==0?2:(ftp->state<=2?3:-1));
  }
-+
 +/* generate unix socket -------------------------------------------------------*/
 +static int genunix(unix_t *unx, char *msg)
 +{
@@ -182,8 +175,7 @@ index 7b921b2..e8e0678 100644
 +    for (i=0;i<MAXCLI;i++) if (unixsvr->cli[i].state==0) break;
 +    if (i>=MAXCLI) return 0; /* too many client */
 +
-+    if ((sock=accept_nb(unixsvr->svr.sock,(struct sockaddr *)&addr,&len))==(socket_t)-1) {
-+        err=errsock();
++    if ((sock=accept_nb(unixsvr->svr.sock,(struct sockaddr *)&addr,&len,&err))==(socket_t)-1) {
 +        sprintf(msg,"accept error (%d)",err);
 +        tracet(1,"accunixsock: accept error sock=%d err=%d\n",unixsvr->svr.sock,err);
 +        closesocket(unixsvr->svr.sock); unixsvr->svr.state=0;
@@ -215,7 +207,7 @@ index 7b921b2..e8e0678 100644
 +    return unixsvr->svr.state==2;
 +}
 +/* read unix server ----------------------------------------------------------*/
-+static int readunixsvr(unixsvr_t *unixsvr, unsigned char *buff, int n, char *msg)
++static int readunixsvr(unixsvr_t *unixsvr, uint8_t *buff, int n, char *msg)
 +{
 +    int nr,err;
 +
@@ -223,8 +215,7 @@ index 7b921b2..e8e0678 100644
 +
 +    if (!waitunixsvr(unixsvr,msg)||unixsvr->cli[0].state!=2) return 0;
 +
-+    if ((nr=recv_nb(unixsvr->cli[0].sock,buff,n))==-1) {
-+        err=errsock();
++    if ((nr=recv_nb(unixsvr->cli[0].sock,buff,n,&err))==-1) {
 +        tracet(1,"readunixsvr: recv error sock=%d err=%d\n",unixsvr->cli[0].sock,err);
 +        sprintf(msg,"recv error (%d)",err);
 +        disconunix(&unixsvr->cli[0],ticonnect);
@@ -236,7 +227,7 @@ index 7b921b2..e8e0678 100644
 +    return nr;
 +}
 +/* write unix server ---------------------------------------------------------*/
-+static int writeunixsvr(unixsvr_t *unixsvr, unsigned char *buff, int n, char *msg)
++static int writeunixsvr(unixsvr_t *unixsvr, uint8_t *buff, int n, char *msg)
 +{
 +    int i,ns=0,err;
 +
@@ -247,8 +238,7 @@ index 7b921b2..e8e0678 100644
 +    for (i=0;i<MAXCLI;i++) {
 +        if (unixsvr->cli[i].state!=2) continue;
 +
-+        if ((ns=send_nb(unixsvr->cli[i].sock,buff,n))==-1) {
-+            err=errsock();
++        if ((ns=send_nb(unixsvr->cli[i].sock,buff,n,&err))==-1) {
 +            tracet(1,"writeunixsvr: send error i=%d sock=%d err=%d\n",i,unixsvr->cli[i].sock,err);
 +            sprintf(msg,"send error (%d)",err);
 +            disconunix(&unixsvr->cli[i],ticonnect);
@@ -269,16 +259,7 @@ index 7b921b2..e8e0678 100644
  /* open memory buffer --------------------------------------------------------*/
  static membuf_t *openmembuf(const char *path, char *msg)
  {
-@@ -2757,7 +2984,7 @@ extern void strinit(stream_t *stream)
- *                    tint  = download interval (s)
- *                    toff  = download time offset (s)
- *                    tret  = download retry interval (s) (0:no retry)
--*
-+*   STR_UNIXSVR  path
- *-----------------------------------------------------------------------------*/
- extern int stropen(stream_t *stream, int type, int mode, const char *path)
- {
-@@ -2785,6 +3012,7 @@ extern int stropen(stream_t *stream, int type, int mode, const char *path)
+@@ -2827,6 +3051,7 @@
          case STR_MEMBUF  : stream->port=openmembuf(path,     stream->msg); break;
          case STR_FTP     : stream->port=openftp   (path,0,   stream->msg); break;
          case STR_HTTP    : stream->port=openftp   (path,1,   stream->msg); break;
@@ -286,35 +267,35 @@ index 7b921b2..e8e0678 100644
          default: stream->state=0; return 1;
      }
      stream->state=!stream->port?-1:1;
-@@ -2816,6 +3044,7 @@ extern void strclose(stream_t *stream)
+@@ -2857,6 +3082,7 @@
              case STR_MEMBUF  : closemembuf((membuf_t *)stream->port); break;
              case STR_FTP     : closeftp   ((ftp_t    *)stream->port); break;
              case STR_HTTP    : closeftp   ((ftp_t    *)stream->port); break;
-+            case STR_UNIXSVR : closeunixsvr   ((unixsvr_t    *)stream->port); break;
++            case STR_UNIXSVR : closeunixsvr((unixsvr_t *)stream->port); break;
          }
      }
      else {
-@@ -2887,6 +3116,7 @@ extern int strread(stream_t *stream, unsigned char *buff, int n)
+@@ -2927,6 +3153,7 @@
          case STR_MEMBUF  : nr=readmembuf((membuf_t *)stream->port,buff,n,msg); break;
          case STR_FTP     : nr=readftp   ((ftp_t    *)stream->port,buff,n,msg); break;
          case STR_HTTP    : nr=readftp   ((ftp_t    *)stream->port,buff,n,msg); break;
-+        case STR_UNIXSVR : nr=readunixsvr((unixsvr_t    *)stream->port,buff,n,msg); break;
++        case STR_UNIXSVR : nr=readunixsvr((unixsvr_t *)stream->port,buff,n,msg); break;
          default:
              strunlock(stream);
              return 0;
-@@ -2928,6 +3158,7 @@ extern int strwrite(stream_t *stream, unsigned char *buff, int n)
-         case STR_TCPCLI  : ns=writetcpcli((tcpcli_t *)stream->port,buff,n,msg); break;
-         case STR_NTRIPSVR:
+@@ -2974,6 +3201,7 @@
          case STR_NTRIPCLI: ns=writentrip ((ntrip_t  *)stream->port,buff,n,msg); break;
-+        case STR_UNIXSVR : ns=writeunixsvr((unixsvr_t *)stream->port,buff,n,msg); break;
-         case STR_NTRIPC_S:
-         case STR_NTRIPC_C: ns=writentripc((ntripc_t *)stream->port,buff,n,msg); break;
+         case STR_NTRIPCAS: ns=writentripc((ntripc_t *)stream->port,buff,n,msg); break;
          case STR_UDPCLI  : ns=writeudpcli((udp_t    *)stream->port,buff,n,msg); break;
-@@ -3022,6 +3253,7 @@ extern int strstat(stream_t *stream, char *msg)
++        case STR_UNIXSVR : ns=writeunixsvr((unixsvr_t *)stream->port,buff,n,msg); break;
+         case STR_MEMBUF  : ns=writemembuf((membuf_t *)stream->port,buff,n,msg); break;
+         case STR_FTP     :
+         case STR_HTTP    :
+@@ -3028,6 +3256,7 @@
          case STR_MEMBUF  : state=statemembuf((membuf_t *)stream->port); break;
          case STR_FTP     : state=stateftp   ((ftp_t    *)stream->port); break;
          case STR_HTTP    : state=stateftp   ((ftp_t    *)stream->port); break;
-+        case STR_UNIXSVR : state=stateunixsvr((unixsvr_t    *)stream->port); break;
++        case STR_UNIXSVR : state=stateunixsvr((unixsvr_t *)stream->port); break;
          default:
              strunlock(stream);
              return 0;

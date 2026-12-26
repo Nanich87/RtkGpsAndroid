@@ -88,7 +88,6 @@ public class ProcessingOptions1Fragment extends PreferenceFragment {
     public static final String KEY_AR_OUT_CNT ="ar_out_cnt";
     public static final String KEY_SLIP_THRES ="slip_thres";
     public static final String KEY_MAX_AGE ="max_age";
-    public static final String KEY_REJ_GDOP ="rej_gdop";
     public static final String KEY_REJ_IONNO ="rej_ionno";
 
 
@@ -134,7 +133,6 @@ public class ProcessingOptions1Fragment extends PreferenceFragment {
     private EditTextPreference mArOutCntPref;
     private EditTextPreference mMaxAgePref;
     private EditTextPreference mSlipThreshPref;
-    private EditTextPreference mRejGDopPref;
     private EditTextPreference mRejIonnoPref;
 
     private EarthTideCorrectionPreference mEarthTidesCorrPref;
@@ -246,7 +244,6 @@ public class ProcessingOptions1Fragment extends PreferenceFragment {
         mArOutCntPref = (EditTextPreference)findPreference(KEY_AR_OUT_CNT);
         mSlipThreshPref = (EditTextPreference)findPreference(KEY_SLIP_THRES);
         mMaxAgePref = (EditTextPreference)findPreference(KEY_MAX_AGE);
-        mRejGDopPref = (EditTextPreference)findPreference(KEY_REJ_GDOP);
         mRejIonnoPref = (EditTextPreference)findPreference(KEY_REJ_IONNO);
 
         mMinRatioFixPref = (EditTextPreference)findPreference(KEY_MIN_FIX_RATIO);
@@ -328,8 +325,6 @@ public class ProcessingOptions1Fragment extends PreferenceFragment {
         mMaxAgePref.setSummary(summary);
         summary = mSlipThreshPref.getText();
         mSlipThreshPref.setSummary(summary);
-        summary = mRejGDopPref.getText();
-        mRejGDopPref.setSummary(summary);
         summary = mRejIonnoPref.getText();
         mRejIonnoPref.setSummary(summary);
 
@@ -504,7 +499,6 @@ public class ProcessingOptions1Fragment extends PreferenceFragment {
 
         opts.setSlipThres(Double.parseDouble(prefs.getString(KEY_SLIP_THRES, "0")));
         opts.setMaxAge(Double.parseDouble(prefs.getString(KEY_MAX_AGE, "0")));
-        opts.setRejGDop(Double.parseDouble(prefs.getString(KEY_REJ_GDOP, "0")));
         opts.setRejIonno(Double.parseDouble(prefs.getString(KEY_REJ_IONNO, "0")));
 
 
@@ -583,7 +577,6 @@ public class ProcessingOptions1Fragment extends PreferenceFragment {
         .putString(KEY_AR_OUT_CNT, String.valueOf(opts.getArOutCnt()))
         .putString(KEY_SLIP_THRES, String.valueOf(opts.getSlipThres()))
         .putString(KEY_MAX_AGE, String.valueOf(opts.getMaxAge()))
-        .putString(KEY_REJ_GDOP, String.valueOf(opts.getRejGDop()))
         .putString(KEY_REJ_IONNO, String.valueOf(opts.getRejIonno()))
         .putString(KEY_MIN_FIX_LOCK, String.valueOf(opts.getMinLockToFixAmbiguity()))
         .putString(KEY_MIN_FIX_RATIO, String.valueOf(opts.getMinElevationToFixAmbiguityRad())) /* fixme*/

@@ -23,8 +23,6 @@ public enum EphemerisOption implements IHasRtklibId {
     SSRAPC(3, R.string.ephopt_ssrapc,null),
     /** ephemeris option: broadcast + SSR CoM correction (satellite center of mass value)*/
     SSRCOM(4, R.string.ephopt_ssrcom,null),
-    /** ephemeris option: QZSS LEX ephemeris */
-    LEX(5, R.string.ephopt_lex,null)
     ;
 
     private final int mRtklibId;

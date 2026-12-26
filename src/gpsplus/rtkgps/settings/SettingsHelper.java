@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.Resources;
 import android.text.TextUtils;
+import android.util.Log;
 
 import gpsplus.rtklib.ProcessingOptions;
 import gpsplus.rtklib.RtkServerSettings;
@@ -12,9 +13,14 @@ import gpsplus.rtklib.RtkServerSettings.LogStream;
 import gpsplus.rtklib.RtkServerSettings.OutputStream;
 import gpsplus.rtklib.RtkServerSettings.TransportSettings;
 import gpsplus.rtklib.SolutionOptions;
+import gpsplus.rtklib.constants.EphemerisOption;
+import gpsplus.rtklib.constants.IonosphereOption;
 import gpsplus.rtklib.constants.SolutionFormat;
 import gpsplus.rtklib.constants.StreamFormat;
 import gpsplus.rtklib.constants.StreamType;
+import gpsplus.rtklib.constants.TroposphereOption;
+
+import java.util.Arrays;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
@@ -125,7 +131,44 @@ public class SettingsHelper {
     }
 
 
+    /**
+     * Replaces the stored values which are no longer supported by RTKLIB.
+     * The options are stored by name, so an unknown name would crash the app.
+     */
+    private static void migrateRemovedOptions(Context ctx) {
+        for (String name: new String[] {
+                InputRoverFragment.SHARED_PREFS_NAME,
+                InputBaseFragment.SHARED_PREFS_NAME,
+                InputCorrectionFragment.SHARED_PREFS_NAME}) {
+            replaceValue(ctx, name, InputRoverFragment.KEY_FORMAT, StreamFormat.RTCM3.name(),
+                    "OEM3", "SS2", "GW10", "SIRF", "LEXR");
+        }
+
+        final String procopt = ProcessingOptions1Fragment.SHARED_PREFS_NAME;
+        replaceValue(ctx, procopt, ProcessingOptions1Fragment.KEY_IONOSPHERE_CORRECTION,
+                IonosphereOption.BRDC.name(), "LEX", "STEC");
+        replaceValue(ctx, procopt, ProcessingOptions1Fragment.KEY_TROPOSPHERE_CORRECTION,
+                TroposphereOption.SAAS.name(), "COR", "CORG");
+        replaceValue(ctx, procopt, ProcessingOptions1Fragment.KEY_SAT_EPHEM_CLOCK,
+                EphemerisOption.BRDC.name(), "LEX");
+        // PPP-AR -> continuous
+        replaceValue(ctx, procopt, ProcessingOptions1Fragment.KEY_AMBIGUITY_RESOLUTION, "1", "4");
+    }
+
+    private static void replaceValue(Context ctx, String prefsName, String key,
+            String replacement, String... removed) {
+        final SharedPreferences prefs = ctx.getSharedPreferences(prefsName, Context.MODE_PRIVATE);
+        final String value = prefs.getString(key, null);
+        if (value != null && Arrays.asList(removed).contains(value)) {
+            Log.w("SettingsHelper", prefsName + "/" + key + ": " + value
+                    + " is no longer supported, using " + replacement);
+            prefs.edit().putString(key, replacement).commit();
+        }
+    }
+
     public static void setDefaultValues(Context ctx, boolean force) {
+
+        migrateRemovedOptions(ctx);
 
         ProcessingOptions1Fragment.setDefaultValues(ctx, force);
         InputRoverFragment.setDefaultValues(ctx, force);
@@ -140,6 +183,7 @@ public class SettingsHelper {
 
 
     public static RtkServerSettings loadSettings(Context ctx) {
+        migrateRemovedOptions(ctx);
         final RtkServerSettings settings;
         ProcessingOptions procOpts;
         SolutionOptions solOptsBase;

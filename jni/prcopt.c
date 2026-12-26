@@ -81,7 +81,6 @@ static struct {
    jfieldID thresslip;
    jfieldID maxtdiff;
    jfieldID maxinno;
-   jfieldID maxgdop;
    jfieldID baselineConst;
    jfieldID baselineSigma;
    jfieldID ruX;
@@ -195,7 +194,8 @@ void processing_options2prcopt_t(JNIEnv* env, jobject thiz, prcopt_t *dst)
    GET_FIELD(minfixsats, Int)
    GET_FIELD(minholdsats, Int)
    GET_FIELD(mindropsats, Int)
-   GET_FIELD(rcvstds, Int)
+   /* receiver stdevs are a weight in the error model since RTKLIB-EX */
+   dst->err[7] = (*env)->GetIntField(env, thiz, gpsplus_rtklib_prcopt_fields.rcvstds) ? 1.0 : 0.0;
    GET_FIELD(armaxiter, Int)
    GET_FIELD(varholdamb, Double)
    GET_FIELD(gainholdamb, Double)
@@ -244,8 +244,10 @@ void processing_options2prcopt_t(JNIEnv* env, jobject thiz, prcopt_t *dst)
    GET_FIELD(elmaskhold, Double)
    GET_FIELD(thresslip, Double)
    GET_FIELD(maxtdiff, Double)
-   GET_FIELD(maxinno, Double)
-   GET_FIELD(maxgdop, Double)
+   /* The app has a single threshold. Never make the code threshold tighter
+    * than the RTKLIB default: code residuals are much larger than phase ones */
+   dst->maxinno[0] = GET_FIELD2(maxinno, Double)
+   if (dst->maxinno[0] > dst->maxinno[1]) dst->maxinno[1] = dst->maxinno[0];
    dst->baseline[0] = GET_FIELD2(baselineConst, Double)
    dst->baseline[1] = GET_FIELD2(baselineSigma, Double)
    dst->ru[0] = GET_FIELD2(ruX, Double)
@@ -299,14 +301,17 @@ void processing_options2prcopt_t(JNIEnv* env, jobject thiz, prcopt_t *dst)
 
    {
       /* exsats */
-      int i;
+      int i, n;
       jboolean *j_bool_arr;
 
       jarr = GET_FIELD2(exsats, Object)
       j_bool_arr = (*env)->GetBooleanArrayElements(env, jarr, NULL);
       if (j_bool_arr == NULL) return;
-      for (i=0; i<sizeof(dst->exsats)/sizeof(dst->exsats[0]); ++i)
-	 dst->exsats[i] = j_bool_arr[i] ? 1 : 2;
+      n = (*env)->GetArrayLength(env, jarr);
+      for (i=0; i<n && i<MAXSAT; ++i)
+	 /* 0: default handling. 2 would force the satellite in, bypassing the
+	  * health and navigation system checks */
+	 dst->exsats[i] = j_bool_arr[i] ? 1 : 0;
       (*env)->ReleaseBooleanArrayElements(env, jarr, j_bool_arr, 0);
    }
    jstr = GET_FIELD2(rnxoptBase, Object)
@@ -337,7 +342,8 @@ static void ProcessingOptions_load_defaults(JNIEnv* env, jobject thiz)
 
 #define SET_FIELD(_name, _type) { (*env)->Set ## _type ## Field(env, thiz, gpsplus_rtklib_prcopt_fields._name, src->_name); }
 #define SET_FIELD2(_name, _type, _value) { (*env)->Set ## _type ## Field(env, thiz, gpsplus_rtklib_prcopt_fields._name, _value); }
-   SET_FIELD(mode, Int)
+   /* RTKLIB-EX defaults to kinematic, which needs a base station */
+   SET_FIELD2(mode, Int, PMODE_SINGLE)
    SET_FIELD(soltype, Int)
    SET_FIELD(nf, Int)
    SET_FIELD(navsys, Int)
@@ -358,7 +364,7 @@ static void ProcessingOptions_load_defaults(JNIEnv* env, jobject thiz)
    SET_FIELD(minfixsats, Int)
    SET_FIELD(minholdsats, Int)
    SET_FIELD(mindropsats, Int)
-   SET_FIELD(rcvstds, Int)
+   SET_FIELD2(rcvstds, Int, src->err[7] > 0.0 ? 1 : 0)
    SET_FIELD(armaxiter, Int)
    SET_FIELD(varholdamb, Double)
    SET_FIELD(gainholdamb, Double)
@@ -406,8 +412,7 @@ static void ProcessingOptions_load_defaults(JNIEnv* env, jobject thiz)
    SET_FIELD(elmaskhold, Double)
    SET_FIELD(thresslip, Double)
    SET_FIELD(maxtdiff, Double)
-   SET_FIELD(maxinno, Double)
-   SET_FIELD(maxgdop, Double)
+   SET_FIELD2(maxinno, Double, src->maxinno[0])
    SET_FIELD2(baselineConst, Double, src->baseline[0])
    SET_FIELD2(baselineSigma, Double, src->baseline[1])
    SET_FIELD2(ruX, Double, src->ru[0])
@@ -430,14 +435,15 @@ static void ProcessingOptions_load_defaults(JNIEnv* env, jobject thiz)
    SET_FIELD2(antdelRefU, Double, src->antdel[1][2])
    {
       /* exsats */
-      int i;
+      int i, n;
       jboolean *j_bool_arr;
 
       jarr = (*env)->GetObjectField(env, thiz, gpsplus_rtklib_prcopt_fields.exsats);
       j_bool_arr = (*env)->GetBooleanArrayElements(env, jarr, NULL);
       if (j_bool_arr == NULL) return;
 
-      for (i=0; i<(sizeof(src->exsats)/sizeof(src->exsats[0])); ++i)
+      n = (*env)->GetArrayLength(env, jarr);
+      for (i=0; i<n && i<MAXSAT; ++i)
 	 j_bool_arr[i] = src->exsats[i] == 1 ? JNI_TRUE : JNI_FALSE;
       (*env)->ReleaseBooleanArrayElements(env, jarr, j_bool_arr, 0);
 
@@ -575,7 +581,6 @@ static int init_prcopt_fields_methods(JNIEnv* env, jclass clazz)
    INIT_FIELD(thresslip, "D")
    INIT_FIELD(maxtdiff, "D")
    INIT_FIELD(maxinno, "D")
-   INIT_FIELD(maxgdop, "D")
    INIT_FIELD(baselineConst, "D")
    INIT_FIELD(baselineSigma, "D")
    INIT_FIELD(ruX, "D")

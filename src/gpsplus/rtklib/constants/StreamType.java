@@ -25,29 +25,29 @@ public enum StreamType implements IHasRtklibId {
     UDP(5, R.string.str_udp),
 
     /** stream type: NTRIP server */
-    NTRIPSVR(6, R.string.str_ntripsvr),
+    NTRIPSVR(5, R.string.str_ntripsvr),
 
     /** stream type: NTRIP client */
-    NTRIPCLI(7, R.string.str_ntripcli),
+    NTRIPCLI(6, R.string.str_ntripcli),
 
     /** stream type: ftp */
-    FTP(8, R.string.str_ftp),
+    FTP(7, R.string.str_ftp),
 
     /** stream type: http */
-    HTTP(9, R.string.str_http),
+    HTTP(8, R.string.str_http),
 
-    UDPCLI(13, R.string.str_udpcli),
+    UDPCLI(11, R.string.str_udpcli),
 
     /** stream type: unix server */
-    UNIXSVR(15, R.string.str_unixsvr),
+    UNIXSVR(100, R.string.str_unixsvr),
 
     // XXX
-    BLUETOOTH(15, R.string.str_bluetooth),
+    BLUETOOTH(100, R.string.str_bluetooth),
 
-    USB(15, R.string.str_usb),
+    USB(100, R.string.str_usb),
 
     // XXX
-    MOBILEMAPPER(15, R.string.str_mobilemapper),
+    MOBILEMAPPER(100, R.string.str_mobilemapper),
 
     ;
 

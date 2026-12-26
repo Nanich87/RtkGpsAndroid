@@ -11,20 +11,19 @@ RTKLIB rtknavi port on android.
 
 #### [rtklib][rtklib] features:
 
-* Version pre 2.4.3b29d
+* Version [RTKLIB-EX](https://github.com/rtklibexplorer/RTKLIB) 2.5.1
 * GPS, GLONASS, Galileo, QZSS, BeiDou and SBAS Navigation systems
 * Single, DGPS/DGNSS, Kinematic, Static, Moving-Baseline, Fixed,
   PPP-Kinematic, PPP-Static and PPP-Fixed positioning modes.
-* RTK and PPP integer ambiguities resolution (PPP AR is experimental)
+* RTK integer ambiguities resolution
 * GNSS formats: 
   RINEX 2.10,2.11,2.12 OBS/NAV/GNAV/HNAV/LNAV/QNAV, RINEX 3.00,3.01,3.02
     OBS/NAV,RINEX 3.02 CLK,RTCM ver.2.3,RTCM ver.3.1 (with amendment 1-5),
     RTCM ver.3.2, BINEX, NTRIP 1.0, NMEA 0183, SP3-c, ANTEX 1.4, IONEX 1.0,
     NGS PCV and EMS 2.0.
 * Proprietary protocotols: 
-  NovAtel: OEM4/V/6,OEM3,OEMStar,Superstar II, Hemisphere: Eclipse,Crescent,
-    u-blox: LEA-4T/5T/6T, SkyTraq: S1315F, JAVAD GRIL/GREIS, Furuno
-    GW-10-II/III, NVS NV08C BINR, SiRF III/IV, and Trimble RT17.
+  NovAtel OEM4/V/6, Hemisphere Eclipse/Crescent, u-blox, SkyTraq, JAVAD GRIL/GREIS,
+    NVS NV08C BINR, Septentrio, Unicore and Trimble RT17.
 * TCP/IP, NTRIP, local log file
 * Support for multiple geoids (see explanation)
 
@@ -34,7 +33,6 @@ RTKLIB rtknavi port on android.
 * Bluetooth communication
 * Support for internal Trimble / Spectra Precision MobileMapper 50 internal receiver (U-Blox M8N) 
 * USB OTG communication with speed/parity/stop configuration (ACM, PL2303 chips and alpha for FTDI chips)
-* SiRF IV protocol (experimental)
 * Show altitude in status view if Height/Geodetic is choosen
 * Send mock location to other applications if the checkbox is ticked in the solution option screen. (Not working yet with apps using Google Maps api)
 * Upload Log/Solution to Dropbox if Sync to Dropbox is ticked in the FileSettings screen. (the sync occurs after the stop of the server)

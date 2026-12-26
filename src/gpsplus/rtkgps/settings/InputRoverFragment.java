@@ -60,17 +60,13 @@ public class InputRoverFragment extends PreferenceFragment {
     protected static final StreamFormat INPUT_STREAM_FORMATS[] = new StreamFormat[] {
         StreamFormat.RTCM2,
         StreamFormat.RTCM3,
-        StreamFormat.OEM3,
         StreamFormat.OEM4,
         StreamFormat.UBX,
         StreamFormat.RT17,
-        StreamFormat.SIRF,
-        StreamFormat.SS2,
-        StreamFormat.LEXR,
         StreamFormat.SEPT,
+        StreamFormat.UNICORE,
         StreamFormat.CRES,
         StreamFormat.STQ,
-        StreamFormat.GW10,
         StreamFormat.JAVAD,
         StreamFormat.NVS,
         StreamFormat.BINEX

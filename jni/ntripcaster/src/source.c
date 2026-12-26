@@ -402,7 +402,7 @@ find_mount_with_req (request_t *req)
 	connection_t *con;
 //	request_t search;
 
-	int true = 0;
+	int found = 0;
 
 	avl_traverser trav = {0};
 
@@ -417,7 +417,7 @@ find_mount_with_req (request_t *req)
 
 	while ((con = avl_traverse(info.sources, &trav)) != NULL)
 	{
-		true = 0;
+		found = 0;
 
 		xa_debug(2, "DEBUG: Looking on mount [%s]", con->food.source->audiocast.mount);
 
@@ -431,33 +431,33 @@ find_mount_with_req (request_t *req)
 			(	(ice_strcmp(search.path, req->path) == 0) ||
 				(ice_strcmp(tempbuf, req->path) == 0))
 			) {
-				true = 1;
+				found = 1;
 		} else if (con->food.source->audiocast.mount[0] == '/') {
 			if 	((hostname_local(req->host) &&
 				((ice_strcmp(con->food.source->audiocast.mount, req->path) == 0) ||
 					(ice_strcmp(tempbuf, req->path) == 0)))
 				)
-					true = 1;
+					found = 1;
 		} else {
 			if (	(hostname_local(req->host) &&
 				((ice_strcmp(con->food.source->audiocast.mount, req->path + 1) == 0) ||
 				(ice_strcmp(tempbuf, req->path + 1) == 0)))
 				)
-					true = 1;
+					found = 1;
 		}
 */
 
 		if (con->food.source->audiocast.mount[0] == '/') {
 			if (	(ice_strcmp(con->food.source->audiocast.mount, req->path) == 0) ||
 				(ice_strcmp(tempbuf, req->path) == 0)
-			) true = 1;
+			) found = 1;
 		} else {
 			if (	(ice_strcmp(con->food.source->audiocast.mount, req->path + 1) == 0) ||
 				(ice_strcmp(tempbuf, req->path + 1) == 0)
-			) true = 1;
+			) found = 1;
 		}
 
-		if (true) {
+		if (found) {
 			xa_debug(1, "DEBUG: Found local mount for [%s]", req->path);
 			return con;
 		}

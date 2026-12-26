@@ -5,7 +5,6 @@ import android.annotation.SuppressLint;
 import gpsplus.rtklib.RtkCommon.Dops;
 import gpsplus.rtklib.constants.Constants;
 
-import junit.framework.Assert;
 
 import java.text.DecimalFormat;
 import java.util.Arrays;
@@ -232,7 +231,7 @@ public class RtkServerObservationStatus {
                 && Arrays.equals(Arrays.copyOf(mNative.freq3Snr, mNative.ns), Arrays.copyOf(lhs.mNative.freq3Snr, lhs.mNative.ns))
                 && Arrays.equals(Arrays.copyOf(mNative.vsat, mNative.ns), Arrays.copyOf(lhs.mNative.vsat, lhs.mNative.ns))
                 );
-        if (res) Assert.assertTrue(hashCode() == lhs.hashCode());
+        if (res && hashCode() != lhs.hashCode()) throw new AssertionError("hashCode mismatch");
         return res;
     }
 

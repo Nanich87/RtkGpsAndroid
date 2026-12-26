@@ -1,6 +1,6 @@
 package gpsplus.rtklib;
 
-import static junit.framework.Assert.assertNotNull;
+import static java.util.Objects.requireNonNull;
 
 import android.text.TextUtils;
 
@@ -383,7 +383,7 @@ public class RtkServerSettings {
         paths[6] = mLogBase.getPath();
         paths[7] = mLogCorrection.getPath();
 
-        for (int i=0; i<8; ++i) assertNotNull(paths[i]);
+        for (int i=0; i<8; ++i) requireNonNull(paths[i]);
 
         return paths;
     }
@@ -427,9 +427,9 @@ public class RtkServerSettings {
         option[0] = mInputRover.mReceiverOption;
         option[1] = mInputBase.mReceiverOption;
         option[2] = mInputCorrection.mReceiverOption;
-        assertNotNull(option[0]);
-        assertNotNull(option[1]);
-        assertNotNull(option[2]);
+        requireNonNull(option[0]);
+        requireNonNull(option[1]);
+        requireNonNull(option[2]);
         return option;
     }
 

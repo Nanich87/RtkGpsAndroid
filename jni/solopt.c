@@ -48,6 +48,8 @@ void solution_options2solopt_t(JNIEnv* env, jobject thiz, solopt_t *dst)
       return;
    }
 
+   *dst = solopt_default;
+
 #define GET_FIELD(_name, _type) { dst->_name = (*env)->Get ## _type ## Field(env, thiz, gpsplus_rtklib_solopt_fields._name); }
    GET_FIELD(posf, Int)
    GET_FIELD(times, Int)

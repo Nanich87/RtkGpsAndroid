@@ -3,6 +3,7 @@
 #define _RTKJNI_H
 
 #include "rtklib.h"
+#include "rtklib_android.h"
 
 int registerRtkServerNatives(JNIEnv* env);
 int registerRtkCommonNatives(JNIEnv* env);

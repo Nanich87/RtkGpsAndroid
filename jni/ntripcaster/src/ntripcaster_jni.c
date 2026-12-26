@@ -2,7 +2,22 @@
 #include <jni.h>
 #include <strings.h>
 #include <pthread.h>
+#include <signal.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 #include <config.h>
+
+#include "definitions.h"
+#include "avl.h"
+#include "threads.h"
+#include "ntripcaster.h"
+#include "utility.h"
+#include "client.h"
+#include "log.h"
+#include "main.h"
+
+int registerNTRIPCasterNatives(JNIEnv* env);
 
 char *appPath = NULL;
 pthread_t ntripcaster_thread;

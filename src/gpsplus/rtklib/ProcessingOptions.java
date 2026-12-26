@@ -233,9 +233,6 @@ public class ProcessingOptions {
         /** reject threshold of innovation (m) */
         private double maxinno;
 
-        /** reject threshold of gdop */
-        private double maxgdop;
-
         /** baseline length constraint {const,sigma} (m) */
         private double baselineConst;
         private double baselineSigma;
@@ -356,7 +353,6 @@ public class ProcessingOptions {
         mNative.thresslip = src.mNative.thresslip;
         mNative.maxtdiff = src.mNative.maxtdiff;
         mNative.maxinno = src.mNative.maxinno;
-        mNative.maxgdop = src.mNative.maxgdop;
         mNative.baselineConst = src.mNative.baselineConst;
         mNative.baselineSigma = src.mNative.baselineSigma;
         mNative.ruX = src.mNative.ruX;
@@ -599,12 +595,6 @@ public class ProcessingOptions {
         return this.mNative.maxtdiff;
     }
 
-    public void setRejGDop(double rdop){
-        this.mNative.maxgdop = rdop;
-    }
-    public double getRejGDop(){
-        return this.mNative.maxgdop;
-    }
 
     public void setRejIonno(double ion){
         this.mNative.maxinno = ion;

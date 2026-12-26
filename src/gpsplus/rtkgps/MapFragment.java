@@ -1,6 +1,6 @@
 package gpsplus.rtkgps;
 
-import static junit.framework.Assert.assertNotNull;
+import static java.util.Objects.requireNonNull;
 
 import android.app.Activity;
 import android.app.Fragment;
@@ -314,7 +314,7 @@ public class MapFragment extends Fragment {
             mSolutionView.setStats(mRtkStatus);
         }
 
-        assertNotNull(mStreamStatus.mMsg);
+        requireNonNull(mStreamStatus.mMsg);
 
         mStreamIndicatorsView.setStats(mStreamStatus, serverStatus);
     }
