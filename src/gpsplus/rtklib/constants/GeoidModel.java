@@ -23,10 +23,7 @@ public enum GeoidModel implements IHasRtklibId {
     EGM2008_M10(3, R.string.geoid_egm2008_m10),
 
     /**  geoid model: GSI geoid 2000 1.0x1.5" */
-    GSI2000_M15(4, R.string.geoid_gsi2000_m15),
-
-    /**  geoid model: RAF09 geoid 2009 1.5x2" */
-    RAF09_M15x20(5, R.string.geoid_raf09_m15x20)
+    GSI2000_M15(4, R.string.geoid_gsi2000_m15)
     ;
 
     private final int mRtklibId;
@@ -52,6 +49,14 @@ public enum GeoidModel implements IHasRtklibId {
             if (v.mRtklibId == rtklibId) return v;
         }
         throw new IllegalArgumentException();
+    }
+
+    /** Reads a saved setting, a model that is no longer supported becomes the embedded one */
+    public static GeoidModel fromSetting(String name) {
+        for (GeoidModel v: values()) {
+            if (v.name().equals(name)) return v;
+        }
+        return EMBEDDED;
     }
 
     public static CharSequence[] getEntries(Resources r) {

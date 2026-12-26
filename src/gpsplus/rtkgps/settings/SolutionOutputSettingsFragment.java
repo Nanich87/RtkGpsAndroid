@@ -137,7 +137,7 @@ public class SolutionOutputSettingsFragment extends PreferenceFragment {
 
         try {
             v = prefs.getString(KEY_GEOID_MODEL, null);
-            if (v != null) opts.setGeoidModel(GeoidModel.valueOf(v));
+            if (v != null) opts.setGeoidModel(GeoidModel.fromSetting(v));
         }catch(IllegalArgumentException iae) {
             iae.printStackTrace();
         }catch(ClassCastException cce) {

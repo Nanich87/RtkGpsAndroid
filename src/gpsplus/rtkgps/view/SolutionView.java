@@ -311,7 +311,7 @@ public class SolutionView extends TableLayout {
         }else
         {
             mBoolIsGeodetic = true;
-            model = GeoidModel.valueOf( prefs.getString(SolutionOutputSettingsFragment.KEY_GEOID_MODEL,GeoidModel.EMBEDDED.name()) );
+            model = GeoidModel.fromSetting(prefs.getString(SolutionOutputSettingsFragment.KEY_GEOID_MODEL,GeoidModel.EMBEDDED.name()) );
             mTextViewGeoidModel.setText(model.name());
             if (rtkCommon == null)
             {

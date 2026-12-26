@@ -440,7 +440,7 @@ public class RtkNaviService extends IntentService implements LocationListener {
                     Log.i(RTK_GPS_MOCK_LOC_SERVICE,"Mock Location service was started");
                 }
         }
-        GeoidModel model = GeoidModel.valueOf( prefs.getString(SolutionOutputSettingsFragment.KEY_GEOID_MODEL,GeoidModel.EMBEDDED.name()) );
+        GeoidModel model = GeoidModel.fromSetting(prefs.getString(SolutionOutputSettingsFragment.KEY_GEOID_MODEL,GeoidModel.EMBEDDED.name()) );
         rtkCommon = new RtkCommon(model);
         //load satellite antennas
         loadSatAnt(MainActivity.getApplicationDirectory()+File.separator+"files"+File.separator+"data"+File.separator+"igs05.atx");
