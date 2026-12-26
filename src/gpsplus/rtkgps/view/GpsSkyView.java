@@ -31,13 +31,21 @@ public class GpsSkyView extends View {
     public static final String BAND_L5 = "L5";
 
     // Sizes in dp
-    private static final float SAT_RADIUS = 12.0f;
+    private static final float SAT_RADIUS = 14.0f;
+
+    /** Ring with the color of the signal strength */
+    private static final float SAT_RING_WIDTH = 3.0f;
+
+    /** Drawn over the flags of satellites that are not used */
+    private static final int COLOR_NOT_VALID_SHADE = Color.argb(0xa0, 0, 0, 0);
 
     static final int COLOR_NOT_VALID_SAT = Color.LTGRAY;
 
     private static final float SAT_PRN_TEXT_SIZE = 10.5f;
 
     private static final float GRID_TEXT_SIZE = 13.0f;
+
+    private static final float FLAG_WIDTH = 18.0f;
 
     /** Signal strength in dBHz and its color, the colors in between are blended */
     private static final int[] SNR_LEVELS = {25, 36, 43, 50};
@@ -61,9 +69,11 @@ public class GpsSkyView extends View {
     private final Paint mGridStrokePaint;
     private final Paint mSkyTextPaint, mSkyTextBackgroundPaint;
     private final Paint mLeftInfoTextPaint;
+    private final FlagPainter mFlagPainter;
     private SatelliteFilter mFilter = SatelliteFilter.ALL;
 
     private final Paint mSatelliteFillPaint, mSatelliteStrokePaint, mSatellitePrnPaint;
+    private final Paint mSatelliteRingPaint, mSatellitePrnBackgroundPaint;
 
 
     public GpsSkyView(Context context, AttributeSet attrs) {
@@ -98,7 +108,6 @@ public class GpsSkyView extends View {
         mLeftInfoTextPaint.setTextAlign(Paint.Align.LEFT);
 
         mSatelliteFillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        mSatelliteFillPaint.setColor(Color.YELLOW);
         mSatelliteFillPaint.setStyle(Paint.Style.FILL);
 
         mSatelliteStrokePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -107,9 +116,21 @@ public class GpsSkyView extends View {
         mSatelliteStrokePaint.setStrokeWidth(density);
 
         mSatellitePrnPaint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FAKE_BOLD_TEXT_FLAG);
-        mSatellitePrnPaint.setColor(Color.BLACK);
+        mSatellitePrnPaint.setColor(Color.WHITE);
         mSatellitePrnPaint.setTextSize(mPrnTextSize);
         mSatellitePrnPaint.setTextAlign(Paint.Align.CENTER);
+
+        mSatellitePrnBackgroundPaint = new Paint(mSatellitePrnPaint);
+        mSatellitePrnBackgroundPaint.setStyle(Paint.Style.STROKE);
+        mSatellitePrnBackgroundPaint.setStrokeJoin(Paint.Join.ROUND);
+        mSatellitePrnBackgroundPaint.setColor(Color.BLACK);
+        mSatellitePrnBackgroundPaint.setStrokeWidth(3*density);
+
+        mSatelliteRingPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        mSatelliteRingPaint.setStyle(Paint.Style.STROKE);
+        mSatelliteRingPaint.setStrokeWidth(SAT_RING_WIDTH * density);
+
+        mFlagPainter = new FlagPainter(context, FLAG_WIDTH);
 
         mDopsFormatter = new DecimalFormat("0.0");
 
@@ -216,7 +237,7 @@ public class GpsSkyView extends View {
                 snr = satStatus.getFreq3Snr();
             }
 
-            mSatelliteFillPaint.setColor(getSatellitePaintColor(snr,
+            mSatelliteRingPaint.setColor(getSatellitePaintColor(snr,
                     satStatus.isValid()));
 
             radius = elevationToRadius(s, Math.toDegrees(satStatus.getElevation()));
@@ -225,12 +246,21 @@ public class GpsSkyView extends View {
             x = (float)((s / 2) + (radius * Math.sin(angle)));
             y = (float)((s / 2) - (radius * Math.cos(angle)));
 
-            canvas.drawCircle(x, y, mSatRadius, mSatelliteFillPaint);
+            if (!mFlagPainter.drawCircle(canvas, satStatus.getSatId(), x, y, mSatRadius)) {
+                mSatelliteFillPaint.setColor(Color.DKGRAY);
+                canvas.drawCircle(x, y, mSatRadius, mSatelliteFillPaint);
+            }
+            if (!valid) {
+                mSatelliteFillPaint.setColor(COLOR_NOT_VALID_SHADE);
+                canvas.drawCircle(x, y, mSatRadius, mSatelliteFillPaint);
+            }
+            canvas.drawCircle(x, y, mSatRadius - mSatelliteRingPaint.getStrokeWidth() / 2.0f,
+                    mSatelliteRingPaint);
             canvas.drawCircle(x, y, mSatRadius, mSatelliteStrokePaint);
-            canvas.drawText(satStatus.getSatId(),
-                    x,
-                    y + 0.36f*mPrnTextSize,
-                    mSatellitePrnPaint);
+
+            final float textY = y + 0.36f*mPrnTextSize;
+            canvas.drawText(satStatus.getSatId(), x, textY, mSatellitePrnBackgroundPaint);
+            canvas.drawText(satStatus.getSatId(), x, textY, mSatellitePrnPaint);
         }
     }
 

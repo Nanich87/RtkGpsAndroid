@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GLONASS: Russia -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="18dp"
+    android:height="12dp"
+    android:viewportWidth="36"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M0,0 h36 v8 h-36 Z" />
+    <path
+        android:fillColor="#0039A6"
+        android:pathData="M0,8 h36 v8 h-36 Z" />
+    <path
+        android:fillColor="#D52B1E"
+        android:pathData="M0,16 h36 v8 h-36 Z" />
+</vector>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- GPS: USA, simplified -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="18dp"
+    android:height="12dp"
+    android:viewportWidth="36"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M0,0 h36 v24 h-36 Z" />
+    <path
+        android:fillColor="#B22234"
+        android:pathData="M0,0 h36 v3.43 h-36 Z M0,6.86 h36 v3.43 h-36 Z M0,13.71 h36 v3.43 h-36 Z M0,20.57 h36 v3.43 h-36 Z" />
+    <path
+        android:fillColor="#3C3B6E"
+        android:pathData="M0,0 h16 v13.71 h-16 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M1.90,2.60 a1.1,1.1 0 1,0 2.2,0 a1.1,1.1 0 1,0 -2.2,0 Z M6.90,2.60 a1.1,1.1 0 1,0 2.2,0 a1.1,1.1 0 1,0 -2.2,0 Z M11.90,2.60 a1.1,1.1 0 1,0 2.2,0 a1.1,1.1 0 1,0 -2.2,0 Z M1.90,6.90 a1.1,1.1 0 1,0 2.2,0 a1.1,1.1 0 1,0 -2.2,0 Z M6.90,6.90 a1.1,1.1 0 1,0 2.2,0 a1.1,1.1 0 1,0 -2.2,0 Z M11.90,6.90 a1.1,1.1 0 1,0 2.2,0 a1.1,1.1 0 1,0 -2.2,0 Z M1.90,11.10 a1.1,1.1 0 1,0 2.2,0 a1.1,1.1 0 1,0 -2.2,0 Z M6.90,11.10 a1.1,1.1 0 1,0 2.2,0 a1.1,1.1 0 1,0 -2.2,0 Z M11.90,11.10 a1.1,1.1 0 1,0 2.2,0 a1.1,1.1 0 1,0 -2.2,0 Z" />
+</vector>

@@ -48,6 +48,8 @@ public class SnrView extends View {
 
     private static final int GRID_TEXT_SIZE = 12;
 
+    private static final float FLAG_WIDTH = 15.0f;
+
     private static final int GRID_TEXT_COLOR = Color.GRAY;
 
     private static final SatStatus TEST_SAT_STATUS[] = new SatStatus[] {
@@ -70,6 +72,7 @@ public class SnrView extends View {
     private final Paint mGridPaint, mGridTextPaint, mGridTextBackground;
     private final Paint mBarPaint, mBarFillPaint;
     private final Paint mScrollThumbPaint;
+    private final FlagPainter mFlagPainter;
 
     private SatelliteFilter mFilter = SatelliteFilter.ALL;
 
@@ -133,6 +136,8 @@ public class SnrView extends View {
         mScrollThumbPaint = new Paint();
         mScrollThumbPaint.setColor(COLOR_BAR);
         mScrollThumbPaint.setStyle(Style.FILL);
+
+        mFlagPainter = new FlagPainter(context, FLAG_WIDTH);
 
         mScroller = new OverScroller(context);
         mGestureDetector = new GestureDetector(context, mGestureListener);
@@ -260,8 +265,9 @@ public class SnrView extends View {
         bottom = getHeight() - getPaddingBottom() - getPaddingTop() - 2*mGridPaint.getStrokeWidth();
 
         float headerSize = mGridTextPaint.getTextSize() + 5;
-        // satellite IDs and the scroll position
-        float footerSize = headerSize + 6*getResources().getDisplayMetrics().density;
+        // satellite IDs, flags and the scroll position
+        float footerSize = headerSize + mFlagPainter.getHeight()
+                + 8*getResources().getDisplayMetrics().density;
 
         return new RectF(
                 left,
@@ -362,6 +368,9 @@ public class SnrView extends View {
                     gridRect.bottom + mGridTextPaint.getTextSize(),
                     mGridTextPaint
                     );
+            mFlagPainter.draw(canvas, satStatus.getSatId(),
+                    barBox.left + barBoxWidth/2.0f,
+                    gridRect.bottom + mGridTextPaint.getTextSize() + 4*density);
 
             // Fill
             if (satStatus.isValid()) {

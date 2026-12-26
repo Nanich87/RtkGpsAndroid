@@ -11,6 +11,7 @@
 	    android:id="@+id/sat_filter"
 	    android:layout_width="match_parent"
 	    android:layout_height="wrap_content"
+	    android:baselineAligned="false"
 	    android:orientation="horizontal" >
 
 	    <RadioButton
@@ -21,21 +22,25 @@
 	    <RadioButton
 	        android:id="@+id/sat_filter_gps"
 	        style="@style/SatFilterButton"
+	        android:drawableTop="@drawable/flag_gps"
 	        android:text="@string/navsys_gps" />
 
 	    <RadioButton
 	        android:id="@+id/sat_filter_glo"
 	        style="@style/SatFilterButton"
+	        android:drawableTop="@drawable/flag_glonass"
 	        android:text="@string/navsys_glo" />
 
 	    <RadioButton
 	        android:id="@+id/sat_filter_gal"
 	        style="@style/SatFilterButton"
+	        android:drawableTop="@drawable/flag_galileo"
 	        android:text="@string/navsys_gal" />
 
 	    <RadioButton
 	        android:id="@+id/sat_filter_cmp"
 	        style="@style/SatFilterButton"
+	        android:drawableTop="@drawable/flag_beidou"
 	        android:text="@string/navsys_cmp" />
 
 	</RadioGroup>
