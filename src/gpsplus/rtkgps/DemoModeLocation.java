@@ -100,9 +100,9 @@ public class DemoModeLocation implements android.location.GpsStatus.Listener, Lo
             Iterable<GpsSatellite>satellites = gpsStatus.getSatellites();
             Iterator<GpsSatellite>sat = satellites.iterator();
             mObs = new RtkServerObservationStatus();
+            nbSat = 0;
             while (sat.hasNext()) {
                 GpsSatellite satellite = sat.next();
-                nbSat = 0;
                 if (satellite.usedInFix()) {
                     nbSat++;
                     Log.d(TAG, "PRN:"+satellite.getPrn() + ", SNR:" + satellite.getSnr() + ", AZI:" + satellite.getAzimuth() + ", ELE:" + satellite.getElevation());

@@ -16,7 +16,8 @@ import javax.annotation.Nullable;
 
 public class RtkCommon {
 
-    private int modelId = 0;  //EMBEDDED
+    /** Model opened in the native code, -1 if it could not be opened */
+    private static int sOpenModelId = 0;  //EMBEDDED
     /**
      * convert satellite number to satellite id
      * @param satNo satellite number
@@ -25,22 +26,6 @@ public class RtkCommon {
     public static native String getSatId(int satNo);
 
 
-    public RtkCommon(int modelId) {
-        super();
-        this.modelId = modelId;
-        opengeoid(modelId, GeoidModel.getGeoidFilename(modelId));
-    }
-
-    public RtkCommon() {
-        super();
-        this.modelId = 0;
-    }
-
-    public RtkCommon(GeoidModel geoidModel) {
-        super();
-        this.modelId = geoidModel.getRtklibId();
-        opengeoid(this.modelId, GeoidModel.getGeoidFilename(this.modelId));
-    }
     /**
      * compute DOP (dilution of precision)
      * @param azel  satellite azimuth/elevation angle (rad)
@@ -81,21 +66,20 @@ public class RtkCommon {
      */
     public native double geoidh(double lat, double lon);
 
-    public double getAltitudeCorrection(double lat, double lon)
-    {
-        return geoidh(lat,lon);
-    }
-    public double getAltitudeCorrection(double lat, double lon, int model)
-    {
-        String filename = GeoidModel.getGeoidFilename(model);
-        if (model!=this.modelId)
-        {
-            closegeoid();
-            // Try again next time if the file is missing, it can be installed later
-            this.modelId = opengeoid(model,filename) != 0 ? model : -1;
+    /**
+     * The native code keeps one open model for the whole process, while the screens and
+     * the GPX trace read it from different threads.
+     */
+    public double getAltitudeCorrection(double lat, double lon, int model) {
+        synchronized (RtkCommon.class) {
+            if (model != sOpenModelId) {
+                // Try again next time if the file is missing, it can be installed later
+                sOpenModelId = opengeoid(model, GeoidModel.getGeoidFilename(model)) != 0 ? model : -1;
+            }
+            return geoidh(lat, lon);
         }
-        return getAltitudeCorrection(lat,lon);
     }
+
     /**
      * get geoid height from geoid external model (or mod 0 for embedded)
      * @param lat geodetic position lat (rad)

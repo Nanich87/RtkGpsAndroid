@@ -75,8 +75,6 @@ public class MainActivity extends Activity implements OnSharedPreferenceChangeLi
     boolean mRtkServiceBound = false;
     private static DemoModeLocation mDemoModeLocation;
     private String mSessionCode;
-    String m_PointName = "POINT";
-    boolean m_bRet_pointName = false;
 
     @BindView(R.id.drawer_layout) DrawerLayout mDrawerLayout;
     @BindView(R.id.navigation_drawer) View mNavDrawer;
@@ -294,42 +292,19 @@ public class MainActivity extends Activity implements OnSharedPreferenceChangeLi
         return true;
     }
 
-    private boolean askForPointName()
-    {
-        AlertDialog.Builder builder = new AlertDialog.Builder(this,R.style.PointNameAlertDialogStyle);
-        builder.setTitle(R.string.point_name_input_title);
-
-
+    private void askToAddPointToCrw() {
         final EditText input = new EditText(this);
-        input.setInputType(InputType.TYPE_CLASS_TEXT );
-        builder.setView(input);
+        input.setInputType(InputType.TYPE_CLASS_TEXT);
 
-        builder.setPositiveButton(R.string.button_ok, new DialogInterface.OnClickListener() {
-            @Override
-            public void onClick(DialogInterface dialog, int which) {
-                 m_PointName = input.getText().toString();
-                 m_bRet_pointName = true;
-            }
-        });
-        builder.setNegativeButton(R.string.button_cancel, new DialogInterface.OnClickListener() {
-            @Override
-            public void onClick(DialogInterface dialog, int which) {
-                m_bRet_pointName = false;
-                dialog.cancel();
-            }
-        });
-
-        builder.show();
-        return m_bRet_pointName;
-    }
-    private void askToAddPointToCrw()
-    {
-        if (askForPointName()) {
-            final Intent intent = new Intent(RtkNaviService.ACTION_STORE_POINT);
-            intent.setClass(this, RtkNaviService.class);
-            intent.putExtra(RtkNaviService.EXTRA_POINT_NAME, m_PointName);
-            startService(intent);
-        }
+        new AlertDialog.Builder(this, R.style.PointNameAlertDialogStyle)
+                .setTitle(R.string.point_name_input_title)
+                .setView(input)
+                .setPositiveButton(R.string.button_ok, (dialog, which) -> {
+                    startService(new Intent(RtkNaviService.ACTION_STORE_POINT, null, this, RtkNaviService.class)
+                            .putExtra(RtkNaviService.EXTRA_POINT_NAME, input.getText().toString()));
+                })
+                .setNegativeButton(R.string.button_cancel, null)
+                .show();
     }
 
     /**

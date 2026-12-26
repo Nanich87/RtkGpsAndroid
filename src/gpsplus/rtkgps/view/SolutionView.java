@@ -248,15 +248,6 @@ public class SolutionView extends TableLayout {
         }
     }
 
-    @Override
-    protected void finalize() throws Throwable {
-        if (rtkCommon!=null)
-        {
-            rtkCommon.closegeoid();
-        }
-        super.finalize();
-    }
-
     public void setStats(RtkControlResult status) {
         setStats(status, true);
     }

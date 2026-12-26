@@ -41,28 +41,25 @@ public class ZipHelper {
     }
 
     public static void unzip(String zipFileName, String destDir) throws IOException {
-        File dir = new File(destDir);
+        final File dir = new File(destDir).getCanonicalFile();
         if (!dir.exists()) dir.mkdirs();
-        FileInputStream fis;
-        byte[] buffer = new byte[BUFFER];
-        fis = new FileInputStream(zipFileName);
-        ZipInputStream zis = new ZipInputStream(fis);
-        ZipEntry ze = zis.getNextEntry();
-        while (ze != null) {
-            String fileName = ze.getName();
-            File newFile = new File(destDir + File.separator + fileName);
-            new File(newFile.getParent()).mkdirs();
-            FileOutputStream fos = new FileOutputStream(newFile);
-            int len;
-            while ((len = zis.read(buffer)) > 0) {
-                fos.write(buffer, 0, len);
+
+        final byte[] buffer = new byte[BUFFER];
+        try (ZipInputStream zis = new ZipInputStream(new FileInputStream(zipFileName))) {
+            ZipEntry ze;
+            while ((ze = zis.getNextEntry()) != null) {
+                final File newFile = new File(dir, ze.getName()).getCanonicalFile();
+                // zip() stores only plain file names, anything else would be written elsewhere
+                if (!dir.equals(newFile.getParentFile())) {
+                    throw new IOException("Unexpected path in the archive: " + ze.getName());
+                }
+                try (FileOutputStream fos = new FileOutputStream(newFile)) {
+                    int len;
+                    while ((len = zis.read(buffer)) > 0) {
+                        fos.write(buffer, 0, len);
+                    }
+                }
             }
-            fos.close();
-            zis.closeEntry();
-            ze = zis.getNextEntry();
         }
-        zis.closeEntry();
-        zis.close();
-        fis.close();
     }
 }
