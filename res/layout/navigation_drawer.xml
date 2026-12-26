@@ -2,7 +2,7 @@
 <ScrollView
     xmlns:android="http://schemas.android.com/apk/res/android"
         android:id="@+id/navigation_drawer"
-        android:layout_width="260dp"
+        android:layout_width="290dp"
         android:layout_height="match_parent"
         android:layout_gravity="left|bottom"
         android:layout_marginTop="?android:attr/actionBarSize"
@@ -28,7 +28,7 @@
                 android:switchMinWidth="72dp"
                 android:textOff="@string/switch_off"
                 android:textOn="@string/switch_on"
-                android:thumbTextPadding="6dp" />
+                android:thumbTextPadding="2dp" />
 
             <TextView
                 style="@style/NavigationDrawerItem"
@@ -77,7 +77,7 @@
                 android:switchMinWidth="72dp"
                 android:textOff="@string/switch_off"
                 android:textOn="@string/switch_on"
-                android:thumbTextPadding="6dp" />
+                android:thumbTextPadding="2dp" />
 
             <TextView
                 style="@style/NavigationDrawerItem"

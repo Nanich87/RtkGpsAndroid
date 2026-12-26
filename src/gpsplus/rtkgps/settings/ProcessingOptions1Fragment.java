@@ -2,15 +2,19 @@ package gpsplus.rtkgps.settings;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.app.Dialog;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.Resources;
 import android.os.Bundle;
 import android.preference.EditTextPreference;
 import android.preference.ListPreference;
+import android.preference.Preference;
 import android.preference.PreferenceFragment;
+import android.preference.PreferenceScreen;
 import android.text.TextUtils;
 import android.util.Log;
+import android.view.View;
 import gpsplus.rtkgps.BuildConfig;
 import gpsplus.rtkgps.R;
 import gpsplus.rtkgps.settings.widget.EarthTideCorrectionPreference;
@@ -38,6 +42,7 @@ public class ProcessingOptions1Fragment extends PreferenceFragment {
 
     public static final String SHARED_PREFS_NAME = "ProcessingOptions1";
 
+    private static final String KEY_AMBIGUITY_SCREEN = "button_ambiguity_setting_key";
     static final String KEY_POSITIONING_MODE = "positioning_mode";
     static final String KEY_NUMBER_OF_FREQUENCIES = "number_of_frequencies";
     static final String KEY_NAVIGATION_SYSTEM = "navigation_system";
@@ -156,8 +161,34 @@ public class ProcessingOptions1Fragment extends PreferenceFragment {
     }
 
     @Override
+    public boolean onPreferenceTreeClick(PreferenceScreen screen, Preference preference) {
+        final boolean handled = super.onPreferenceTreeClick(screen, preference);
+        enableUpButton(preference);
+        return handled;
+    }
+
+    /**
+     * Android shows a nested screen in a dialog, and the arrow in the action bar of the dialog does
+     * nothing
+     */
+    private static void enableUpButton(Preference preference) {
+        if (!(preference instanceof PreferenceScreen)) return;
+        final Dialog dialog = ((PreferenceScreen) preference).getDialog();
+        if (dialog == null) return;
+
+        // The clicks are handled by one of the parents of the icon
+        View v = dialog.findViewById(android.R.id.home);
+        while (v != null && !v.hasOnClickListeners()) {
+            v = v.getParent() instanceof View ? (View) v.getParent() : null;
+        }
+        if (v != null) v.setOnClickListener(view -> dialog.dismiss());
+    }
+
+    @Override
     public void onResume() {
         super.onResume();
+        // The screen may be open again after the rotation of the phone
+        enableUpButton(findPreference(KEY_AMBIGUITY_SCREEN));
         updateEnable();
         reloadSummaries();
         getPreferenceManager()
