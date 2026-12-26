@@ -6,11 +6,9 @@ import android.bluetooth.BluetoothSocket;
 import android.os.ConditionVariable;
 import android.os.SystemClock;
 import android.util.Log;
-
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-
 import javax.annotation.Nonnull;
 
 public class BluetoothToRtklib {
@@ -26,7 +24,8 @@ public class BluetoothToRtklib {
     public static final int STATE_RECONNECTING = 4;
 
     //  Standard UUID for the Serial Port Profile
-    private static final java.util.UUID UUID_SPP = java.util.UUID.fromString("00001101-0000-1000-8000-00805F9B34FB");
+    private static final java.util.UUID UUID_SPP =
+            java.util.UUID.fromString("00001101-0000-1000-8000-00805F9B34FB");
 
     public static final int RECONNECT_TIMEOUT_MS = 2000;
 
@@ -45,14 +44,17 @@ public class BluetoothToRtklib {
 
     private Callbacks mCallbacks;
 
-    private static final Callbacks sDummyCallbacks = new Callbacks() {
-        @Override
-        public void onConnected() {}
-        @Override
-        public void onStopped() {}
-        @Override
-        public void onConnectionLost() {}
-    };
+    private static final Callbacks sDummyCallbacks =
+            new Callbacks() {
+                @Override
+                public void onConnected() {}
+
+                @Override
+                public void onStopped() {}
+
+                @Override
+                public void onConnectionLost() {}
+            };
 
     public interface Callbacks {
 
@@ -61,21 +63,20 @@ public class BluetoothToRtklib {
         public void onStopped();
 
         public void onConnectionLost();
-
     }
 
     /**
      * @param dataTimeoutMs reconnect if the connected device sends nothing for so long
      */
-    public BluetoothToRtklib(@Nonnull String bluetoothAddress,
-            @Nonnull String localSocketPath, int dataTimeoutMs) {
+    public BluetoothToRtklib(
+            @Nonnull String bluetoothAddress, @Nonnull String localSocketPath, int dataTimeoutMs) {
         mDataTimeoutMs = dataTimeoutMs;
         mLocalSocketThread = new LocalSocketThread(localSocketPath);
 
         mBluetoothThread = new BluetoothServiceThread(bluetoothAddress);
         mIsBluetoothReadyCondvar = new ConditionVariable(false);
 
-        mLocalSocketThread.setBindpoint(localSocketPath+"_"+bluetoothAddress);
+        mLocalSocketThread.setBindpoint(localSocketPath + "_" + bluetoothAddress);
         mCallbacks = sDummyCallbacks;
     }
 
@@ -119,7 +120,7 @@ public class BluetoothToRtklib {
 
             try {
                 mBluetoothThread.write(buffer, 0, count);
-            }catch(IOException e) {
+            } catch (IOException e) {
                 e.printStackTrace();
                 return false;
             }
@@ -146,7 +147,8 @@ public class BluetoothToRtklib {
             setDaemon(true);
             mWatchedSocket = socket;
             // Not elapsedRealtime(): the time in deep sleep must not count
-            mDeadline = SystemClock.uptimeMillis() + Math.max(FIRST_DATA_TIMEOUT_MS, mDataTimeoutMs);
+            mDeadline =
+                    SystemClock.uptimeMillis() + Math.max(FIRST_DATA_TIMEOUT_MS, mDataTimeoutMs);
         }
 
         void onData() {
@@ -157,13 +159,13 @@ public class BluetoothToRtklib {
         public void run() {
             try {
                 while (SystemClock.uptimeMillis() < mDeadline) sleep(WATCHDOG_PERIOD_MS);
-            }catch (InterruptedException e) {
+            } catch (InterruptedException e) {
                 return;
             }
             Log.w(TAG, "No data from the Bluetooth device, reconnecting");
             try {
                 mWatchedSocket.close();
-            }catch (IOException e) {
+            } catch (IOException e) {
                 Log.e(TAG, "close() of silent socket failed", e);
             }
         }
@@ -194,8 +196,7 @@ public class BluetoothToRtklib {
             mConnectionState = state;
             if (DBG) Log.d(TAG, "BT setState() " + oldState + " -> " + state);
 
-            if (mConnectionState == STATE_CONNECTED)
-                mIsBluetoothReadyCondvar.open();
+            if (mConnectionState == STATE_CONNECTED) mIsBluetoothReadyCondvar.open();
             else {
                 mIsBluetoothReadyCondvar.close();
                 mLocalSocketThread.disconnect();
@@ -204,7 +205,7 @@ public class BluetoothToRtklib {
 
         public void cancel() {
             BluetoothSocket s;
-            synchronized(this) {
+            synchronized (this) {
                 cancelRequested = true;
                 s = mSocket;
 
@@ -227,41 +228,40 @@ public class BluetoothToRtklib {
          */
         public void write(byte[] buffer, int offset, int count) throws IOException {
             OutputStream os;
-            synchronized(this) {
+            synchronized (this) {
                 if (mConnectionState != STATE_CONNECTED) {
                     Log.e(TAG, "write() error: not connected");
                     return;
                 }
                 os = mOutputStream;
             }
-            //if (DBG) Log.v(TAG, "BT socket write " + count + " bytes");
+            // if (DBG) Log.v(TAG, "BT socket write " + count + " bytes");
             os.write(buffer, offset, count);
         }
 
         private synchronized void throwIfCancelRequested() throws CancelRequestedException {
-                if (cancelRequested) throw new CancelRequestedException();
+            if (cancelRequested) throw new CancelRequestedException();
         }
 
         private void connect() throws IOException {
             BluetoothSocket s;
 
-            if (!mBtAdapter.isEnabled())
-                throw(new IOException("Bluetooth disabled"));
+            if (!mBtAdapter.isEnabled()) throw (new IOException("Bluetooth disabled"));
 
             s = mBtDevice.createInsecureRfcommSocketToServiceRecord(UUID_SPP);
             try {
                 s.connect();
-                synchronized(this) {
+                synchronized (this) {
                     mSocket = s;
                     mInputStream = s.getInputStream();
                     mOutputStream = s.getOutputStream();
                 }
-            }catch (IOException e) {
-                synchronized(this) {
-                    Log.e(TAG, "connect() failed: " +  e.getLocalizedMessage());
+            } catch (IOException e) {
+                synchronized (this) {
+                    Log.e(TAG, "connect() failed: " + e.getLocalizedMessage());
                     try {
                         s.close();
-                    }catch (IOException e2) {
+                    } catch (IOException e2) {
                         Log.e(TAG, "mSocket.close() failed: " + e2.getLocalizedMessage());
                     }
 
@@ -269,22 +269,22 @@ public class BluetoothToRtklib {
                     mInputStream = RtklibLocalSocketThread.DummyInputStream.instance;
                     mOutputStream = RtklibLocalSocketThread.DummyOutputStream.instance;
                 }
-                throw(e);
+                throw (e);
             }
         }
 
         private void connectLoop() throws CancelRequestedException {
-            while(true) {
+            while (true) {
                 try {
                     connect();
                     return;
-                }catch (IOException e) {
-                    synchronized(this) {
+                } catch (IOException e) {
+                    synchronized (this) {
                         throwIfCancelRequested();
                         try {
                             setState(STATE_RECONNECTING);
                             wait(RECONNECT_TIMEOUT_MS);
-                        } catch(InterruptedException ie) {
+                        } catch (InterruptedException ie) {
                             throwIfCancelRequested();
                         }
                     }
@@ -299,22 +299,21 @@ public class BluetoothToRtklib {
 
             watchdog.start();
             try {
-                while(true) {
-                    rcvd =  mInputStream.read(buf, 0, buf.length);
+                while (true) {
+                    rcvd = mInputStream.read(buf, 0, buf.length);
                     if (rcvd > 0) watchdog.onData();
                     if (rcvd >= 0) {
                         try {
                             mLocalSocketThread.write(buf, 0, rcvd);
-                        }catch (IOException e) {
+                        } catch (IOException e) {
                             // TODO
                             e.printStackTrace();
                         }
                     }
-                    if (rcvd < 0)
-                        throw new IOException("EOF");
+                    if (rcvd < 0) throw new IOException("EOF");
                 }
-            }catch (IOException e) {
-                synchronized(this) {
+            } catch (IOException e) {
+                synchronized (this) {
                     try {
                         mSocket.close();
                     } catch (IOException e1) {
@@ -324,7 +323,7 @@ public class BluetoothToRtklib {
                     mOutputStream = RtklibLocalSocketThread.DummyOutputStream.instance;
                     throwIfCancelRequested();
                 }
-            }finally {
+            } finally {
                 watchdog.interrupt();
             }
         }
@@ -345,13 +344,12 @@ public class BluetoothToRtklib {
                     setState(STATE_RECONNECTING);
                     mCallbacks.onConnectionLost();
                 }
-            }catch (CancelRequestedException cre) {}
+            } catch (CancelRequestedException cre) {
+            }
         }
 
         private class CancelRequestedException extends Exception {
             private static final long serialVersionUID = 1L;
         }
     }
-
-
 }

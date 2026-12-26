@@ -1,11 +1,10 @@
 package gpsplus.rtkgps.settings;
 
-import java.util.List;
-
-import gpsplus.rtkgps.R;
 import android.preference.PreferenceActivity;
-import androidx.core.app.NavUtils;
 import android.view.MenuItem;
+import androidx.core.app.NavUtils;
+import gpsplus.rtkgps.R;
+import java.util.List;
 
 public class SettingsActivity extends PreferenceActivity {
 
@@ -24,16 +23,17 @@ public class SettingsActivity extends PreferenceActivity {
         return super.onOptionsItemSelected(item);
     }
 
-
     protected boolean isValidFragmentA(String fragmentName) {
         return ProcessingOptions1Fragment.class.getName().equals(fragmentName);
     }
+
     protected boolean isValidFragment(String fragmentName) {
         // Three setting panels can hit this:
         String processingPanel = ProcessingOptions1Fragment.class.getName();
         String solutionPanel = SolutionOutputSettingsFragment.class.getName();
         String ntripcasterPanel = NTRIPCasterSettingsFragment.class.getName();
-        return (processingPanel.equals(fragmentName) || solutionPanel.equals(fragmentName) || ntripcasterPanel.equals(fragmentName));
+        return (processingPanel.equals(fragmentName)
+                || solutionPanel.equals(fragmentName)
+                || ntripcasterPanel.equals(fragmentName));
     }
-
 }

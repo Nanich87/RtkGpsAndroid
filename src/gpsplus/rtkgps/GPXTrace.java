@@ -1,19 +1,12 @@
 package gpsplus.rtkgps;
 
 import android.util.Log;
-
 import gpsplus.rtklib.GTime;
-
-import org.w3c.dom.Attr;
-import org.w3c.dom.Document;
-import org.w3c.dom.Element;
-
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.StringWriter;
 import java.util.ArrayList;
-
 import javax.xml.parsers.DocumentBuilder;
 import javax.xml.parsers.DocumentBuilderFactory;
 import javax.xml.parsers.ParserConfigurationException;
@@ -22,13 +15,16 @@ import javax.xml.transform.Transformer;
 import javax.xml.transform.TransformerFactory;
 import javax.xml.transform.dom.DOMSource;
 import javax.xml.transform.stream.StreamResult;
+import org.w3c.dom.Attr;
+import org.w3c.dom.Document;
+import org.w3c.dom.Element;
 
 public class GPXTrace {
 
     @SuppressWarnings("unused")
     private class Point {
-        private double lat    = 0;
-        private double lon    = 0;
+        private double lat = 0;
+        private double lon = 0;
         private double height = 0;
         private double geoidheight = 0;
         private GTime gpstime = null;
@@ -80,19 +76,20 @@ public class GPXTrace {
         public void setGpstime(GTime gpstime) {
             this.gpstime = gpstime;
         }
-
     }
-    private ArrayList<Point> mPoints = null;
 
+    private ArrayList<Point> mPoints = null;
 
     public GPXTrace() {
         mPoints = new ArrayList<GPXTrace.Point>();
     }
 
-    public synchronized void addPoint(double lat, double lon, double height, double geoidheight, GTime gpstime){
+    public synchronized void addPoint(
+            double lat, double lon, double height, double geoidheight, GTime gpstime) {
         // The solution may not have changed since the last call
-        if (!mPoints.isEmpty() && mPoints.get(mPoints.size() - 1).getGpstime().getGpsTimeMillis()
-                == gpstime.getGpsTimeMillis()) return;
+        if (!mPoints.isEmpty()
+                && mPoints.get(mPoints.size() - 1).getGpstime().getGpsTimeMillis()
+                        == gpstime.getGpsTimeMillis()) return;
         mPoints.add(new Point(lat, lon, height, geoidheight, gpstime));
     }
 
@@ -114,41 +111,40 @@ public class GPXTrace {
         }
     }
 
-    public synchronized String getGPXTrace()
-    {
+    public synchronized String getGPXTrace() {
         DocumentBuilderFactory docFactory = DocumentBuilderFactory.newInstance();
         DocumentBuilder docBuilder;
         try {
             docBuilder = docFactory.newDocumentBuilder();
-            //root elements
+            // root elements
             Document doc = docBuilder.newDocument();
             Element rootElement = doc.createElement("gpx");
-                    //rootElement.setAttributeNS("http://www.topografix.com/GPX/1/1", "xmlns:xsi",
-                    //                                "http://www.w3.org/2001/XMLSchema-instance");
-                    rootElement.setAttribute("xsi:schemaLocation",
-                                                    "http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd");
-                    rootElement.setAttribute("xmlns",
-                            "http://www.topografix.com/GPX/1/1");
-                    rootElement.setAttribute("xmlns:xsi", "http://www.w3.org/2001/XMLSchema-instance");
+            // rootElement.setAttributeNS("http://www.topografix.com/GPX/1/1", "xmlns:xsi",
+            //                                "http://www.w3.org/2001/XMLSchema-instance");
+            rootElement.setAttribute(
+                    "xsi:schemaLocation",
+                    "http://www.topografix.com/GPX/1/1 http://www.topografix.com/GPX/1/1/gpx.xsd");
+            rootElement.setAttribute("xmlns", "http://www.topografix.com/GPX/1/1");
+            rootElement.setAttribute("xmlns:xsi", "http://www.w3.org/2001/XMLSchema-instance");
             Attr versionAttr = doc.createAttribute("version");
-                 versionAttr.setValue("1.1");
-                 rootElement.setAttributeNode(versionAttr);
+            versionAttr.setValue("1.1");
+            rootElement.setAttributeNode(versionAttr);
             Attr creatorAttr = doc.createAttribute("creator");
-                 creatorAttr.setNodeValue("gpsplus.rtkgps");
-                 rootElement.setAttributeNode(creatorAttr);
+            creatorAttr.setNodeValue("gpsplus.rtkgps");
+            rootElement.setAttributeNode(creatorAttr);
             doc.appendChild(rootElement);
             Element trkElement = doc.createElement("trk");
             Element trkSegElement = doc.createElement("trkseg");
             if (mPoints != null) {
-                for (int i = 0; i < mPoints.size(); i++)
-                {
+                for (int i = 0; i < mPoints.size(); i++) {
                     Element trkPt = doc.createElement("trkpt");
                     trkPt.setAttribute("lat", Double.toString(mPoints.get(i).getLat()));
                     trkPt.setAttribute("lon", Double.toString(mPoints.get(i).getLon()));
                     Element ele = doc.createElement("ele");
                     // Above the sea level, the ellipsoidal height is ele + geoidheight
-                    ele.setTextContent(Double.toString(
-                            mPoints.get(i).getHeight() - mPoints.get(i).getGeoidheight()));
+                    ele.setTextContent(
+                            Double.toString(
+                                    mPoints.get(i).getHeight() - mPoints.get(i).getGeoidheight()));
                     trkPt.appendChild(ele);
                     Element time = doc.createElement("time");
                     time.setTextContent(mPoints.get(i).getGpstime().getUtcXMLTime());
@@ -167,7 +163,6 @@ public class GPXTrace {
             // TODO Auto-generated catch block
             e.printStackTrace();
         }
-
 
         return "";
     }

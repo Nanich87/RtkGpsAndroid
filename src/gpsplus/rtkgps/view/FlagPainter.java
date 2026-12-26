@@ -6,7 +6,6 @@ import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Path;
 import android.graphics.drawable.Drawable;
-
 import java.util.EnumMap;
 import java.util.Map;
 
@@ -28,7 +27,7 @@ class FlagPainter {
         mWidth = Math.round(widthDp * density);
         mHeight = Math.round(widthDp * density * ASPECT);
 
-        for (SatelliteFilter system: SatelliteFilter.values()) {
+        for (SatelliteFilter system : SatelliteFilter.values()) {
             // mutate(): the views draw the same flags in different sizes
             if (system.getFlagId() != 0)
                 mFlags.put(system, context.getDrawable(system.getFlagId()).mutate());
@@ -64,7 +63,7 @@ class FlagPainter {
         final Drawable flag = mFlags.get(system);
         if (flag == null) return false;
 
-        final int height = (int)Math.ceil(2 * radius);
+        final int height = (int) Math.ceil(2 * radius);
         final int width = Math.round(height / ASPECT);
         final int hidden = Math.round((width - height) * getCropLeft(system));
 
@@ -82,9 +81,12 @@ class FlagPainter {
     /** Part of the hidden width that is cut off on the left, to keep the stars visible */
     private static float getCropLeft(SatelliteFilter system) {
         switch (system) {
-        case GPS: return 0.3f;
-        case BEIDOU: return 0.0f;
-        default: return 0.5f;
+            case GPS:
+                return 0.3f;
+            case BEIDOU:
+                return 0.0f;
+            default:
+                return 0.5f;
         }
     }
 }

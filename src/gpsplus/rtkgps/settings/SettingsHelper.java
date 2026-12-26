@@ -5,7 +5,6 @@ import android.content.SharedPreferences;
 import android.content.res.Resources;
 import android.text.TextUtils;
 import android.util.Log;
-
 import gpsplus.rtklib.ProcessingOptions;
 import gpsplus.rtklib.RtkServerSettings;
 import gpsplus.rtklib.RtkServerSettings.InputStream;
@@ -19,17 +18,13 @@ import gpsplus.rtklib.constants.SolutionFormat;
 import gpsplus.rtklib.constants.StreamFormat;
 import gpsplus.rtklib.constants.StreamType;
 import gpsplus.rtklib.constants.TroposphereOption;
-
 import java.util.Arrays;
-
 import java.util.Map;
 import java.util.TreeMap;
-
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 public class SettingsHelper {
-
 
     static class StreamDefaultsBase {
 
@@ -72,7 +67,6 @@ public class SettingsHelper {
             this.ntripClientDefaults = defaults;
             return this;
         }
-
 
         public StreamDefaultsBase setNtripServerDefaults(StreamNtripServerFragment.Value defaults) {
             this.ntripServerDefaults = defaults;
@@ -133,38 +127,68 @@ public class SettingsHelper {
         }
     }
 
-
     /**
      * Replaces the stored values which are no longer supported by RTKLIB.
      * The options are stored by name, so an unknown name would crash the app.
      */
     private static void migrateRemovedOptions(Context ctx) {
-        for (String name: new String[] {
-                InputRoverFragment.SHARED_PREFS_NAME,
-                InputBaseFragment.SHARED_PREFS_NAME,
-                InputCorrectionFragment.SHARED_PREFS_NAME}) {
-            replaceValue(ctx, name, InputRoverFragment.KEY_FORMAT, StreamFormat.RTCM3.name(),
-                    "OEM3", "SS2", "GW10", "SIRF", "LEXR");
+        for (String name :
+                new String[] {
+                    InputRoverFragment.SHARED_PREFS_NAME,
+                    InputBaseFragment.SHARED_PREFS_NAME,
+                    InputCorrectionFragment.SHARED_PREFS_NAME
+                }) {
+            replaceValue(
+                    ctx,
+                    name,
+                    InputRoverFragment.KEY_FORMAT,
+                    StreamFormat.RTCM3.name(),
+                    "OEM3",
+                    "SS2",
+                    "GW10",
+                    "SIRF",
+                    "LEXR");
         }
 
         final String procopt = ProcessingOptions1Fragment.SHARED_PREFS_NAME;
-        replaceValue(ctx, procopt, ProcessingOptions1Fragment.KEY_IONOSPHERE_CORRECTION,
-                IonosphereOption.BRDC.name(), "LEX", "STEC");
-        replaceValue(ctx, procopt, ProcessingOptions1Fragment.KEY_TROPOSPHERE_CORRECTION,
-                TroposphereOption.SAAS.name(), "COR", "CORG");
-        replaceValue(ctx, procopt, ProcessingOptions1Fragment.KEY_SAT_EPHEM_CLOCK,
-                EphemerisOption.BRDC.name(), "LEX");
+        replaceValue(
+                ctx,
+                procopt,
+                ProcessingOptions1Fragment.KEY_IONOSPHERE_CORRECTION,
+                IonosphereOption.BRDC.name(),
+                "LEX",
+                "STEC");
+        replaceValue(
+                ctx,
+                procopt,
+                ProcessingOptions1Fragment.KEY_TROPOSPHERE_CORRECTION,
+                TroposphereOption.SAAS.name(),
+                "COR",
+                "CORG");
+        replaceValue(
+                ctx,
+                procopt,
+                ProcessingOptions1Fragment.KEY_SAT_EPHEM_CLOCK,
+                EphemerisOption.BRDC.name(),
+                "LEX");
         // PPP-AR -> continuous
         replaceValue(ctx, procopt, ProcessingOptions1Fragment.KEY_AMBIGUITY_RESOLUTION, "1", "4");
     }
 
-    private static void replaceValue(Context ctx, String prefsName, String key,
-            String replacement, String... removed) {
+    private static void replaceValue(
+            Context ctx, String prefsName, String key, String replacement, String... removed) {
         final SharedPreferences prefs = ctx.getSharedPreferences(prefsName, Context.MODE_PRIVATE);
         final String value = prefs.getString(key, null);
         if (value != null && Arrays.asList(removed).contains(value)) {
-            Log.w("SettingsHelper", prefsName + "/" + key + ": " + value
-                    + " is no longer supported, using " + replacement);
+            Log.w(
+                    "SettingsHelper",
+                    prefsName
+                            + "/"
+                            + key
+                            + ": "
+                            + value
+                            + " is no longer supported, using "
+                            + replacement);
             prefs.edit().putString(key, replacement).commit();
         }
     }
@@ -185,7 +209,6 @@ public class SettingsHelper {
         LogCorrectionFragment.setDefaultValues(ctx, force);
     }
 
-
     public static RtkServerSettings loadSettings(Context ctx) {
         migrateRemovedOptions(ctx);
         final RtkServerSettings settings;
@@ -199,29 +222,22 @@ public class SettingsHelper {
 
         solOptsBase = SolutionOutputSettingsFragment.readPrefs(ctx);
 
-        settings
-        .setInputRover(InputRoverFragment.readPrefs(ctx))
-        .setInputBase(InputBaseFragment.readPrefs(ctx))
-        .setInputCorrection(InputCorrectionFragment.readPrefs(ctx))
-        .setOutputSolution1(OutputSolution1Fragment.readPrefs(ctx, solOptsBase))
-        .setOutputSolution2(OutputSolution2Fragment.readPrefs(ctx, solOptsBase))
-        .setLogRover(LogRoverFragment.readPrefs(ctx))
-        .setLogBase(LogBaseFragment.readPrefs(ctx))
-        .setLogCorrection(LogCorrectionFragment.readPrefs(ctx))
-        ;
-
-
+        settings.setInputRover(InputRoverFragment.readPrefs(ctx))
+                .setInputBase(InputBaseFragment.readPrefs(ctx))
+                .setInputCorrection(InputCorrectionFragment.readPrefs(ctx))
+                .setOutputSolution1(OutputSolution1Fragment.readPrefs(ctx, solOptsBase))
+                .setOutputSolution2(OutputSolution2Fragment.readPrefs(ctx, solOptsBase))
+                .setLogRover(LogRoverFragment.readPrefs(ctx))
+                .setLogBase(LogBaseFragment.readPrefs(ctx))
+                .setLogCorrection(LogCorrectionFragment.readPrefs(ctx));
 
         // TODO: send NMEA to base setting
 
         return settings;
     }
 
-    static void setInputStreamDefaultValues(Context ctx,
-            String sharedPrefsName,
-            boolean force,
-            InputStreamDefaults defaults
-            ) {
+    static void setInputStreamDefaultValues(
+            Context ctx, String sharedPrefsName, boolean force, InputStreamDefaults defaults) {
         final SharedPreferences prefs;
 
         prefs = ctx.getSharedPreferences(sharedPrefsName, Context.MODE_PRIVATE);
@@ -231,23 +247,28 @@ public class SettingsHelper {
         if (needUpdate) {
             SharedPreferences.Editor e = prefs.edit();
             e.putBoolean(InputRoverFragment.KEY_ENABLE, defaults.enable)
-            .putString(InputRoverFragment.KEY_TYPE, defaults.type.name())
-            .putString(InputRoverFragment.KEY_FORMAT, defaults.format.name())
-            .putString(InputRoverFragment.KEY_RECEIVER_OPTION, defaults.receiverOption)
-            .commit();
+                    .putString(InputRoverFragment.KEY_TYPE, defaults.type.name())
+                    .putString(InputRoverFragment.KEY_FORMAT, defaults.format.name())
+                    .putString(InputRoverFragment.KEY_RECEIVER_OPTION, defaults.receiverOption)
+                    .commit();
 
             StartupShutdownSettingsActivity.setDefaultValue(ctx, sharedPrefsName);
-            StationPositionActivity.setDefaultValue(ctx, sharedPrefsName, defaults.positionDefaults);
-            StreamFileClientFragment.setDefaultValue(ctx, sharedPrefsName, defaults.fileClientDefaults);
-            StreamNtripClientFragment.setDefaultValue(ctx, sharedPrefsName, defaults.ntripClientDefaults);
-            StreamTcpClientFragment.setDefaultValue(ctx, sharedPrefsName, defaults.tcpClientDefaults);
-            StreamBluetoothFragment.setDefaultValue(ctx, sharedPrefsName, defaults.bluetoothDefaults);
+            StationPositionActivity.setDefaultValue(
+                    ctx, sharedPrefsName, defaults.positionDefaults);
+            StreamFileClientFragment.setDefaultValue(
+                    ctx, sharedPrefsName, defaults.fileClientDefaults);
+            StreamNtripClientFragment.setDefaultValue(
+                    ctx, sharedPrefsName, defaults.ntripClientDefaults);
+            StreamTcpClientFragment.setDefaultValue(
+                    ctx, sharedPrefsName, defaults.tcpClientDefaults);
+            StreamBluetoothFragment.setDefaultValue(
+                    ctx, sharedPrefsName, defaults.bluetoothDefaults);
             StreamUsbFragment.setDefaultValue(ctx, sharedPrefsName, defaults.usbDefaults);
         }
     }
 
-    static void setOutputStreamDefaultValues(Context ctx, String sharedPrefsName, boolean force,
-            OutputStreamDefaults defaults) {
+    static void setOutputStreamDefaultValues(
+            Context ctx, String sharedPrefsName, boolean force, OutputStreamDefaults defaults) {
         final SharedPreferences prefs;
 
         prefs = ctx.getSharedPreferences(sharedPrefsName, Context.MODE_PRIVATE);
@@ -257,17 +278,20 @@ public class SettingsHelper {
         if (needUpdate) {
             SharedPreferences.Editor e = prefs.edit();
             e.putBoolean(OutputSolution1Fragment.KEY_ENABLE, defaults.enable)
-            .putString(OutputSolution1Fragment.KEY_TYPE, defaults.type.name())
-            .putString(OutputSolution1Fragment.KEY_FORMAT, defaults.format.name())
-            ;
+                    .putString(OutputSolution1Fragment.KEY_TYPE, defaults.type.name())
+                    .putString(OutputSolution1Fragment.KEY_FORMAT, defaults.format.name());
             e.commit();
-            StreamFileClientFragment.setDefaultValue(ctx, sharedPrefsName, defaults.fileClientDefaults);
-            StreamNtripClientFragment.setDefaultValue(ctx, sharedPrefsName, defaults.ntripClientDefaults);
-            StreamTcpClientFragment.setDefaultValue(ctx, sharedPrefsName,  defaults.tcpClientDefaults);
+            StreamFileClientFragment.setDefaultValue(
+                    ctx, sharedPrefsName, defaults.fileClientDefaults);
+            StreamNtripClientFragment.setDefaultValue(
+                    ctx, sharedPrefsName, defaults.ntripClientDefaults);
+            StreamTcpClientFragment.setDefaultValue(
+                    ctx, sharedPrefsName, defaults.tcpClientDefaults);
         }
     }
 
-    static void setLogStreamDefaultValues(Context ctx, String sharedPrefsName, boolean force, LogStreamDefaults defaults) {
+    static void setLogStreamDefaultValues(
+            Context ctx, String sharedPrefsName, boolean force, LogStreamDefaults defaults) {
         final SharedPreferences prefs;
 
         prefs = ctx.getSharedPreferences(sharedPrefsName, Context.MODE_PRIVATE);
@@ -277,14 +301,15 @@ public class SettingsHelper {
         if (needUpdate) {
             SharedPreferences.Editor e = prefs.edit();
             e.putBoolean(LogRoverFragment.KEY_ENABLE, defaults.enable)
-            .putString(LogRoverFragment.KEY_TYPE, defaults.type.name())
-            ;
+                    .putString(LogRoverFragment.KEY_TYPE, defaults.type.name());
             e.commit();
-            StreamFileClientFragment.setDefaultValue(ctx, sharedPrefsName, defaults.fileClientDefaults);
-            StreamNtripServerFragment.setDefaultValue(ctx, sharedPrefsName, defaults.ntripServerDefaults);
-            StreamTcpClientFragment.setDefaultValue(ctx, sharedPrefsName, defaults.tcpClientDefaults);
+            StreamFileClientFragment.setDefaultValue(
+                    ctx, sharedPrefsName, defaults.fileClientDefaults);
+            StreamNtripServerFragment.setDefaultValue(
+                    ctx, sharedPrefsName, defaults.ntripServerDefaults);
+            StreamTcpClientFragment.setDefaultValue(
+                    ctx, sharedPrefsName, defaults.tcpClientDefaults);
         }
-
     }
 
     @Nonnull
@@ -304,27 +329,41 @@ public class SettingsHelper {
         }
 
         type = StreamType.valueOf(prefs.getString(InputRoverFragment.KEY_TYPE, null));
-        stream
-        .setFormat(StreamFormat.valueOf(prefs.getString(InputRoverFragment.KEY_FORMAT, StreamFormat.RTCM3.name())))
-        .setCommandsAtStartup(
-                prefs.getBoolean(StartupShutdownSettingsActivity.SHARED_PREFS_KEY_SEND_COMMANDS_AT_STARTUP, false),
-                prefs.getString(StartupShutdownSettingsActivity.SHARED_PREFS_KEY_COMMANDS_AT_STARTUP, ""))
-        .setCommandsAtShutdown(
-                prefs.getBoolean(StartupShutdownSettingsActivity.SHARED_PREFS_KEY_SEND_COMMANDS_AT_SHUTDOWN, false),
-                prefs.getString(StartupShutdownSettingsActivity.SHARED_PREFS_KEY_COMMANDS_AT_SHUTDOWN, ""))
-        .setReceiverOption(prefs.getString(InputRoverFragment.KEY_RECEIVER_OPTION, ""))
-        ;
+        stream.setFormat(
+                        StreamFormat.valueOf(
+                                prefs.getString(
+                                        InputRoverFragment.KEY_FORMAT, StreamFormat.RTCM3.name())))
+                .setCommandsAtStartup(
+                        prefs.getBoolean(
+                                StartupShutdownSettingsActivity
+                                        .SHARED_PREFS_KEY_SEND_COMMANDS_AT_STARTUP,
+                                false),
+                        prefs.getString(
+                                StartupShutdownSettingsActivity
+                                        .SHARED_PREFS_KEY_COMMANDS_AT_STARTUP,
+                                ""))
+                .setCommandsAtShutdown(
+                        prefs.getBoolean(
+                                StartupShutdownSettingsActivity
+                                        .SHARED_PREFS_KEY_SEND_COMMANDS_AT_SHUTDOWN,
+                                false),
+                        prefs.getString(
+                                StartupShutdownSettingsActivity
+                                        .SHARED_PREFS_KEY_COMMANDS_AT_SHUTDOWN,
+                                ""))
+                .setReceiverOption(prefs.getString(InputRoverFragment.KEY_RECEIVER_OPTION, ""));
 
         stream.setTransportSettings(readTransportSettings(ctx, type, prefs, sharedPrefsName));
 
-        final StationPositionActivity.Value posSettings = StationPositionActivity.readSettings(prefs);
+        final StationPositionActivity.Value posSettings =
+                StationPositionActivity.readSettings(prefs);
         stream.setStationPos(posSettings.getType(), posSettings.getPosition());
 
         return stream;
     }
 
-    public static OutputStream readOutputStreamPrefs(Context ctx,
-            String sharedPrefsName, SolutionOptions base) {
+    public static OutputStream readOutputStreamPrefs(
+            Context ctx, String sharedPrefsName, SolutionOptions base) {
         final SharedPreferences prefs;
         final OutputStream stream;
         StreamType type;
@@ -342,10 +381,12 @@ public class SettingsHelper {
         }
 
         type = StreamType.valueOf(prefs.getString(OutputSolution1Fragment.KEY_TYPE, null));
-        stream
-        .setSolutionFormat(SolutionFormat.valueOf(prefs.getString(OutputSolution1Fragment.KEY_FORMAT,SolutionFormat.NMEA.name())))
-        .setTransportSettings(readTransportSettings(ctx, type, prefs, sharedPrefsName))
-        ;
+        stream.setSolutionFormat(
+                        SolutionFormat.valueOf(
+                                prefs.getString(
+                                        OutputSolution1Fragment.KEY_FORMAT,
+                                        SolutionFormat.NMEA.name())))
+                .setTransportSettings(readTransportSettings(ctx, type, prefs, sharedPrefsName));
 
         return stream;
     }
@@ -373,39 +414,40 @@ public class SettingsHelper {
     }
 
     @Nonnull
-    static TransportSettings readTransportSettings(Context context, StreamType type, SharedPreferences prefs, String stream) {
+    static TransportSettings readTransportSettings(
+            Context context, StreamType type, SharedPreferences prefs, String stream) {
         TransportSettings settings;
 
-        switch(type) {
-        case FILE:
-            settings = StreamFileClientFragment.readSettings(prefs);
-            break;
-        case NTRIPCLI:
-            settings = StreamNtripClientFragment.readSettings(prefs);
-            break;
-        case NTRIPSVR:
-            settings = StreamNtripServerFragment.readSettings(prefs);
-            break;
-        case TCPCLI:
-            settings = StreamTcpClientFragment.readSettings(prefs);
-            break;
-        case UDPCLI:
-            settings = StreamUdpClientFragment.readSettings(prefs);
-            break;
-        case MOBILEMAPPER:
-            settings = StreamMobileMapperFragment.readSettings(context, prefs, stream);
-            break;
-        case BLUETOOTH:
-            settings = StreamBluetoothFragment.readSettings(context, prefs, stream);
-            break;
-        case USB:
-            settings = StreamUsbFragment.readSettings(context, prefs, stream);
-            break;
-        case NONE:
-            settings = RtkServerSettings.TRANSPORT_DUMMY;
-            break;
-        default:
-            throw new IllegalArgumentException();
+        switch (type) {
+            case FILE:
+                settings = StreamFileClientFragment.readSettings(prefs);
+                break;
+            case NTRIPCLI:
+                settings = StreamNtripClientFragment.readSettings(prefs);
+                break;
+            case NTRIPSVR:
+                settings = StreamNtripServerFragment.readSettings(prefs);
+                break;
+            case TCPCLI:
+                settings = StreamTcpClientFragment.readSettings(prefs);
+                break;
+            case UDPCLI:
+                settings = StreamUdpClientFragment.readSettings(prefs);
+                break;
+            case MOBILEMAPPER:
+                settings = StreamMobileMapperFragment.readSettings(context, prefs, stream);
+                break;
+            case BLUETOOTH:
+                settings = StreamBluetoothFragment.readSettings(context, prefs, stream);
+                break;
+            case USB:
+                settings = StreamUsbFragment.readSettings(context, prefs, stream);
+                break;
+            case NONE:
+                settings = RtkServerSettings.TRANSPORT_DUMMY;
+                break;
+            default:
+                throw new IllegalArgumentException();
         }
         return settings;
     }
@@ -417,11 +459,11 @@ public class SettingsHelper {
     @Nonnull
     public static String readStreamsState(Context ctx) {
         final StringBuilder sb = new StringBuilder();
-        for (Stream stream: Stream.values()) {
+        for (Stream stream : Stream.values()) {
             final SharedPreferences prefs = stream.getPrefs(ctx);
             sb.append(stream.prefsName).append('\n');
             if (!stream.isEnabled(ctx)) continue;
-            for (Map.Entry<String, ?> e: new TreeMap<String, Object>(prefs.getAll()).entrySet()) {
+            for (Map.Entry<String, ?> e : new TreeMap<String, Object>(prefs.getAll()).entrySet()) {
                 // The settings screen saves empty defaults
                 if (e.getValue() == null || "".equals(e.getValue())) continue;
                 sb.append(e.getKey()).append('=').append(e.getValue()).append('\n');
@@ -433,90 +475,88 @@ public class SettingsHelper {
     @Nonnull
     static String readStreamSummary(Resources resources, StreamType type, SharedPreferences prefs) {
         String summary;
-        switch(type) {
-        case FILE:
-            summary = StreamFileClientFragment.readSummary(prefs);
-            break;
-        case NTRIPCLI:
-            summary = StreamNtripClientFragment.readSummary(prefs);
-            break;
-        case NTRIPSVR:
-            summary = StreamNtripServerFragment.readSummary(prefs);
-            break;
-        case TCPCLI:
-            summary = StreamTcpClientFragment.readSummary(prefs);
-            break;
-        case UDPCLI:
-            summary = StreamUdpClientFragment.readSummary(prefs);
-            break;
-        case BLUETOOTH:
-            summary = StreamBluetoothFragment.readSummary(resources, prefs);
-            break;
-        case USB:
-            summary = StreamUsbFragment.readSummary(resources, prefs);
-            break;
-        case MOBILEMAPPER:
-            summary = StreamMobileMapperFragment.readSummary(prefs);
-            break;
-        case NONE:
-            summary="";
-            break;
-        default:
-            throw new IllegalArgumentException();
+        switch (type) {
+            case FILE:
+                summary = StreamFileClientFragment.readSummary(prefs);
+                break;
+            case NTRIPCLI:
+                summary = StreamNtripClientFragment.readSummary(prefs);
+                break;
+            case NTRIPSVR:
+                summary = StreamNtripServerFragment.readSummary(prefs);
+                break;
+            case TCPCLI:
+                summary = StreamTcpClientFragment.readSummary(prefs);
+                break;
+            case UDPCLI:
+                summary = StreamUdpClientFragment.readSummary(prefs);
+                break;
+            case BLUETOOTH:
+                summary = StreamBluetoothFragment.readSummary(resources, prefs);
+                break;
+            case USB:
+                summary = StreamUsbFragment.readSummary(resources, prefs);
+                break;
+            case MOBILEMAPPER:
+                summary = StreamMobileMapperFragment.readSummary(prefs);
+                break;
+            case NONE:
+                summary = "";
+                break;
+            default:
+                throw new IllegalArgumentException();
         }
         return summary;
     }
 
     /**
-    *
-    * @return [user[:passwd]@]addr[:port][/mntpnt[:str]])
-    */
-   @Nonnull
-   static String encodeNtripTcpPath(
-           @Nullable String user,
-           @Nullable String passwd,
-           @Nullable String host,
-           @Nullable String port,
-           @Nullable String mountpoint,
-           @Nullable String str) {
-       StringBuilder path;
-       path = new StringBuilder();
+     *
+     * @return [user[:passwd]@]addr[:port][/mntpnt[:str]])
+     */
+    @Nonnull
+    static String encodeNtripTcpPath(
+            @Nullable String user,
+            @Nullable String passwd,
+            @Nullable String host,
+            @Nullable String port,
+            @Nullable String mountpoint,
+            @Nullable String str) {
+        StringBuilder path;
+        path = new StringBuilder();
 
-       final boolean emptyUser, emptyPasswd;
+        final boolean emptyUser, emptyPasswd;
 
-       emptyUser = TextUtils.isEmpty(user);
-       emptyPasswd = TextUtils.isEmpty(passwd);
+        emptyUser = TextUtils.isEmpty(user);
+        emptyPasswd = TextUtils.isEmpty(passwd);
 
-       if (!emptyUser) {
-          path.append(user.replaceAll(":", "")); //All characters except semicolon
-       }
+        if (!emptyUser) {
+            path.append(user.replaceAll(":", "")); // All characters except semicolon
+        }
 
-       if (!emptyPasswd) {
-           if (!emptyUser) path.append(':');
-           path.append(passwd.replaceAll(":", "")); //All characters except semicolon);
-       }
+        if (!emptyPasswd) {
+            if (!emptyUser) path.append(':');
+            path.append(passwd.replaceAll(":", "")); // All characters except semicolon);
+        }
 
-       if (!emptyUser || !emptyPasswd) {
-           path.append('@');
-       }
+        if (!emptyUser || !emptyPasswd) {
+            path.append('@');
+        }
 
-       if (TextUtils.isEmpty(host)) host = "localhost";
+        if (TextUtils.isEmpty(host)) host = "localhost";
 
-       path.append(host);
-       if (!TextUtils.isEmpty(port)) {
-           path.append(':').append(port);
-       }
+        path.append(host);
+        if (!TextUtils.isEmpty(port)) {
+            path.append(':').append(port);
+        }
 
-       path.append('/');
+        path.append('/');
 
-       if (!TextUtils.isEmpty(mountpoint)) path.append(mountpoint);
+        if (!TextUtils.isEmpty(mountpoint)) path.append(mountpoint);
 
-       if (!TextUtils.isEmpty(str)) {
-           path.append(':').append(str);
-       }
+        if (!TextUtils.isEmpty(str)) {
+            path.append(':').append(str);
+        }
 
-       return path.toString();
-   }
-
-
+        return path.toString();
+    }
 }

@@ -1,24 +1,19 @@
 package gpsplus.rtklib;
 
-import gpsplus.rtkgps.MainActivity;
-import proguard.annotation.Keep;
-
 import android.os.SystemClock;
-
+import gpsplus.rtkgps.MainActivity;
 import java.io.File;
-
 import javax.annotation.Nonnull;
-
+import proguard.annotation.Keep;
 
 public class RtkServer {
 
     /* mObject is used by native code, do not remove or rename */
-    @Keep
-    private long mObject;
+    @Keep private long mObject;
 
-    public final static int RECEIVER_ROVER = 0;
-    public final static int RECEIVER_BASE = 1;
-    public final static int RECEIVER_EPHEM = 2;
+    public static final int RECEIVER_ROVER = 0;
+    public static final int RECEIVER_BASE = 1;
+    public static final int RECEIVER_EPHEM = 2;
 
     /**
      * Status: {@link RtkServerStreamStatus.STATE_CLOSE},
@@ -36,7 +31,6 @@ public class RtkServer {
 
     private RtkServerSettings mSettings;
 
-
     public RtkServer() {
         _create();
         mStatus = RtkServerStreamStatus.STATE_CLOSE;
@@ -47,22 +41,22 @@ public class RtkServer {
     public boolean start() {
         final boolean started;
 
-        started = _rtksvrstart(
-                mSettings.getServerCycleMs(),
-                mSettings.getBufferSize(),
-                mSettings.getStreamTypes(),
-                mSettings.getStreamPaths(),
-                mSettings.getInputStreamFormats(),
-                mSettings.getNavMessageSelect(),
-                mSettings.getInputStreamCommandsAtStartup(),
-                mSettings.getInputStreamReceiverOption(),
-                mSettings.getNmeaRequestCycle(),
-                mSettings.getNmeaRequestType(),
-                mSettings.getTransmittedPos().getValues(),
-                mSettings.getProcessingOptions().getNative(),
-                mSettings.getSolutionOptions1().getNative(),
-                mSettings.getSolutionOptions2().getNative()
-                );
+        started =
+                _rtksvrstart(
+                        mSettings.getServerCycleMs(),
+                        mSettings.getBufferSize(),
+                        mSettings.getStreamTypes(),
+                        mSettings.getStreamPaths(),
+                        mSettings.getInputStreamFormats(),
+                        mSettings.getNavMessageSelect(),
+                        mSettings.getInputStreamCommandsAtStartup(),
+                        mSettings.getInputStreamReceiverOption(),
+                        mSettings.getNmeaRequestCycle(),
+                        mSettings.getNmeaRequestType(),
+                        mSettings.getTransmittedPos().getValues(),
+                        mSettings.getProcessingOptions().getNative(),
+                        mSettings.getSolutionOptions1().getNative(),
+                        mSettings.getSolutionOptions2().getNative());
 
         mStatus = started ? RtkServerStreamStatus.STATE_WAIT : RtkServerStreamStatus.STATE_ERROR;
         return started;
@@ -100,7 +94,7 @@ public class RtkServer {
      * {@link RtkServerStreamStatus.STATE_WAIT},
      * {@link RtkServerStreamStatus.STATE_ACTIVE}.
      */
-    public int getStatus(){
+    public int getStatus() {
         return mStatus;
     }
 
@@ -149,10 +143,11 @@ public class RtkServer {
         return mSettings;
     }
 
-    private RtkServerObservationStatus getObservationStatus(int receiver, RtkServerObservationStatus status) {
+    private RtkServerObservationStatus getObservationStatus(
+            int receiver, RtkServerObservationStatus status) {
         if (status == null) {
             status = new RtkServerObservationStatus(receiver);
-        }else {
+        } else {
             status.setReceiver(receiver);
         }
         _getObservationStatus(receiver, status.getNative());
@@ -172,34 +167,34 @@ public class RtkServer {
     public void sendStartupCommands(int stream) {
         String cmds[] = mSettings.getInputStreamCommandsAtStartup();
         switch (stream) {
-        case RECEIVER_ROVER:
-            cmds[1] = cmds[2] = null;
-            break;
-        case RECEIVER_BASE:
-            cmds[0] = cmds[2] = null;
-            break;
-        case RECEIVER_EPHEM:
-            cmds[0] = cmds[1] = null;
-            break;
+            case RECEIVER_ROVER:
+                cmds[1] = cmds[2] = null;
+                break;
+            case RECEIVER_BASE:
+                cmds[0] = cmds[2] = null;
+                break;
+            case RECEIVER_EPHEM:
+                cmds[0] = cmds[1] = null;
+                break;
         }
-        if (cmds[0] != null || cmds[1] != null || cmds[2] != null ) {
+        if (cmds[0] != null || cmds[1] != null || cmds[2] != null) {
             _writeCommands(cmds);
         }
     }
 
-    public void readSP3(String file){
+    public void readSP3(String file) {
         _readsp3(file);
     }
 
-    public void readSatAnt(String file){
+    public void readSatAnt(String file) {
         _readsatant(file);
     }
+
     @Nonnull
     // getPathInStorageDirectory() is used by native code, do not remove or rename
     public static String getPathInStorageDirectory(@Nonnull String filename) {
         return new File(MainActivity.getFileStorageDirectory(), filename).getAbsolutePath();
     }
-
 
     @Override
     protected void finalize() throws Throwable {
@@ -215,7 +210,8 @@ public class RtkServer {
 
     private native void _getStreamStatus(RtkServerStreamStatus status);
 
-    private native void _getObservationStatus(int receiver, RtkServerObservationStatus.Native status);
+    private native void _getObservationStatus(
+            int receiver, RtkServerObservationStatus.Native status);
 
     private native void _getRtkStatus(RtkControlResult dst);
 
@@ -277,9 +273,9 @@ public class RtkServer {
             double nmeapos[],
             ProcessingOptions.Native procopt,
             SolutionOptions.Native solopt_1,
-            SolutionOptions.Native solopt_2
-            );
+            SolutionOptions.Native solopt_2);
 
     private native void _readsp3(String file);
+
     private native void _readsatant(String file);
 }

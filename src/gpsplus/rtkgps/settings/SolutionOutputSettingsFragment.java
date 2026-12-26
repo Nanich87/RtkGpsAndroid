@@ -12,7 +12,6 @@ import android.preference.Preference;
 import android.preference.Preference.OnPreferenceChangeListener;
 import android.preference.PreferenceFragment;
 import android.text.TextUtils;
-
 import gpsplus.rtkgps.BuildConfig;
 import gpsplus.rtkgps.R;
 import gpsplus.rtklib.SolutionOptions;
@@ -23,6 +22,7 @@ public class SolutionOutputSettingsFragment extends PreferenceFragment {
 
     @SuppressWarnings("unused")
     private static final boolean DBG = BuildConfig.DEBUG & true;
+
     static final String TAG = SolutionOutputSettingsFragment.class.getSimpleName();
 
     public static final String SHARED_PREFS_NAME = "SolutionOutputSettings";
@@ -36,7 +36,7 @@ public class SolutionOutputSettingsFragment extends PreferenceFragment {
     public static final String KEY_NMEA_INTERVAL_RMC_GGA = "nmea_interval_rmc_gga";
     public static final String KEY_NMEA_INTERVAL_GSA_GSV = "nmea_interval_gsa_gsv";
     public static final String KEY_OUTPUT_SOLUTION_STATUS = "output_solution_status";
-    public static final String KEY_DEBUG_TRACE ="debug_trace";
+    public static final String KEY_DEBUG_TRACE = "debug_trace";
     public static final String KEY_OUTPUT_MOCK_LOCATION = "output_mocklocation";
     public static final String KEY_ENABLE_TEST_MODE = "enable_testmode";
     public static final String KEY_CUSTOM_PROJ4 = "customproj4";
@@ -51,7 +51,6 @@ public class SolutionOutputSettingsFragment extends PreferenceFragment {
     private EditTextPreference mNmeaIntervalGsaPref;
     private ListPreference mOutputSolutionStatusPref;
     private ListPreference mDebugTracePref;
-
 
     private SolutionOptions mSolutionOptions;
 
@@ -86,16 +85,16 @@ public class SolutionOutputSettingsFragment extends PreferenceFragment {
 
         try {
             opts.setOutHead(prefs.getBoolean(KEY_OUTPUT_HEADER, opts.getOutHead()));
-        }catch(ClassCastException cce) {
+        } catch (ClassCastException cce) {
             cce.printStackTrace();
         }
 
         try {
             v = prefs.getString(KEY_TIME_FORMAT, null);
             if (v != null) opts.setTimeSystem(TimeSystem.valueOf(v));
-        }catch(IllegalArgumentException iae) {
+        } catch (IllegalArgumentException iae) {
             iae.printStackTrace();
-        }catch(ClassCastException cce) {
+        } catch (ClassCastException cce) {
             cce.printStackTrace();
         }
 
@@ -107,16 +106,16 @@ public class SolutionOutputSettingsFragment extends PreferenceFragment {
                 }
                 opts.setLatLonFormat("degree".equals(v) ? 0 : 1);
             }
-        }catch(IllegalArgumentException iae) {
+        } catch (IllegalArgumentException iae) {
             iae.printStackTrace();
-        }catch(ClassCastException cce) {
+        } catch (ClassCastException cce) {
             cce.printStackTrace();
         }
 
         try {
             v = prefs.getString(KEY_FIELD_SEPARATOR, null);
             if (v != null) opts.setFieldSeparator(v);
-        }catch(ClassCastException cce) {
+        } catch (ClassCastException cce) {
             cce.printStackTrace();
         }
 
@@ -129,65 +128,64 @@ public class SolutionOutputSettingsFragment extends PreferenceFragment {
                 }
                 opts.setIsEllipsoidalHeight(mSzEllipsoidal.equals(v));
             }
-        }catch(IllegalArgumentException iae) {
+        } catch (IllegalArgumentException iae) {
             iae.printStackTrace();
-        }catch(ClassCastException cce) {
+        } catch (ClassCastException cce) {
             cce.printStackTrace();
         }
 
         try {
             v = prefs.getString(KEY_GEOID_MODEL, null);
             if (v != null) opts.setGeoidModel(GeoidModel.fromSetting(v));
-        }catch(IllegalArgumentException iae) {
+        } catch (IllegalArgumentException iae) {
             iae.printStackTrace();
-        }catch(ClassCastException cce) {
+        } catch (ClassCastException cce) {
             cce.printStackTrace();
         }
 
         try {
             v = prefs.getString(KEY_NMEA_INTERVAL_RMC_GGA, null);
             if (v != null) opts.setNmeaIntervalRmcGga(Double.valueOf(v));
-        }catch(ClassCastException cce) {
+        } catch (ClassCastException cce) {
             cce.printStackTrace();
-        }catch(NumberFormatException nfe) {
+        } catch (NumberFormatException nfe) {
             nfe.printStackTrace();
-        }catch(IllegalArgumentException iae) {
+        } catch (IllegalArgumentException iae) {
             iae.printStackTrace();
         }
 
         try {
             v = prefs.getString(KEY_NMEA_INTERVAL_GSA_GSV, null);
             if (v != null) opts.setNmeaIntervalGsv(Double.valueOf(v));
-        }catch(ClassCastException cce) {
+        } catch (ClassCastException cce) {
             cce.printStackTrace();
-        }catch(NumberFormatException nfe) {
+        } catch (NumberFormatException nfe) {
             nfe.printStackTrace();
-        }catch(IllegalArgumentException iae) {
+        } catch (IllegalArgumentException iae) {
             iae.printStackTrace();
         }
 
         try {
             v = prefs.getString(KEY_OUTPUT_SOLUTION_STATUS, null);
             if (v != null) opts.setSolutionStatsLevel(Integer.valueOf(v));
-        }catch(ClassCastException cce) {
+        } catch (ClassCastException cce) {
             cce.printStackTrace();
-        }catch(NumberFormatException nfe) {
+        } catch (NumberFormatException nfe) {
             nfe.printStackTrace();
-        }catch(IllegalArgumentException iae) {
+        } catch (IllegalArgumentException iae) {
             iae.printStackTrace();
         }
 
         try {
             v = prefs.getString(KEY_DEBUG_TRACE, null);
             if (v != null) opts.setDebugTraceLevel(Integer.valueOf(v));
-        }catch(ClassCastException cce) {
+        } catch (ClassCastException cce) {
             cce.printStackTrace();
-        }catch(NumberFormatException nfe) {
+        } catch (NumberFormatException nfe) {
             nfe.printStackTrace();
-        }catch(IllegalArgumentException iae) {
+        } catch (IllegalArgumentException iae) {
             iae.printStackTrace();
         }
-
 
         return opts;
     }
@@ -195,51 +193,51 @@ public class SolutionOutputSettingsFragment extends PreferenceFragment {
     private void initSettings() {
         final Resources r = getResources();
 
-        mOutputHeaderPref = (CheckBoxPreference)findPreference(KEY_OUTPUT_HEADER);
+        mOutputHeaderPref = (CheckBoxPreference) findPreference(KEY_OUTPUT_HEADER);
         mOutputHeaderPref.setChecked(mSolutionOptions.getOutHead());
         mOutputHeaderPref.setOnPreferenceChangeListener(mOnPreferenceChangeListener);
 
-        mTimeFormatPref = (ListPreference)findPreference(KEY_TIME_FORMAT);
+        mTimeFormatPref = (ListPreference) findPreference(KEY_TIME_FORMAT);
         mTimeFormatPref.setEntries(TimeSystem.getEntries(r));
         mTimeFormatPref.setEntryValues(TimeSystem.getEntryValues());
         mTimeFormatPref.setValue(mSolutionOptions.getTimeSystem().name());
         mTimeFormatPref.setOnPreferenceChangeListener(mOnPreferenceChangeListener);
 
-        mLatLonFormatPref = (ListPreference)findPreference(KEY_LAT_LON_FORMAT);
+        mLatLonFormatPref = (ListPreference) findPreference(KEY_LAT_LON_FORMAT);
         mLatLonFormatPref.setValue(mSolutionOptions.getLatLonFormat() == 0 ? "degree" : "dms");
         mLatLonFormatPref.setOnPreferenceChangeListener(mOnPreferenceChangeListener);
 
-        mFieldSeparatorPref = (EditTextPreference)findPreference(KEY_FIELD_SEPARATOR);
+        mFieldSeparatorPref = (EditTextPreference) findPreference(KEY_FIELD_SEPARATOR);
         mFieldSeparatorPref.setText(mSolutionOptions.getFieldSeparator());
         mFieldSeparatorPref.setOnPreferenceChangeListener(mOnPreferenceChangeListener);
 
-        mHeightPref = (ListPreference)findPreference(KEY_HEIGHT);
+        mHeightPref = (ListPreference) findPreference(KEY_HEIGHT);
         mHeightPref.setValue(mSolutionOptions.isEllipsoidalHeight() ? mSzEllipsoidal : mSzGeodetic);
         mHeightPref.setOnPreferenceChangeListener(mOnPreferenceChangeListener);
 
-        mGeoidModelPref = (ListPreference)findPreference(KEY_GEOID_MODEL);
+        mGeoidModelPref = (ListPreference) findPreference(KEY_GEOID_MODEL);
         mGeoidModelPref.setEntries(GeoidModel.getEntries(r));
         mGeoidModelPref.setEntryValues(GeoidModel.getEntryValues());
         mGeoidModelPref.setOnPreferenceChangeListener(mOnPreferenceChangeListener);
         // TODO
         mGeoidModelPref.setEnabled(true);
 
-        mNmeaIntervalGsaPref = (EditTextPreference)findPreference(KEY_NMEA_INTERVAL_GSA_GSV);
+        mNmeaIntervalGsaPref = (EditTextPreference) findPreference(KEY_NMEA_INTERVAL_GSA_GSV);
         mNmeaIntervalGsaPref.setText(String.valueOf(mSolutionOptions.getNmeaIntervalGsv()));
         mNmeaIntervalGsaPref.setOnPreferenceChangeListener(mOnPreferenceChangeListener);
 
-        mNmeaIntervalRmcPref = (EditTextPreference)findPreference(KEY_NMEA_INTERVAL_RMC_GGA);
+        mNmeaIntervalRmcPref = (EditTextPreference) findPreference(KEY_NMEA_INTERVAL_RMC_GGA);
         mNmeaIntervalRmcPref.setText(String.valueOf(mSolutionOptions.getNmeaIntervalRmcGga()));
         mNmeaIntervalRmcPref.setOnPreferenceChangeListener(mOnPreferenceChangeListener);
 
-        mOutputSolutionStatusPref = (ListPreference)findPreference(KEY_OUTPUT_SOLUTION_STATUS);
-        mOutputSolutionStatusPref.setValue(String.valueOf(mSolutionOptions.getSolutionStatsLevel()));
+        mOutputSolutionStatusPref = (ListPreference) findPreference(KEY_OUTPUT_SOLUTION_STATUS);
+        mOutputSolutionStatusPref.setValue(
+                String.valueOf(mSolutionOptions.getSolutionStatsLevel()));
         mOutputSolutionStatusPref.setOnPreferenceChangeListener(mOnPreferenceChangeListener);
 
-        mDebugTracePref = (ListPreference)findPreference(KEY_DEBUG_TRACE);
+        mDebugTracePref = (ListPreference) findPreference(KEY_DEBUG_TRACE);
         mDebugTracePref.setValue(String.valueOf(mSolutionOptions.getDebugTraceLevel()));
         mDebugTracePref.setOnPreferenceChangeListener(mOnPreferenceChangeListener);
-
     }
 
     private void reloadSummaries() {
@@ -249,14 +247,16 @@ public class SolutionOutputSettingsFragment extends PreferenceFragment {
         summary = r.getString(mSolutionOptions.getTimeSystem().getNameResId());
         mTimeFormatPref.setSummary(summary);
 
-        summary = r.getStringArray(R.array.solopt_lat_lon_format_entries)[
-                                                                          mSolutionOptions.getLatLonFormat()];
+        summary =
+                r.getStringArray(R.array.solopt_lat_lon_format_entries)[
+                        mSolutionOptions.getLatLonFormat()];
         mLatLonFormatPref.setSummary(summary);
 
         mFieldSeparatorPref.setSummary(mSolutionOptions.getFieldSeparator());
 
-        summary = r.getStringArray(R.array.solopt_height_entry_values)[
-                                                                       mSolutionOptions.isEllipsoidalHeight() ? 0 : 1];
+        summary =
+                r.getStringArray(R.array.solopt_height_entry_values)[
+                        mSolutionOptions.isEllipsoidalHeight() ? 0 : 1];
         mHeightPref.setSummary(summary);
 
         summary = r.getString(mSolutionOptions.getGeoidModel().getNameResId());
@@ -266,46 +266,52 @@ public class SolutionOutputSettingsFragment extends PreferenceFragment {
 
         mNmeaIntervalRmcPref.setSummary(String.valueOf(mSolutionOptions.getNmeaIntervalRmcGga()));
 
-        summary = r.getStringArray(R.array.solopt_output_solution_status_entries
-                )[mSolutionOptions.getSolutionStatsLevel()];
+        summary =
+                r.getStringArray(R.array.solopt_output_solution_status_entries)[
+                        mSolutionOptions.getSolutionStatsLevel()];
         mOutputSolutionStatusPref.setSummary(summary);
 
-        summary = r.getStringArray(R.array.solopt_debug_trace_entries
-                )[mSolutionOptions.getDebugTraceLevel()];
+        summary =
+                r.getStringArray(R.array.solopt_debug_trace_entries)[
+                        mSolutionOptions.getDebugTraceLevel()];
         mDebugTracePref.setSummary(summary);
-
     }
 
-    private final OnPreferenceChangeListener mOnPreferenceChangeListener = new OnPreferenceChangeListener() {
+    private final OnPreferenceChangeListener mOnPreferenceChangeListener =
+            new OnPreferenceChangeListener() {
 
-        @Override
-        public boolean onPreferenceChange(Preference preference, Object newValue) {
+                @Override
+                public boolean onPreferenceChange(Preference preference, Object newValue) {
 
-            if (mOutputHeaderPref.equals(preference)) {
-                mSolutionOptions.setOutHead((Boolean)newValue);
-            }else if (mTimeFormatPref.equals(preference)) {
-                mSolutionOptions.setTimeSystem(TimeSystem.valueOf(String.valueOf(newValue)));
-            }else if (mLatLonFormatPref.equals(preference)) {
-                mSolutionOptions.setLatLonFormat(TextUtils.equals((CharSequence)newValue, "dms") ? 1 : 0);
-            }else if (mFieldSeparatorPref.equals(preference)) {
-                mSolutionOptions.setFieldSeparator(newValue.toString());
-            }else if (mHeightPref.equals(preference)) {
-                mSolutionOptions.setIsEllipsoidalHeight(TextUtils.equals((CharSequence)newValue, mSzEllipsoidal));
-            }else if (mGeoidModelPref.equals(preference)) {
-                mSolutionOptions.setGeoidModel(GeoidModel.valueOf(newValue.toString()));
-            }else if (mNmeaIntervalRmcPref.equals(preference)) {
-                mSolutionOptions.setNmeaIntervalRmcGga(Double.valueOf(newValue.toString()));
-            }else if (mNmeaIntervalGsaPref.equals(preference)) {
-                mSolutionOptions.setNmeaIntervalGsv(Double.valueOf(newValue.toString()));
-            }else if (mOutputSolutionStatusPref.equals(preference)) {
-                mSolutionOptions.setSolutionStatsLevel(Integer.valueOf(newValue.toString()));
-            }else if (mDebugTracePref.equals(preference)) {
-                mSolutionOptions.setDebugTraceLevel(Integer.valueOf(newValue.toString()));
-            }
-            reloadSummaries();
-            return true;
-        }
-    };
+                    if (mOutputHeaderPref.equals(preference)) {
+                        mSolutionOptions.setOutHead((Boolean) newValue);
+                    } else if (mTimeFormatPref.equals(preference)) {
+                        mSolutionOptions.setTimeSystem(
+                                TimeSystem.valueOf(String.valueOf(newValue)));
+                    } else if (mLatLonFormatPref.equals(preference)) {
+                        mSolutionOptions.setLatLonFormat(
+                                TextUtils.equals((CharSequence) newValue, "dms") ? 1 : 0);
+                    } else if (mFieldSeparatorPref.equals(preference)) {
+                        mSolutionOptions.setFieldSeparator(newValue.toString());
+                    } else if (mHeightPref.equals(preference)) {
+                        mSolutionOptions.setIsEllipsoidalHeight(
+                                TextUtils.equals((CharSequence) newValue, mSzEllipsoidal));
+                    } else if (mGeoidModelPref.equals(preference)) {
+                        mSolutionOptions.setGeoidModel(GeoidModel.valueOf(newValue.toString()));
+                    } else if (mNmeaIntervalRmcPref.equals(preference)) {
+                        mSolutionOptions.setNmeaIntervalRmcGga(Double.valueOf(newValue.toString()));
+                    } else if (mNmeaIntervalGsaPref.equals(preference)) {
+                        mSolutionOptions.setNmeaIntervalGsv(Double.valueOf(newValue.toString()));
+                    } else if (mOutputSolutionStatusPref.equals(preference)) {
+                        mSolutionOptions.setSolutionStatsLevel(
+                                Integer.valueOf(newValue.toString()));
+                    } else if (mDebugTracePref.equals(preference)) {
+                        mSolutionOptions.setDebugTraceLevel(Integer.valueOf(newValue.toString()));
+                    }
+                    reloadSummaries();
+                    return true;
+                }
+            };
     private static String mSzEllipsoidal;
     private static String mSzGeodetic;
 }

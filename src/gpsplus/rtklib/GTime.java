@@ -1,10 +1,9 @@
 package gpsplus.rtklib;
 
-import proguard.annotation.Keep;
-
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.TimeZone;
+import proguard.annotation.Keep;
 
 public class GTime {
 
@@ -12,15 +11,13 @@ public class GTime {
      * time (s) expressed by standard time_t
      */
     // Used in native code
-    @Keep
-    private long time;
+    @Keep private long time;
 
     /**
      * fraction of second under 1 s
      */
     // Used in native code
-    @Keep
-    private double sec;
+    @Keep private double sec;
 
     public GTime() {
         this(0, 0.0);
@@ -78,5 +75,4 @@ public class GTime {
         String szDate = sdtFormat.format(dt);
         return szDate;
     }
-
 }

@@ -9,7 +9,6 @@ import android.hardware.usb.UsbDevice;
 import android.hardware.usb.UsbManager;
 import android.os.ConditionVariable;
 import android.util.Log;
-
 import gpsplus.rtkgps.usb.SerialLineConfiguration;
 import gpsplus.rtkgps.usb.UsbAcmController;
 import gpsplus.rtkgps.usb.UsbFTDIController;
@@ -17,16 +16,13 @@ import gpsplus.rtkgps.usb.UsbPl2303Controller;
 import gpsplus.rtkgps.usb.UsbSerialController;
 import gpsplus.rtkgps.usb.UsbSerialController.UsbControllerException;
 import gpsplus.rtkgps.utils.HexString;
-
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.HashMap;
-
 import javax.annotation.CheckForNull;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
-
 
 public class UsbToRtklib {
 
@@ -40,7 +36,8 @@ public class UsbToRtklib {
     public static final int STATE_WAITING = 3;
     public static final int STATE_RECONNECTING = 4;
 
-    public static final String ACTION_USB_DEVICE_ATTACHED = "gpsplus.rtkgps.UsbToRtklib.ACTION_USB_DEVICE_ATTACHED";
+    public static final String ACTION_USB_DEVICE_ATTACHED =
+            "gpsplus.rtkgps.UsbToRtklib.ACTION_USB_DEVICE_ATTACHED";
 
     final LocalSocketThread mLocalSocketThread;
     final UsbReceiver mUsbReceiver;
@@ -49,15 +46,17 @@ public class UsbToRtklib {
 
     public static final int RECONNECT_TIMEOUT_MS = 2000;
 
-    private static final Callbacks sDummyCallbacks = new Callbacks() {
-        @Override
-        public void onConnected() {}
-        @Override
-        public void onStopped() {}
-        @Override
-        public void onConnectionLost() {}
-    };
+    private static final Callbacks sDummyCallbacks =
+            new Callbacks() {
+                @Override
+                public void onConnected() {}
 
+                @Override
+                public void onStopped() {}
+
+                @Override
+                public void onConnectionLost() {}
+            };
 
     public interface Callbacks {
 
@@ -66,9 +65,7 @@ public class UsbToRtklib {
         public void onStopped();
 
         public void onConnectionLost();
-
     }
-
 
     public UsbToRtklib(Context serviceContext, @Nonnull String localSocketPath) {
         mLocalSocketThread = new LocalSocketThread(localSocketPath);
@@ -102,7 +99,6 @@ public class UsbToRtklib {
         mCallbacks = callbacks;
     }
 
-
     private final class LocalSocketThread extends RtklibLocalSocketThread {
 
         public LocalSocketThread(String socketPath) {
@@ -126,7 +122,7 @@ public class UsbToRtklib {
 
             try {
                 mUsbReceiver.write(buffer, 0, count);
-            }catch(IOException e) {
+            } catch (IOException e) {
                 e.printStackTrace();
                 return false;
             }
@@ -138,7 +134,6 @@ public class UsbToRtklib {
             mCallbacks.onConnected();
         }
     }
-
 
     private class UsbReceiver {
 
@@ -171,7 +166,6 @@ public class UsbToRtklib {
             f.addAction(UsbManager.ACTION_USB_DEVICE_DETACHED);
             f.addAction(ACTION_USB_PERMISSION);
 
-
             mContext.registerReceiver(mUsbStateListener, f);
 
             mServiceThread = new UsbServiceThread();
@@ -190,7 +184,6 @@ public class UsbToRtklib {
         public synchronized SerialLineConfiguration getSerialLineConfiguration() {
             return new SerialLineConfiguration(mSerialLineConfiguration);
         }
-
 
         public boolean isDeviceReady() {
             return mIsUsbDeviceReadyCondvar.block(1);
@@ -219,7 +212,7 @@ public class UsbToRtklib {
             deviceList = mUsbManager.getDeviceList();
             if (DBG) Log.v(TAG, "DeviceList size: " + deviceList.size());
 
-            for (UsbDevice d: deviceList.values()) {
+            for (UsbDevice d : deviceList.values()) {
                 if (probeDevice(d) != null) {
                     return d;
                 }
@@ -231,27 +224,31 @@ public class UsbToRtklib {
         private UsbSerialController probeDevice(UsbDevice d) {
             if (DBG) Log.d(TAG, "probeDevice() device=" + d.toString());
             try {
-                final UsbPl2303Controller c = new UsbPl2303Controller(mUsbManager, d, this.mContext);
+                final UsbPl2303Controller c =
+                        new UsbPl2303Controller(mUsbManager, d, this.mContext);
                 return c;
-            }catch(UsbControllerException ignore) { }
+            } catch (UsbControllerException ignore) {
+            }
 
             try {
                 final UsbAcmController c = new UsbAcmController(mUsbManager, d, this.mContext);
                 return c;
-            }catch (UsbControllerException ignore) {}
+            } catch (UsbControllerException ignore) {
+            }
 
             try {
                 final UsbFTDIController c = new UsbFTDIController(mUsbManager, d, this.mContext);
                 return c;
-            }catch (UsbControllerException ignore) {}
+            } catch (UsbControllerException ignore) {
+            }
 
-           return null;
+            return null;
         }
 
         private void requestPermission(UsbDevice d) {
             if (DBG) Log.d(TAG, "requestPermission() device=" + d.toString());
-            final PendingIntent premissionIntent = PendingIntent.getBroadcast(mContext,
-                    0, new Intent(ACTION_USB_PERMISSION), 0);
+            final PendingIntent premissionIntent =
+                    PendingIntent.getBroadcast(mContext, 0, new Intent(ACTION_USB_PERMISSION), 0);
             mUsbManager.requestPermission(d, premissionIntent);
         }
 
@@ -287,35 +284,37 @@ public class UsbToRtklib {
             controller.setSerialLineConfiguration(mSerialLineConfiguration);
 
             mServiceThread.setController(controller);
-
         }
 
-        private final BroadcastReceiver mUsbStateListener = new BroadcastReceiver() {
+        private final BroadcastReceiver mUsbStateListener =
+                new BroadcastReceiver() {
 
-            @Override
-            public void onReceive(Context context, Intent intent) {
-                UsbDevice device;
-                String action = intent.getAction();
-                Log.v(TAG, "Received intent " + action);
+                    @Override
+                    public void onReceive(Context context, Intent intent) {
+                        UsbDevice device;
+                        String action = intent.getAction();
+                        Log.v(TAG, "Received intent " + action);
 
-                if (action.equals(ACTION_USB_DEVICE_ATTACHED)) {
-                    device = (UsbDevice) intent.getParcelableExtra(UsbManager.EXTRA_DEVICE);
-                    onUsbDeviceAttached(device);
-                }else if (action.equals(UsbManager.ACTION_USB_DEVICE_DETACHED)) {
-                    device = (UsbDevice) intent.getParcelableExtra(UsbManager.EXTRA_DEVICE);
-                    onUsbDeviceDetached(device);
-                }else if (action.equals(ACTION_USB_PERMISSION)) {
-                    boolean granted;
-                    device = (UsbDevice) intent.getParcelableExtra(UsbManager.EXTRA_DEVICE);
-                    granted = intent.getBooleanExtra(UsbManager.EXTRA_PERMISSION_GRANTED, false);
-                    if (granted) {
-                        onUsbPermissionGranted(device);
+                        if (action.equals(ACTION_USB_DEVICE_ATTACHED)) {
+                            device = (UsbDevice) intent.getParcelableExtra(UsbManager.EXTRA_DEVICE);
+                            onUsbDeviceAttached(device);
+                        } else if (action.equals(UsbManager.ACTION_USB_DEVICE_DETACHED)) {
+                            device = (UsbDevice) intent.getParcelableExtra(UsbManager.EXTRA_DEVICE);
+                            onUsbDeviceDetached(device);
+                        } else if (action.equals(ACTION_USB_PERMISSION)) {
+                            boolean granted;
+                            device = (UsbDevice) intent.getParcelableExtra(UsbManager.EXTRA_DEVICE);
+                            granted =
+                                    intent.getBooleanExtra(
+                                            UsbManager.EXTRA_PERMISSION_GRANTED, false);
+                            if (granted) {
+                                onUsbPermissionGranted(device);
+                            }
+                        } else {
+                            Log.e(TAG, "Unknown action " + action);
+                        }
                     }
-                }else {
-                    Log.e(TAG, "Unknown action " + action);
-                }
-            }
-        };
+                };
 
         private class UsbServiceThread extends Thread {
 
@@ -357,8 +356,7 @@ public class UsbToRtklib {
                 mConnectionState = state;
                 if (DBG) Log.d(TAG, "setState() " + oldState + " -> " + state);
 
-                if (mConnectionState == STATE_CONNECTED)
-                    mIsUsbDeviceReadyCondvar.open();
+                if (mConnectionState == STATE_CONNECTED) mIsUsbDeviceReadyCondvar.open();
                 else {
                     mIsUsbDeviceReadyCondvar.close();
                     mLocalSocketThread.disconnect();
@@ -370,7 +368,7 @@ public class UsbToRtklib {
                 mCallbacks.onStopped();
                 if (mUsbController != null) {
                     mUsbController.detach();
-                    mUsbController=null;
+                    mUsbController = null;
                 }
             }
 
@@ -380,7 +378,7 @@ public class UsbToRtklib {
              */
             public void write(byte[] buffer, int offset, int count) throws IOException {
                 OutputStream os;
-                synchronized(this) {
+                synchronized (this) {
                     if (mConnectionState != STATE_CONNECTED) {
                         Log.e(TAG, "write() error: not connected");
                         return;
@@ -398,10 +396,16 @@ public class UsbToRtklib {
 
                 serialControllerSet.block();
 
-                synchronized(UsbReceiver.this) {
+                synchronized (UsbReceiver.this) {
                     synchronized (this) {
                         throwIfCancelRequested();
-                        if (DBG) Log.v(TAG, "attach(). conf: "+ mUsbController.getSerialLineConfiguration().toString());
+                        if (DBG)
+                            Log.v(
+                                    TAG,
+                                    "attach(). conf: "
+                                            + mUsbController
+                                                    .getSerialLineConfiguration()
+                                                    .toString());
                         mUsbController.attach();
                         mInputStream = mUsbController.getInputStream();
                         mOutputStream = mUsbController.getOutputStream();
@@ -414,17 +418,17 @@ public class UsbToRtklib {
 
                 if (DBG) Log.v(TAG, "connectLoop()");
 
-                while(true) {
+                while (true) {
                     try {
                         connect();
                         return;
-                    }catch (UsbControllerException e) {
-                        synchronized(this) {
+                    } catch (UsbControllerException e) {
+                        synchronized (this) {
                             throwIfCancelRequested();
                             setState(STATE_RECONNECTING);
                             try {
                                 wait(RECONNECT_TIMEOUT_MS);
-                            } catch(InterruptedException ie) {
+                            } catch (InterruptedException ie) {
                                 throwIfCancelRequested();
                             }
                         }
@@ -432,33 +436,31 @@ public class UsbToRtklib {
                 }
             }
 
-
             private void transferDataLoop() throws CancelRequestedException {
                 int rcvd;
                 final byte buf[] = new byte[4096];
 
                 try {
-                    while(true) {
-                        rcvd =  mInputStream.read(buf, 0, buf.length);
+                    while (true) {
+                        rcvd = mInputStream.read(buf, 0, buf.length);
                         if (rcvd >= 0) {
                             try {
                                 mLocalSocketThread.write(buf, 0, rcvd);
-                                if ( (rcvd > 0) && DBG ){
-                                    Log.i(TAG, "READ from inputStream :"+rcvd+" bytes");
-                                    Log.i(TAG, HexString.bytesToHex(buf,rcvd));
-                                    Log.i(TAG, HexString.bytesToAscii(buf,rcvd));
+                                if ((rcvd > 0) && DBG) {
+                                    Log.i(TAG, "READ from inputStream :" + rcvd + " bytes");
+                                    Log.i(TAG, HexString.bytesToHex(buf, rcvd));
+                                    Log.i(TAG, HexString.bytesToAscii(buf, rcvd));
                                 }
-                            }catch (IOException e) {
+                            } catch (IOException e) {
                                 // TODO
                                 e.printStackTrace();
                             }
                         }
-                        if (rcvd < 0)
-                            throw new IOException("EOF");
+                        if (rcvd < 0) throw new IOException("EOF");
                     }
-                }catch (IOException e) {
-                    synchronized(this) {
-                        if (mUsbController!=null) mUsbController.detach();
+                } catch (IOException e) {
+                    synchronized (this) {
+                        if (mUsbController != null) mUsbController.detach();
                         mInputStream = RtklibLocalSocketThread.DummyInputStream.instance;
                         mOutputStream = RtklibLocalSocketThread.DummyOutputStream.instance;
                         throwIfCancelRequested();
@@ -482,7 +484,8 @@ public class UsbToRtklib {
                         setState(STATE_RECONNECTING);
                         mCallbacks.onConnectionLost();
                     }
-                }catch(CancelRequestedException cre) {}
+                } catch (CancelRequestedException cre) {
+                }
             }
         }
 
@@ -490,5 +493,4 @@ public class UsbToRtklib {
             private static final long serialVersionUID = 1L;
         }
     }
-
 }

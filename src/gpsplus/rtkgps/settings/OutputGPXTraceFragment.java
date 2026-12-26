@@ -4,9 +4,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.preference.EditTextPreference;
 import android.text.TextUtils;
-
 import gpsplus.rtkgps.R;
-
 import javax.annotation.Nonnull;
 
 public class OutputGPXTraceFragment extends StreamFragment {
@@ -29,11 +27,12 @@ public class OutputGPXTraceFragment extends StreamFragment {
     @Override
     protected void refresh() {
         super.refresh();
-        showText((EditTextPreference)findPreference(KEY_FILENAME));
+        showText((EditTextPreference) findPreference(KEY_FILENAME));
     }
 
     public static void setDefaultValues(Context ctx, boolean force) {
-        final SharedPreferences prefs = ctx.getSharedPreferences(SHARED_PREFS_NAME, Context.MODE_PRIVATE);
+        final SharedPreferences prefs =
+                ctx.getSharedPreferences(SHARED_PREFS_NAME, Context.MODE_PRIVATE);
         if (force || !prefs.contains(KEY_FILENAME)) {
             prefs.edit().putString(KEY_FILENAME, DEFAULT_FILENAME).apply();
         }

@@ -3,10 +3,8 @@ package gpsplus.rtkgps.utils;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
-
 import gpsplus.rtkgps.R;
 import gpsplus.rtklib.constants.GeoidModel;
-
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
 import java.io.File;
@@ -20,7 +18,6 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
-
 import okhttp3.Call;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
@@ -31,13 +28,22 @@ import okhttp3.Response;
  * outlive the activity, so a download goes on when the screen is rotated.
  */
 public enum GeoidInstaller {
-
-    EGM96(GeoidModel.EGM96_M150, GeoidConverter.Format.EGM96_M150, "egm96-15",
-            "c905dbac7dcf2715059afb64cf0865e1072b6640b2399c942ff681c556de5629", 1937250,
-            R.string.tools_geoid_egm96, R.string.tools_geoid_egm96_info),
-    EGM2008(GeoidModel.EGM2008_M25, GeoidConverter.Format.EGM2008_M25, "egm2008-2_5",
-            "ad5b8b2daffab7c71342518606f52bc9989ae8be1fd1b057eea3c634c1ac4d17", 64075324,
-            R.string.tools_geoid_egm2008, R.string.tools_geoid_egm2008_info);
+    EGM96(
+            GeoidModel.EGM96_M150,
+            GeoidConverter.Format.EGM96_M150,
+            "egm96-15",
+            "c905dbac7dcf2715059afb64cf0865e1072b6640b2399c942ff681c556de5629",
+            1937250,
+            R.string.tools_geoid_egm96,
+            R.string.tools_geoid_egm96_info),
+    EGM2008(
+            GeoidModel.EGM2008_M25,
+            GeoidConverter.Format.EGM2008_M25,
+            "egm2008-2_5",
+            "ad5b8b2daffab7c71342518606f52bc9989ae8be1fd1b057eea3c634c1ac4d17",
+            64075324,
+            R.string.tools_geoid_egm2008,
+            R.string.tools_geoid_egm2008_info);
 
     private static final String TAG = GeoidInstaller.class.getSimpleName();
 
@@ -57,8 +63,14 @@ public enum GeoidInstaller {
     private volatile boolean mCancelled;
     private volatile Call mCall;
 
-    GeoidInstaller(GeoidModel model, GeoidConverter.Format format, String name, String sha256,
-            long downloadSize, int nameResId, int infoResId) {
+    GeoidInstaller(
+            GeoidModel model,
+            GeoidConverter.Format format,
+            String name,
+            String sha256,
+            long downloadSize,
+            int nameResId,
+            int infoResId) {
         this.model = model;
         this.mFormat = format;
         this.mName = name;
@@ -91,7 +103,7 @@ public enum GeoidInstaller {
     }
 
     public int getProgressPercent() {
-        return (int)Math.min(100, mDownloaded * 100 / downloadSize);
+        return (int) Math.min(100, mDownloaded * 100 / downloadSize);
     }
 
     public boolean delete() {
@@ -112,13 +124,17 @@ public enum GeoidInstaller {
         mErrorResId = 0;
         mDownloaded = 0;
         final Handler handler = new Handler(Looper.getMainLooper());
-        new Thread(() -> {
-            final int error = install();
-            handler.post(() -> {
-                mErrorResId = error;
-                mRunning = false;
-            });
-        }, "geoid-" + mName).start();
+        new Thread(
+                        () -> {
+                            final int error = install();
+                            handler.post(
+                                    () -> {
+                                        mErrorResId = error;
+                                        mRunning = false;
+                                    });
+                        },
+                        "geoid-" + mName)
+                .start();
     }
 
     private int install() {
@@ -127,7 +143,8 @@ public enum GeoidInstaller {
 
         final File dir = file.getParentFile();
         if (!dir.isDirectory() && !dir.mkdirs()) return R.string.tools_error_storage;
-        if (dir.getUsableSpace() < mFormat.getFileSize() + 10_000_000L) return R.string.tools_error_space;
+        if (dir.getUsableSpace() < mFormat.getFileSize() + 10_000_000L)
+            return R.string.tools_error_space;
 
         try {
             download(part);
@@ -150,15 +167,16 @@ public enum GeoidInstaller {
 
     private void download(File part) throws IOException, NoSuchAlgorithmException {
         final MessageDigest sha256 = MessageDigest.getInstance("SHA-256");
-        final Call call = new OkHttpClient().newCall(
-                new Request.Builder().url(String.format(URL, mName)).build());
+        final Call call =
+                new OkHttpClient()
+                        .newCall(new Request.Builder().url(String.format(URL, mName)).build());
         mCall = call;
         if (mCancelled) return;
 
         try (Response response = call.execute()) {
             if (!response.isSuccessful()) throw new IOException("HTTP " + response.code());
-            final InputStream in = new DigestInputStream(
-                    new ProgressStream(response.body().byteStream()), sha256);
+            final InputStream in =
+                    new DigestInputStream(new ProgressStream(response.body().byteStream()), sha256);
             final ZipInputStream zip = new ZipInputStream(in);
             ZipEntry entry;
             do {
@@ -171,14 +189,14 @@ public enum GeoidInstaller {
             }
             // The checksum is of the whole archive
             final byte[] buf = new byte[1 << 14];
-            while (in.read(buf) >= 0) { }
+            while (in.read(buf) >= 0) {}
         }
         if (!mSha256.equalsIgnoreCase(HexString.bytesToHex(sha256.digest()))) {
             throw new ChecksumException();
         }
     }
 
-    private static class ChecksumException extends IOException { }
+    private static class ChecksumException extends IOException {}
 
     private class ProgressStream extends FilterInputStream {
         ProgressStream(InputStream in) {

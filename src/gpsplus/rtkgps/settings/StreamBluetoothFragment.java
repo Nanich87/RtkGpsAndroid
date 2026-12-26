@@ -9,18 +9,15 @@ import android.preference.ListPreference;
 import android.preference.Preference;
 import android.preference.Preference.OnPreferenceChangeListener;
 import android.text.TextUtils;
-
 import gpsplus.rtkgps.MainActivity;
 import gpsplus.rtkgps.R;
 import gpsplus.rtklib.RtkServerSettings.TransportSettings;
 import gpsplus.rtklib.constants.StreamType;
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
-
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
@@ -75,13 +72,16 @@ public class StreamBluetoothFragment {
 
         @Override
         public String getPath() {
-            if (mPath == null) throw new IllegalStateException("Path not initialized. Call updatePath()");
+            if (mPath == null)
+                throw new IllegalStateException("Path not initialized. Call updatePath()");
             return mPath;
         }
 
         public void updatePath(Context context, String sharedPrefsName) {
-            mPath = MainActivity.getLocalSocketPath(context,
-                    bluetoothLocalSocketName(address, sharedPrefsName)).getAbsolutePath();
+            mPath =
+                    MainActivity.getLocalSocketPath(
+                                    context, bluetoothLocalSocketName(address, sharedPrefsName))
+                            .getAbsolutePath();
         }
 
         @Override
@@ -96,26 +96,32 @@ public class StreamBluetoothFragment {
 
     /** Saves the name together with the address */
     static void initDevicePreference(ListPreference pref) {
-        pref.setOnPreferenceChangeListener(new OnPreferenceChangeListener() {
-            @Override
-            public boolean onPreferenceChange(Preference preference, Object newValue) {
-                String name = BluetoothAdapter.getDefaultAdapter()
-                        .getRemoteDevice(newValue.toString()).getName();
-                if (name == null) name = newValue.toString();
-                preference.getSharedPreferences().edit().putString(KEY_DEVICE_NAME, name).apply();
-                return true;
-            }
-        });
+        pref.setOnPreferenceChangeListener(
+                new OnPreferenceChangeListener() {
+                    @Override
+                    public boolean onPreferenceChange(Preference preference, Object newValue) {
+                        String name =
+                                BluetoothAdapter.getDefaultAdapter()
+                                        .getRemoteDevice(newValue.toString())
+                                        .getName();
+                        if (name == null) name = newValue.toString();
+                        preference
+                                .getSharedPreferences()
+                                .edit()
+                                .putString(KEY_DEVICE_NAME, name)
+                                .apply();
+                        return true;
+                    }
+                });
     }
 
     public static void setDefaultValue(Context ctx, String sharedPrefsName, Value value) {
         final SharedPreferences prefs;
         prefs = ctx.getSharedPreferences(sharedPrefsName, Context.MODE_PRIVATE);
-        prefs
-            .edit()
-            .putString(KEY_DEVICE_NAME, value.name)
-            .putString(KEY_DEVICE_ADDRESS, value.address)
-            .apply();
+        prefs.edit()
+                .putString(KEY_DEVICE_NAME, value.name)
+                .putString(KEY_DEVICE_ADDRESS, value.address)
+                .apply();
     }
 
     private static class BluetoothDeviceComparator implements Comparator<BluetoothDevice> {
@@ -124,8 +130,8 @@ public class StreamBluetoothFragment {
             String name0, name1;
             name0 = arg0.getName();
             name1 = arg1.getName();
-            if (name0 == null) name0="";
-            if (name1 == null) name1="";
+            if (name0 == null) name0 = "";
+            if (name1 == null) name1 = "";
             return name0.compareToIgnoreCase(name1);
         }
     }
@@ -137,7 +143,7 @@ public class StreamBluetoothFragment {
 
         if (adapter == null || !adapter.isEnabled()) {
             pairedDevicesSet = null;
-        }else {
+        } else {
             pairedDevicesSet = adapter.getBondedDevices();
         }
 
@@ -157,7 +163,7 @@ public class StreamBluetoothFragment {
         entries = new String[pairedDevices.size()];
         values = new String[pairedDevices.size()];
 
-        for (int i=0; i<entries.length; ++i) {
+        for (int i = 0; i < entries.length; ++i) {
             final BluetoothDevice dev = pairedDevices.get(i);
             entries[i] = dev.getName();
             values[i] = dev.getAddress();
@@ -170,17 +176,18 @@ public class StreamBluetoothFragment {
         final CharSequence entry = deviceSelectorPref.getEntry();
         if (entry == null) {
             deviceSelectorPref.setSummary(R.string.bluetooth_device_not_selected);
-        }else {
+        } else {
             deviceSelectorPref.setSummary(entry);
         }
     }
 
     @Nonnull
-    public static Value readSettings(Context context, SharedPreferences prefs, String sharedPrefsName) {
+    public static Value readSettings(
+            Context context, SharedPreferences prefs, String sharedPrefsName) {
         String address;
 
         address = prefs.getString(KEY_DEVICE_ADDRESS, null);
-        if (address == null)  throw new IllegalStateException("setDefaultValues() must be called");
+        if (address == null) throw new IllegalStateException("setDefaultValues() must be called");
 
         final Value v = new Value(address, prefs.getString(KEY_DEVICE_NAME, ""));
         v.updatePath(context, sharedPrefsName);
@@ -196,8 +203,7 @@ public class StreamBluetoothFragment {
     }
 
     public static String readSummary(Resources r, SharedPreferences prefs) {
-        String name=prefs.getString(KEY_DEVICE_NAME, "");
+        String name = prefs.getString(KEY_DEVICE_NAME, "");
         return getSummary(r, name);
     }
-
 }

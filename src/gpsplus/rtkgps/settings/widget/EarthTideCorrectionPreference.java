@@ -2,7 +2,6 @@ package gpsplus.rtkgps.settings.widget;
 
 import android.content.Context;
 import android.util.AttributeSet;
-
 import gpsplus.rtklib.constants.EarthTideCorrectionType;
 
 public class EarthTideCorrectionPreference extends EnumListPreference<EarthTideCorrectionType> {
@@ -21,5 +20,4 @@ public class EarthTideCorrectionPreference extends EnumListPreference<EarthTideC
         setValues(EarthTideCorrectionType.values());
         setDefaultValue(EarthTideCorrectionType.OFF);
     }
-
 }

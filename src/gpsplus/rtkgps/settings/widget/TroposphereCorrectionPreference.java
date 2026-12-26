@@ -2,7 +2,6 @@ package gpsplus.rtkgps.settings.widget;
 
 import android.content.Context;
 import android.util.AttributeSet;
-
 import gpsplus.rtklib.constants.TroposphereOption;
 
 public class TroposphereCorrectionPreference extends EnumListPreference<TroposphereOption> {
@@ -21,5 +20,4 @@ public class TroposphereCorrectionPreference extends EnumListPreference<Troposph
         setValues(TroposphereOption.values());
         setDefaultValue(TroposphereOption.OFF);
     }
-
 }

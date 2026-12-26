@@ -38,7 +38,7 @@ public enum TroposphereOption implements IHasRtklibId {
     }
 
     public static TroposphereOption valueOf(int rtklibId) {
-        for (TroposphereOption v: values()) {
+        for (TroposphereOption v : values()) {
             if (v.mRtklibId == rtklibId) return v;
         }
         throw new IllegalArgumentException();

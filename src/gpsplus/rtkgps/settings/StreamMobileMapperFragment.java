@@ -2,12 +2,10 @@ package gpsplus.rtkgps.settings;
 
 import android.content.Context;
 import android.content.SharedPreferences;
-
-import javax.annotation.Nonnull;
-
 import gpsplus.rtkgps.MainActivity;
 import gpsplus.rtklib.RtkServerSettings.TransportSettings;
 import gpsplus.rtklib.constants.StreamType;
+import javax.annotation.Nonnull;
 
 public class StreamMobileMapperFragment {
 
@@ -16,7 +14,8 @@ public class StreamMobileMapperFragment {
     public static final String MOBILEMAPPER_RAW_AUTOCAPTURE = "stream_mobilemapper_autocapture";
     public static final String MOBILEMAPPER_DYNAMIC_MODEL = "stream_mobilemapper_dynmodel";
     public static final String MOBILEMAPPER_FORCE_COLDSTART = "stream_mobilemapper_force_coldstart";
-    public static final String MOBILEMAPPER_ENABLE_NATIVE_SBAS = "stream_mobilemapper_enable_native_sbas";
+    public static final String MOBILEMAPPER_ENABLE_NATIVE_SBAS =
+            "stream_mobilemapper_enable_native_sbas";
     public static final String MOBILEMAPPER_DISBALE_NMEA = "stream_mobilemapper_disable_NMEA";
 
     public static final class Value implements TransportSettings {
@@ -39,13 +38,16 @@ public class StreamMobileMapperFragment {
 
         @Override
         public String getPath() {
-            if (mPath == null) throw new IllegalStateException("Path not initialized. Call updatePath()");
+            if (mPath == null)
+                throw new IllegalStateException("Path not initialized. Call updatePath()");
             return mPath;
         }
 
         public void updatePath(Context context, String sharedPrefsName) {
-            mPath = MainActivity.getLocalSocketPath(context,
-                    mobileMapperLocalSocketName(sharedPrefsName)).getAbsolutePath();
+            mPath =
+                    MainActivity.getLocalSocketPath(
+                                    context, mobileMapperLocalSocketName(sharedPrefsName))
+                            .getAbsolutePath();
         }
 
         @Nonnull
@@ -61,27 +63,27 @@ public class StreamMobileMapperFragment {
             this.mAutocapture = mAutocapture;
         }
 
-        public void setForceColdStart(boolean coldStart){
+        public void setForceColdStart(boolean coldStart) {
             this.mForceColdStart = coldStart;
         }
 
-        public boolean isForceColdStart(){
+        public boolean isForceColdStart() {
             return mForceColdStart;
         }
 
-        public void setDisableNMEA(boolean disableNMEA){
+        public void setDisableNMEA(boolean disableNMEA) {
             this.mDisableNMEA = disableNMEA;
         }
 
-        public boolean isDisableNMEA(){
+        public boolean isDisableNMEA() {
             return mDisableNMEA;
         }
 
-        public void setEnableNativeSBAS(boolean enableNativeSBAS){
+        public void setEnableNativeSBAS(boolean enableNativeSBAS) {
             this.mEnableNativeSBAS = enableNativeSBAS;
         }
 
-        public boolean isEnableNativeSBAS(){
+        public boolean isEnableNativeSBAS() {
             return mEnableNativeSBAS;
         }
 
@@ -109,13 +111,12 @@ public class StreamMobileMapperFragment {
     public static void setDefaultValue(Context ctx, String sharedPrefsName, Value value) {
         final SharedPreferences prefs;
         prefs = ctx.getSharedPreferences(sharedPrefsName, Context.MODE_PRIVATE);
-        prefs
-                .edit()
-                .putBoolean(MOBILEMAPPER_RAW_AUTOCAPTURE,true)
+        prefs.edit()
+                .putBoolean(MOBILEMAPPER_RAW_AUTOCAPTURE, true)
                 .putBoolean(MOBILEMAPPER_FORCE_COLDSTART, true)
                 .putString(MOBILEMAPPER_DYNAMIC_MODEL, "1")
                 .putBoolean(MOBILEMAPPER_ENABLE_NATIVE_SBAS, true)
-                .putBoolean(MOBILEMAPPER_DISBALE_NMEA,true)
+                .putBoolean(MOBILEMAPPER_DISBALE_NMEA, true)
                 .apply();
     }
 
@@ -123,16 +124,16 @@ public class StreamMobileMapperFragment {
         return MOBILEMAPPER_INTERNAL_SENSOR_STR;
     }
 
-    public static Value readSettings(Context context,
-                                     SharedPreferences prefs, String sharedPrefsName) {
+    public static Value readSettings(
+            Context context, SharedPreferences prefs, String sharedPrefsName) {
         final Value v;
         v = new Value();
         v.updatePath(context, sharedPrefsName);
-        String strDynamicModel= prefs.getString(MOBILEMAPPER_DYNAMIC_MODEL,null);
-        v.setAutocapture(prefs.getBoolean(MOBILEMAPPER_RAW_AUTOCAPTURE,false));
-        v.setForceColdStart(prefs.getBoolean(MOBILEMAPPER_FORCE_COLDSTART,true));
-        v.setEnableNativeSBAS(prefs.getBoolean(MOBILEMAPPER_ENABLE_NATIVE_SBAS,true));
-        v.setDisableNMEA(prefs.getBoolean(MOBILEMAPPER_DISBALE_NMEA,true));
+        String strDynamicModel = prefs.getString(MOBILEMAPPER_DYNAMIC_MODEL, null);
+        v.setAutocapture(prefs.getBoolean(MOBILEMAPPER_RAW_AUTOCAPTURE, false));
+        v.setForceColdStart(prefs.getBoolean(MOBILEMAPPER_FORCE_COLDSTART, true));
+        v.setEnableNativeSBAS(prefs.getBoolean(MOBILEMAPPER_ENABLE_NATIVE_SBAS, true));
+        v.setDisableNMEA(prefs.getBoolean(MOBILEMAPPER_DISBALE_NMEA, true));
 
         if (strDynamicModel != null) v.setDynamicModel(Integer.parseInt(strDynamicModel));
 

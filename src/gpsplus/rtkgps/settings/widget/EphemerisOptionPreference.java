@@ -2,7 +2,6 @@ package gpsplus.rtkgps.settings.widget;
 
 import android.content.Context;
 import android.util.AttributeSet;
-
 import gpsplus.rtklib.constants.EphemerisOption;
 
 public class EphemerisOptionPreference extends EnumListPreference<EphemerisOption> {
@@ -21,5 +20,4 @@ public class EphemerisOptionPreference extends EnumListPreference<EphemerisOptio
         setValues(EphemerisOption.values());
         setDefaultValue(EphemerisOption.BRDC);
     }
-
 }

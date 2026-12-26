@@ -2,7 +2,6 @@ package gpsplus.rtkgps.settings.widget;
 
 import android.content.Context;
 import android.util.AttributeSet;
-
 import gpsplus.rtklib.constants.PositioningMode;
 
 public class PositioningModePreference extends EnumListPreference<PositioningMode> {
@@ -21,5 +20,4 @@ public class PositioningModePreference extends EnumListPreference<PositioningMod
         setValues(PositioningMode.values());
         setDefaultValue(PositioningMode.SINGLE);
     }
-
 }

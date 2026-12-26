@@ -3,7 +3,6 @@ package gpsplus.rtkgps.settings;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
-
 import gpsplus.rtkgps.R;
 
 /** Settings of one stream */
@@ -14,7 +13,8 @@ public class StreamDetailActivity extends StreamsBaseActivity {
     private Stream mStream;
 
     static void show(Context ctx, Stream stream) {
-        ctx.startActivity(new Intent(ctx, StreamDetailActivity.class).putExtra(EXTRA_STREAM, stream.name()));
+        ctx.startActivity(
+                new Intent(ctx, StreamDetailActivity.class).putExtra(EXTRA_STREAM, stream.name()));
     }
 
     @Override
@@ -26,9 +26,10 @@ public class StreamDetailActivity extends StreamsBaseActivity {
         setTitle(mStream.titleResId);
 
         if (savedInstanceState == null) {
-            getFragmentManager().beginTransaction()
-                .replace(R.id.fragment_container, mStream.createFragment())
-                .commit();
+            getFragmentManager()
+                    .beginTransaction()
+                    .replace(R.id.fragment_container, mStream.createFragment())
+                    .commit();
         }
     }
 

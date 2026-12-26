@@ -2,7 +2,6 @@ package gpsplus.rtklib.constants;
 
 import gpsplus.rtkgps.R;
 
-
 /** Stream type STR_XXX */
 public enum StreamType implements IHasRtklibId {
 
@@ -48,7 +47,6 @@ public enum StreamType implements IHasRtklibId {
 
     // XXX
     MOBILEMAPPER(100, R.string.str_mobilemapper),
-
     ;
 
     private final int mRtklibId;
@@ -70,7 +68,7 @@ public enum StreamType implements IHasRtklibId {
     }
 
     public static StreamType valueOf(int rtklibId) {
-        for (StreamType v: values()) {
+        for (StreamType v : values()) {
             if (v.mRtklibId == rtklibId) return v;
         }
         throw new IllegalArgumentException();

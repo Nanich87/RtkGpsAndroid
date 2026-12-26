@@ -3,7 +3,6 @@ package gpsplus.rtklib.constants;
 import gpsplus.rtkgps.R;
 
 public enum StationPositionType implements IHasRtklibId {
-
     POS_IN_PRCOPT(0, R.string.stapos_in_prcopt),
 
     AVG_OF_SINGLE_POS(2, R.string.stapos_avg_of_single),
@@ -12,9 +11,7 @@ public enum StationPositionType implements IHasRtklibId {
 
     RINEX_HEADER(4, R.string.stapos_rinex_hdr),
 
-    RTCM_POS(5, R.string.stapos_rtcm_pos)
-
-    ;
+    RTCM_POS(5, R.string.stapos_rtcm_pos);
 
     private final int mRtklibId;
     private final int mNameResId;
@@ -35,7 +32,7 @@ public enum StationPositionType implements IHasRtklibId {
     }
 
     public static StationPositionType valueOf(int type) {
-        for (StationPositionType v: StationPositionType.values()) {
+        for (StationPositionType v : StationPositionType.values()) {
             if (v.mRtklibId == type) {
                 return v;
             }

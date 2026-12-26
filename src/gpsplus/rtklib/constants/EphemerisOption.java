@@ -12,17 +12,17 @@ public enum EphemerisOption implements IHasRtklibId {
     /** ephemeris option: broadcast ephemeris */
     BRDC(0, R.string.ephopt_brdc, null),
     /** ephemeris option: precise ephemeris */
-    PREC_ESU_ESA(1, R.string.ephopt_prec,PreciseEphemerisProvider.ESU_ESA),
+    PREC_ESU_ESA(1, R.string.ephopt_prec, PreciseEphemerisProvider.ESU_ESA),
     /** ephemeris option: precise ephemeris */
-    PREC_IGU_IGN(1, R.string.ephopt_prec_ign,PreciseEphemerisProvider.IGU_IGN),
+    PREC_IGU_IGN(1, R.string.ephopt_prec_ign, PreciseEphemerisProvider.IGU_IGN),
     /** ephemeris option: precise ephemeris */
-    PREC_IGU_NASA(1, R.string.ephopt_prec_nasa,PreciseEphemerisProvider.IGU_NASA),
+    PREC_IGU_NASA(1, R.string.ephopt_prec_nasa, PreciseEphemerisProvider.IGU_NASA),
     /** ephemeris option: broadcast + SBAS */
-    SBAS(2, R.string.ephopt_sbas,null),
+    SBAS(2, R.string.ephopt_sbas, null),
     /** ephemeris option: broadcast + SSR APC correction (antenna phase  center value) */
-    SSRAPC(3, R.string.ephopt_ssrapc,null),
+    SSRAPC(3, R.string.ephopt_ssrapc, null),
     /** ephemeris option: broadcast + SSR CoM correction (satellite center of mass value)*/
-    SSRCOM(4, R.string.ephopt_ssrcom,null),
+    SSRCOM(4, R.string.ephopt_ssrcom, null),
     ;
 
     private final int mRtklibId;
@@ -45,10 +45,12 @@ public enum EphemerisOption implements IHasRtklibId {
         return mNameResId;
     }
 
-    public PreciseEphemerisProvider getProvider(){ return mProvider;}
+    public PreciseEphemerisProvider getProvider() {
+        return mProvider;
+    }
 
     public static EphemerisOption valueOf(int rtklibId) {
-        for (EphemerisOption v: values()) {
+        for (EphemerisOption v : values()) {
             if (v.mRtklibId == rtklibId) return v;
         }
         throw new IllegalArgumentException();

@@ -2,13 +2,10 @@ package gpsplus.rtkgps.settings;
 
 import android.content.Context;
 import android.content.SharedPreferences;
-
 import gpsplus.rtkgps.MainActivity;
 import gpsplus.rtklib.RtkServerSettings.TransportSettings;
 import gpsplus.rtklib.constants.StreamType;
-
 import java.io.File;
-
 import javax.annotation.Nonnull;
 
 public class StreamFileClientFragment {
@@ -50,10 +47,7 @@ public class StreamFileClientFragment {
     public static void setDefaultValue(Context ctx, String sharedPrefsName, Value value) {
         final SharedPreferences prefs;
         prefs = ctx.getSharedPreferences(sharedPrefsName, Context.MODE_PRIVATE);
-        prefs
-            .edit()
-            .putString(KEY_FILENAME, value.filename)
-            .apply();
+        prefs.edit().putString(KEY_FILENAME, value.filename).apply();
     }
 
     @Nonnull
@@ -62,7 +56,7 @@ public class StreamFileClientFragment {
         final String filename;
 
         filename = prefs.getString(KEY_FILENAME, null);
-        if (filename == null)  throw new IllegalStateException("setDefaultValues() must be called");
+        if (filename == null) throw new IllegalStateException("setDefaultValues() must be called");
 
         if (filename.length() != 0) v.setFilename(filename);
         return v;
@@ -71,5 +65,4 @@ public class StreamFileClientFragment {
     public static String readSummary(SharedPreferences prefs) {
         return "file://" + readSettings(prefs).filename;
     }
-
 }

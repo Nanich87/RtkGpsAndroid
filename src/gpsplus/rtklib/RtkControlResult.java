@@ -9,8 +9,7 @@ public class RtkControlResult {
      * RTK solution
      */
     // Used in native code
-    @Keep
-    private final Solution sol;
+    @Keep private final Solution sol;
 
     /**
      * base position/velocity (ecef) (m|m/s)
@@ -41,7 +40,6 @@ public class RtkControlResult {
 
     // XXX:  ambc ssat opt
 
-
     /**
      * error message buffer
      */
@@ -55,13 +53,20 @@ public class RtkControlResult {
         mRb = new double[6];
     }
 
-    //Used in native code
+    // Used in native code
     @Keep
-    void setStatus1(double rb0, double rb1, double rb2,
-            double rb3, double rb4, double rb5,
-            int nx, int na, double tt, int nfix,
-            String errMsg
-            ) {
+    void setStatus1(
+            double rb0,
+            double rb1,
+            double rb2,
+            double rb3,
+            double rb4,
+            double rb5,
+            int nx,
+            int na,
+            double tt,
+            int nfix,
+            String errMsg) {
         this.mRb[0] = rb0;
         this.mRb[1] = rb1;
         this.mRb[2] = rb2;
@@ -110,6 +115,7 @@ public class RtkControlResult {
     public int getNx() {
         return mNx;
     }
+
     /**
      * @return number of fixed states
      */
@@ -137,7 +143,4 @@ public class RtkControlResult {
     public String getErrMsg() {
         return mErrMsg;
     }
-
-
-
 }

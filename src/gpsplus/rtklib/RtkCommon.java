@@ -1,30 +1,26 @@
 package gpsplus.rtklib;
 
 import android.preference.ListPreference;
-
 import gpsplus.rtkgps.MainActivity;
 import gpsplus.rtklib.constants.GeoidModel;
-import proguard.annotation.Keep;
-
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Locale;
-
 import javax.annotation.Nullable;
-
+import proguard.annotation.Keep;
 
 public class RtkCommon {
 
     /** Model opened in the native code, -1 if it could not be opened */
-    private static int sOpenModelId = 0;  //EMBEDDED
+    private static int sOpenModelId = 0; // EMBEDDED
+
     /**
      * convert satellite number to satellite id
      * @param satNo satellite number
      * @return satellite id (Gnn,Rnn,Enn,Jnn,Cnn or nnn)
      */
     public static native String getSatId(int satNo);
-
 
     /**
      * compute DOP (dilution of precision)
@@ -44,7 +40,6 @@ public class RtkCommon {
      * @param dst   DOPs {GDOP,PDOP,HDOP,VDOP}
      */
     static native void dops(final double[] azel, int ns, double elmin, Dops dst);
-
 
     /**
      * open geoid model
@@ -74,7 +69,8 @@ public class RtkCommon {
         synchronized (RtkCommon.class) {
             if (model != sOpenModelId) {
                 // Try again next time if the file is missing, it can be installed later
-                sOpenModelId = opengeoid(model, GeoidModel.getGeoidFilename(model)) != 0 ? model : -1;
+                sOpenModelId =
+                        opengeoid(model, GeoidModel.getGeoidFilename(model)) != 0 ? model : -1;
             }
             return geoidh(lat, lon);
         }
@@ -88,7 +84,9 @@ public class RtkCommon {
      * @param file filename with complete path
      * @return geoid height (m) (0.0:error)
      */
-    public static native double geoidh_from_external_model(double lat, double lon, int model, String file);
+    public static native double geoidh_from_external_model(
+            double lat, double lon, int model, String file);
+
     /**
      * convert degree to degree-minute-second
      * @param deg degree
@@ -148,8 +146,6 @@ public class RtkCommon {
         return ecef2pos(ecefPos.getX(), ecefPos.getY(), ecefPos.getZ(), null);
     }
 
-
-
     /**
      * transform geodetic position to ecef position
      * @param lat I latitude (rad, WGS84)
@@ -166,14 +162,14 @@ public class RtkCommon {
      * @param height I ellipsoidal height (m)
      * @param dst O  ecef position {x,y,z} (m)
      */
-    public static Position3d pos2ecef(double lat, double lon, double height, @Nullable Position3d dst) {
+    public static Position3d pos2ecef(
+            double lat, double lon, double height, @Nullable Position3d dst) {
         if (dst == null) {
             dst = new Position3d();
         }
         _pos2ecef(lat, lon, height, dst.mPos);
         return dst;
     }
-
 
     /**
      * transform ecef covariance to local tangental coordinate
@@ -182,7 +178,6 @@ public class RtkCommon {
      * @param Q O covariance in local tangental coordinate
      */
     static native void _covenu(double lat, double lon, double[] P, double[] Q);
-
 
     /**
      * transform ecef covariance to local tangental coordinate
@@ -206,7 +201,6 @@ public class RtkCommon {
     public static Matrix3x3 covenu(double lat, double lon, Matrix3x3 cov) {
         return covenu(lat, lon, cov, null);
     }
-
 
     /**
      * transform ecef vector to local tangental coordinate
@@ -238,7 +232,6 @@ public class RtkCommon {
     public static Position3d ecef2enu(double lat, double lon, Position3d r) {
         return ecef2enu(lat, lon, r, null);
     }
-
 
     public static class Position3d {
         protected final double mPos[];
@@ -323,7 +316,7 @@ public class RtkCommon {
         protected final double mMatrix[];
 
         public Matrix3x3() {
-            mMatrix = new double[3*3];
+            mMatrix = new double[3 * 3];
         }
 
         public Matrix3x3(Matrix3x3 src) {
@@ -403,7 +396,6 @@ public class RtkCommon {
         }
     }
 
-
     /**
      * convert degree to degree-minute-second
      */
@@ -422,7 +414,7 @@ public class RtkCommon {
 
         public static String toString(double degree, boolean isLat) {
             double dd[] = new double[3];
-            _deg2dms(degree+Math.signum(degree)*1.0E-12, dd);
+            _deg2dms(degree + Math.signum(degree) * 1.0E-12, dd);
             return formatString(dd[0], dd[1], dd[2], isLat);
         }
 
@@ -431,27 +423,27 @@ public class RtkCommon {
             return formatString(degree, minute, second, true);
         }
 
-        private static String formatString(double pDegree, double pMinute, double pSecond, boolean isLat) {
+        private static String formatString(
+                double pDegree, double pMinute, double pSecond, boolean isLat) {
             return String.format(
                     Locale.US,
                     "%02.0f° %02.0f' %07.4f\" %s",
                     Math.abs(pDegree),
                     pMinute,
                     pSecond,
-                    pDegree > 0.0 ? (isLat ? "N" : "E")  : (isLat ? "S" : "W")
-                    );
+                    pDegree > 0.0 ? (isLat ? "N" : "E") : (isLat ? "S" : "W"));
         }
     }
 
-    public static String reppath(String path,long time, String rover, String base){
+    public static String reppath(String path, long time, String rover, String base) {
         return _reppath(path, time, rover, base);
     }
 
-    public static String[] getAntList(String igs08atxPath){
+    public static String[] getAntList(String igs08atxPath) {
         String[] rawList = _getantlist(igs08atxPath);
         ArrayList<String> filteredList = new ArrayList<String>();
-        for(int i=0;i<rawList.length;i++){
-            if (rawList[i].length()>0) {
+        for (int i = 0; i < rawList.length; i++) {
+            if (rawList[i].length() > 0) {
                 filteredList.add(rawList[i]);
             }
         }
@@ -460,26 +452,38 @@ public class RtkCommon {
         return ret;
     }
 
-    public static void getAntListAsListPreference(ListPreference listPreferenceAntrennas){
+    public static void getAntListAsListPreference(ListPreference listPreferenceAntrennas) {
         if (listPreferenceAntrennas != null) {
-            String[] antennas = RtkCommon.getAntList(MainActivity.getApplicationDirectory() + File.separator + "files" + File.separator + "data" + File.separator + "igs08.atx");
-            CharSequence entries[] = new String[antennas.length+1];         //TODO length+2 for "*" automatic antenna in RTCM Base
-            CharSequence entryValues[] = new String[antennas.length+1];     //TODO
+            String[] antennas =
+                    RtkCommon.getAntList(
+                            MainActivity.getApplicationDirectory()
+                                    + File.separator
+                                    + "files"
+                                    + File.separator
+                                    + "data"
+                                    + File.separator
+                                    + "igs08.atx");
+            CharSequence entries[] =
+                    new String
+                            [antennas.length
+                                    + 1]; // TODO length+2 for "*" automatic antenna in RTCM Base
+            CharSequence entryValues[] = new String[antennas.length + 1]; // TODO
             int i = 1;
-            //int i = 2; //TODO
+            // int i = 2; //TODO
             for (String antenna : antennas) {
                 entries[i] = antenna;
                 entryValues[i] = antenna;
                 i++;
             }
-            entries[0]=entryValues[0] = "";
-         //   entries[1]=entryValues[1] = "*";  //TODO
+            entries[0] = entryValues[0] = "";
+            //   entries[1]=entryValues[1] = "*";  //TODO
 
             listPreferenceAntrennas.setEntries(entries);
             listPreferenceAntrennas.setEntryValues(entryValues);
         }
     }
-    private static native String _reppath(String path,long time, String rover, String base);
-    private static native String[] _getantlist(String path);
 
+    private static native String _reppath(String path, long time, String rover, String base);
+
+    private static native String[] _getantlist(String path);
 }

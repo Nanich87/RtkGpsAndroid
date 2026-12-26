@@ -17,5 +17,4 @@ public class BytesTool {
         System.arraycopy(array, offset, result, 0, length);
         return result;
     }
-
 }

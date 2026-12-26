@@ -3,7 +3,7 @@ package gpsplus.rtkgps.utils;
 import org.proj4.CRSRegistry;
 
 public class UTM {
-    private double mLat,mLon;
+    private double mLat, mLon;
     private String epsgZone;
     private int miZone;
     private char mUTMZoneLetter;
@@ -17,60 +17,39 @@ public class UTM {
         epsgZone = getEpsgZone();
     }
 
-    public String getUTMZone()
-    {
+    public String getUTMZone() {
         int iZone;
         char cLetter;
-        iZone= (int) Math.floor(mLon/6+31);
-        if (mLat<-72)
-            cLetter='C';
-        else if (mLat<-64)
-            cLetter='D';
-        else if (mLat<-56)
-            cLetter='E';
-        else if (mLat<-48)
-            cLetter='F';
-        else if (mLat<-40)
-            cLetter='G';
-        else if (mLat<-32)
-            cLetter='H';
-        else if (mLat<-24)
-            cLetter='J';
-        else if (mLat<-16)
-            cLetter='K';
-        else if (mLat<-8)
-            cLetter='L';
-        else if (mLat<0)
-            cLetter='M';
-        else if (mLat<8)
-            cLetter='N';
-        else if (mLat<16)
-            cLetter='P';
-        else if (mLat<24)
-            cLetter='Q';
-        else if (mLat<32)
-            cLetter='R';
-        else if (mLat<40)
-            cLetter='S';
-        else if (mLat<48)
-            cLetter='T';
-        else if (mLat<56)
-            cLetter='U';
-        else if (mLat<64)
-            cLetter='V';
-        else if (mLat<72)
-            cLetter='W';
-        else
-            cLetter='X';
+        iZone = (int) Math.floor(mLon / 6 + 31);
+        if (mLat < -72) cLetter = 'C';
+        else if (mLat < -64) cLetter = 'D';
+        else if (mLat < -56) cLetter = 'E';
+        else if (mLat < -48) cLetter = 'F';
+        else if (mLat < -40) cLetter = 'G';
+        else if (mLat < -32) cLetter = 'H';
+        else if (mLat < -24) cLetter = 'J';
+        else if (mLat < -16) cLetter = 'K';
+        else if (mLat < -8) cLetter = 'L';
+        else if (mLat < 0) cLetter = 'M';
+        else if (mLat < 8) cLetter = 'N';
+        else if (mLat < 16) cLetter = 'P';
+        else if (mLat < 24) cLetter = 'Q';
+        else if (mLat < 32) cLetter = 'R';
+        else if (mLat < 40) cLetter = 'S';
+        else if (mLat < 48) cLetter = 'T';
+        else if (mLat < 56) cLetter = 'U';
+        else if (mLat < 64) cLetter = 'V';
+        else if (mLat < 72) cLetter = 'W';
+        else cLetter = 'X';
         miZone = iZone;
         mUTMZoneLetter = cLetter;
-        return (String.valueOf(iZone)+cLetter);
+        return (String.valueOf(iZone) + cLetter);
     }
 
     public String getEpsgZone() {
-        if(mUTMZoneLetter>'M') {
+        if (mUTMZoneLetter > 'M') {
             epsgZone = "EPSG:326" + String.valueOf(miZone);
-            switch (miZone){
+            switch (miZone) {
                 case 1:
                     CRSString = CRSRegistry.EPSG_32601;
                     break;
@@ -252,10 +231,9 @@ public class UTM {
                     CRSString = CRSRegistry.EPSG_32660;
                     break;
             }
-        }
-        else {
+        } else {
             epsgZone = "EPSG:327" + String.valueOf(miZone);
-            switch (miZone){
+            switch (miZone) {
                 case 1:
                     CRSString = CRSRegistry.EPSG_32701;
                     break;
@@ -440,8 +418,8 @@ public class UTM {
         }
         return epsgZone;
     }
-    public String getCRSString()
-    {
+
+    public String getCRSString() {
         return CRSString;
     }
 }

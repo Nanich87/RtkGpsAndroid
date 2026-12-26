@@ -40,9 +40,7 @@ public enum StreamFormat implements IHasRtklibId {
     /** stream format: SBAS messages */
     SBAS(18, R.string.strfmt_sbas),
     /** stream format: NMEA 0183 */
-    NMEA(19, R.string.strfmt_nmea)
-
-    ;
+    NMEA(19, R.string.strfmt_nmea);
 
     private final int mRtklibId;
     private final int mNameResId;
@@ -63,7 +61,7 @@ public enum StreamFormat implements IHasRtklibId {
     }
 
     public static StreamFormat valueOf(int rtklibId) {
-        for (StreamFormat v: values()) {
+        for (StreamFormat v : values()) {
             if (v.mRtklibId == rtklibId) return v;
         }
         throw new IllegalArgumentException();

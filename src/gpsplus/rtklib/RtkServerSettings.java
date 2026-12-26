@@ -3,14 +3,12 @@ package gpsplus.rtklib;
 import static java.util.Objects.requireNonNull;
 
 import android.text.TextUtils;
-
 import gpsplus.rtklib.RtkCommon.Position3d;
 import gpsplus.rtklib.constants.PositioningMode;
 import gpsplus.rtklib.constants.SolutionFormat;
 import gpsplus.rtklib.constants.StationPositionType;
 import gpsplus.rtklib.constants.StreamFormat;
 import gpsplus.rtklib.constants.StreamType;
-
 import javax.annotation.Nonnull;
 
 public class RtkServerSettings {
@@ -139,7 +137,6 @@ public class RtkServerSettings {
             return this;
         }
 
-
         public int getNmeaRequestType() {
             return mNmeaRequestType;
         }
@@ -167,7 +164,6 @@ public class RtkServerSettings {
         public Position3d getStationPosition() {
             return new Position3d(mStationPos);
         }
-
     }
 
     public static class OutputStream {
@@ -214,7 +210,6 @@ public class RtkServerSettings {
             mOptions.setSolutionFormat(format);
             return this;
         }
-
     }
 
     public static class LogStream {
@@ -246,7 +241,6 @@ public class RtkServerSettings {
         public String getPath() {
             return mTransport.getPath();
         }
-
     }
 
     public abstract interface TransportSettings {
@@ -256,35 +250,32 @@ public class RtkServerSettings {
         public String getPath();
 
         public TransportSettings copy();
-
     }
 
-    public final static TransportSettings TRANSPORT_DUMMY = new TransportSettings() {
+    public static final TransportSettings TRANSPORT_DUMMY =
+            new TransportSettings() {
 
-        @Override
-        public StreamType getType() {
-            return StreamType.NONE;
-        }
+                @Override
+                public StreamType getType() {
+                    return StreamType.NONE;
+                }
 
-        @Override
-        public String getPath() {
-            return "";
-        }
+                @Override
+                public String getPath() {
+                    return "";
+                }
 
-        @Override
-        public TransportSettings copy() {
-            return this;
-        }
+                @Override
+                public TransportSettings copy() {
+                    return this;
+                }
+            };
 
-    };
+    private static final int DEFAULT_SERVER_CYCLE_MS = 10;
 
+    private static final int DEFAULT_BUFFER_SIZE = 32768;
 
-    private final static int DEFAULT_SERVER_CYCLE_MS = 10;
-
-    private final static int DEFAULT_BUFFER_SIZE = 32768;
-
-    private final static int DEFAULT_NMEA_REQUEST_CYCLE = 1000;
-
+    private static final int DEFAULT_NMEA_REQUEST_CYCLE = 1000;
 
     /** server cycle (ms) */
     private int mServerCycleMs;
@@ -383,7 +374,7 @@ public class RtkServerSettings {
         paths[6] = mLogBase.getPath();
         paths[7] = mLogCorrection.getPath();
 
-        for (int i=0; i<8; ++i) requireNonNull(paths[i]);
+        for (int i = 0; i < 8; ++i) requireNonNull(paths[i]);
 
         return paths;
     }
@@ -398,28 +389,39 @@ public class RtkServerSettings {
 
     String[] getInputStreamCommandsAtStartup() {
         final String[] commands = new String[3];
-        commands[0] = TextUtils.isEmpty(mInputRover.mCommandsAtStartup) ? null :
-            mInputRover.mCommandsAtStartup.replaceAll("\r?\\n", "\r\n");
-        commands[1] = TextUtils.isEmpty(mInputBase.mCommandsAtStartup) ? null :
-            mInputBase.mCommandsAtStartup.replaceAll("\r?\\n", "\r\n");
-        commands[2] = TextUtils.isEmpty(mInputCorrection.mCommandsAtStartup) ? null
-                : mInputCorrection.mCommandsAtStartup.replaceAll("\r?\\n", "\r\n");
+        commands[0] =
+                TextUtils.isEmpty(mInputRover.mCommandsAtStartup)
+                        ? null
+                        : mInputRover.mCommandsAtStartup.replaceAll("\r?\\n", "\r\n");
+        commands[1] =
+                TextUtils.isEmpty(mInputBase.mCommandsAtStartup)
+                        ? null
+                        : mInputBase.mCommandsAtStartup.replaceAll("\r?\\n", "\r\n");
+        commands[2] =
+                TextUtils.isEmpty(mInputCorrection.mCommandsAtStartup)
+                        ? null
+                        : mInputCorrection.mCommandsAtStartup.replaceAll("\r?\\n", "\r\n");
 
         return commands;
     }
 
     String[] getInputStreamCommandsAtShutdown() {
         final String[] commands = new String[3];
-        commands[0] = TextUtils.isEmpty(mInputRover.mCommandsAtShutdown) ? null :
-            mInputRover.mCommandsAtShutdown.replaceAll("\r?\\n", "\r\n");
-        commands[1] = TextUtils.isEmpty(mInputBase.mCommandsAtShutdown) ? null :
-            mInputBase.mCommandsAtShutdown.replaceAll("\r?\\n", "\r\n");
-        commands[2] = TextUtils.isEmpty(mInputCorrection.mCommandsAtShutdown) ? null
-                : mInputCorrection.mCommandsAtShutdown.replaceAll("\r?\\n", "\r\n");
+        commands[0] =
+                TextUtils.isEmpty(mInputRover.mCommandsAtShutdown)
+                        ? null
+                        : mInputRover.mCommandsAtShutdown.replaceAll("\r?\\n", "\r\n");
+        commands[1] =
+                TextUtils.isEmpty(mInputBase.mCommandsAtShutdown)
+                        ? null
+                        : mInputBase.mCommandsAtShutdown.replaceAll("\r?\\n", "\r\n");
+        commands[2] =
+                TextUtils.isEmpty(mInputCorrection.mCommandsAtShutdown)
+                        ? null
+                        : mInputCorrection.mCommandsAtShutdown.replaceAll("\r?\\n", "\r\n");
 
         return commands;
     }
-
 
     @Nonnull
     String[] getInputStreamReceiverOption() {
@@ -549,5 +551,4 @@ public class RtkServerSettings {
         mLogCorrection.setValue(correction);
         return this;
     }
-
 }

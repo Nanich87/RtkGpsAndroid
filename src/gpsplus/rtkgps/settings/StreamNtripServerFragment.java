@@ -1,10 +1,9 @@
 package gpsplus.rtkgps.settings;
+
 import android.content.Context;
 import android.content.SharedPreferences;
-
 import gpsplus.rtklib.RtkServerSettings.TransportSettings;
 import gpsplus.rtklib.constants.StreamType;
-
 import javax.annotation.Nonnull;
 
 public class StreamNtripServerFragment {
@@ -39,7 +38,9 @@ public class StreamNtripServerFragment {
         }
 
         public Value setPort(int port) {
-            if (port <= 0 || port > 65535) {port=DEFAULT_PORT;}
+            if (port <= 0 || port > 65535) {
+                port = DEFAULT_PORT;
+            }
             this.port = port;
             return this;
         }
@@ -63,13 +64,15 @@ public class StreamNtripServerFragment {
 
         @Override
         public String getPath() {
-            String ret = SettingsHelper.encodeNtripTcpPath("", password, host,
-                    String.valueOf(port), mountpoint, null);
-            return ":"+ret;
+            String ret =
+                    SettingsHelper.encodeNtripTcpPath(
+                            "", password, host, String.valueOf(port), mountpoint, null);
+            return ":" + ret;
         }
 
         public String getSummary() {
-            return SettingsHelper.encodeNtripTcpPath("",
+            return SettingsHelper.encodeNtripTcpPath(
+                    "",
                     "".equals(password) ? null : "xxx",
                     host,
                     String.valueOf(port),
@@ -90,7 +93,6 @@ public class StreamNtripServerFragment {
         public Value copy() {
             return clone();
         }
-
     }
 
     public static void setDefaultValue(Context ctx, String sharedPrefsName, Value value) {
@@ -98,20 +100,19 @@ public class StreamNtripServerFragment {
         prefs = ctx.getSharedPreferences(sharedPrefsName, Context.MODE_PRIVATE);
 
         prefs.edit()
-            .putString(KEY_HOST, value.host)
-            .putString(KEY_PORT, String.valueOf(value.port))
-            .putString(KEY_MOUNTPOINT, value.mountpoint)
-            .putString(KEY_PASSWORD, value.password)
-            .apply();
+                .putString(KEY_HOST, value.host)
+                .putString(KEY_PORT, String.valueOf(value.port))
+                .putString(KEY_MOUNTPOINT, value.mountpoint)
+                .putString(KEY_PASSWORD, value.password)
+                .apply();
     }
 
     public static Value readSettings(SharedPreferences prefs) {
         return new Value()
-            .setPassword(prefs.getString(KEY_PASSWORD, ""))
-            .setHost(prefs.getString(KEY_HOST, ""))
-            .setPort(Integer.valueOf(prefs.getString(KEY_PORT, "0")))
-            .setMountpoint(prefs.getString(KEY_MOUNTPOINT, ""))
-            ;
+                .setPassword(prefs.getString(KEY_PASSWORD, ""))
+                .setHost(prefs.getString(KEY_HOST, ""))
+                .setPort(Integer.valueOf(prefs.getString(KEY_PORT, "0")))
+                .setMountpoint(prefs.getString(KEY_MOUNTPOINT, ""));
     }
 
     /** Without the password */
@@ -119,5 +120,4 @@ public class StreamNtripServerFragment {
         final Value v = readSettings(prefs);
         return "NTRIP: " + v.host + ":" + v.port + "/" + v.mountpoint;
     }
-
 }

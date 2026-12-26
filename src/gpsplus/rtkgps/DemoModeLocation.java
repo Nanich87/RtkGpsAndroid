@@ -9,17 +9,15 @@ import android.location.LocationListener;
 import android.location.LocationManager;
 import android.os.Bundle;
 import android.util.Log;
-
 import gpsplus.rtkgps.settings.InputBaseFragment;
 import gpsplus.rtkgps.settings.InputCorrectionFragment;
 import gpsplus.rtkgps.settings.InputRoverFragment;
 import gpsplus.rtkgps.settings.SolutionOutputSettingsFragment;
 import gpsplus.rtklib.RtkCommon.Position3d;
 import gpsplus.rtklib.RtkServerObservationStatus;
-
 import java.util.Iterator;
 
-public class DemoModeLocation implements android.location.GpsStatus.Listener, LocationListener{
+public class DemoModeLocation implements android.location.GpsStatus.Listener, LocationListener {
 
     private static final boolean DBG = BuildConfig.DEBUG & true;
     static final String TAG = DemoModeLocation.class.getSimpleName();
@@ -37,79 +35,103 @@ public class DemoModeLocation implements android.location.GpsStatus.Listener, Lo
         super();
         DemoModeLocation.mParentContext = parentContext;
         reset();
-
     }
-    public DemoModeLocation() throws NullPointerException{
+
+    public DemoModeLocation() throws NullPointerException {
         super();
-        if (DemoModeLocation.mParentContext == null)
-        {
-            throw (new NullPointerException("One instance must be initialized with constructor DemoModeLocation(Context parentContext)"));
+        if (DemoModeLocation.mParentContext == null) {
+            throw (new NullPointerException(
+                    "One instance must be initialized with constructor DemoModeLocation(Context parentContext)"));
         }
     }
 
-    public void reset(){
-        SharedPreferences prefsInputBase = mParentContext.getSharedPreferences(InputBaseFragment.SHARED_PREFS_NAME, 0);
-        SharedPreferences prefsInputRover = mParentContext.getSharedPreferences(InputRoverFragment.SHARED_PREFS_NAME, 0);
-        SharedPreferences prefsInputCorrection = mParentContext.getSharedPreferences(InputCorrectionFragment.SHARED_PREFS_NAME, 0);
-        SharedPreferences prefsSolution = mParentContext.getSharedPreferences(SolutionOutputSettingsFragment.SHARED_PREFS_NAME, 0);
+    public void reset() {
+        SharedPreferences prefsInputBase =
+                mParentContext.getSharedPreferences(InputBaseFragment.SHARED_PREFS_NAME, 0);
+        SharedPreferences prefsInputRover =
+                mParentContext.getSharedPreferences(InputRoverFragment.SHARED_PREFS_NAME, 0);
+        SharedPreferences prefsInputCorrection =
+                mParentContext.getSharedPreferences(InputCorrectionFragment.SHARED_PREFS_NAME, 0);
+        SharedPreferences prefsSolution =
+                mParentContext.getSharedPreferences(
+                        SolutionOutputSettingsFragment.SHARED_PREFS_NAME, 0);
 
         boolean bBaseEnabled = prefsInputBase.getBoolean(InputBaseFragment.KEY_ENABLE, true);
         boolean bRoverEnabled = prefsInputRover.getBoolean(InputRoverFragment.KEY_ENABLE, true);
-        boolean bCorrectionEnabled = prefsInputCorrection.getBoolean(InputCorrectionFragment.KEY_ENABLE, true);
-        boolean bIsTestModeEnabled = prefsSolution.getBoolean(SolutionOutputSettingsFragment.KEY_ENABLE_TEST_MODE, true);
+        boolean bCorrectionEnabled =
+                prefsInputCorrection.getBoolean(InputCorrectionFragment.KEY_ENABLE, true);
+        boolean bIsTestModeEnabled =
+                prefsSolution.getBoolean(SolutionOutputSettingsFragment.KEY_ENABLE_TEST_MODE, true);
 
-        mIsInDemoMode = !bBaseEnabled && !bRoverEnabled && !bCorrectionEnabled && bIsTestModeEnabled;
-        if (mIsInDemoMode){
-            locationManager = (LocationManager) mParentContext.getSystemService(Context.LOCATION_SERVICE);
+        mIsInDemoMode =
+                !bBaseEnabled && !bRoverEnabled && !bCorrectionEnabled && bIsTestModeEnabled;
+        if (mIsInDemoMode) {
+            locationManager =
+                    (LocationManager) mParentContext.getSystemService(Context.LOCATION_SERVICE);
             locationManager.addGpsStatusListener(this);
         }
     }
 
-    public void startDemoMode(){
-                locationManager.requestLocationUpdates(
-                LocationManager.GPS_PROVIDER, 1000, 0.5f, this);
+    public void startDemoMode() {
+        locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000, 0.5f, this);
     }
 
-    public void stopDemoMode(){
+    public void stopDemoMode() {
         locationManager.removeUpdates(this);
     }
-    public boolean isInDemoMode(){
+
+    public boolean isInDemoMode() {
 
         return DemoModeLocation.mIsInDemoMode;
     }
 
-    public Position3d getPosition(){ //in radians
+    public Position3d getPosition() { // in radians
         return mPos;
     }
 
-    public RtkServerObservationStatus getObservationStatus(RtkServerObservationStatus status){
+    public RtkServerObservationStatus getObservationStatus(RtkServerObservationStatus status) {
         if (mObs != null) {
             mObs.copyTo(status);
         }
         return mObs;
     }
 
-
     @Override
     public void onGpsStatusChanged(int arg0) {
         GpsStatus gpsStatus = locationManager.getGpsStatus(null);
-        if(DBG) {
+        if (DBG) {
             Log.d(TAG, "GPS Status changed");
         }
-        if(gpsStatus != null) {
-            Iterable<GpsSatellite>satellites = gpsStatus.getSatellites();
-            Iterator<GpsSatellite>sat = satellites.iterator();
+        if (gpsStatus != null) {
+            Iterable<GpsSatellite> satellites = gpsStatus.getSatellites();
+            Iterator<GpsSatellite> sat = satellites.iterator();
             mObs = new RtkServerObservationStatus();
             nbSat = 0;
             while (sat.hasNext()) {
                 GpsSatellite satellite = sat.next();
                 if (satellite.usedInFix()) {
                     nbSat++;
-                    Log.d(TAG, "PRN:"+satellite.getPrn() + ", SNR:" + satellite.getSnr() + ", AZI:" + satellite.getAzimuth() + ", ELE:" + satellite.getElevation());
-                    mObs.addValues(satellite.getPrn(), Math.toRadians(satellite.getAzimuth()), Math.toRadians(satellite.getElevation()), Math.round(satellite.getSnr()), 0, 0, 1);
+                    Log.d(
+                            TAG,
+                            "PRN:"
+                                    + satellite.getPrn()
+                                    + ", SNR:"
+                                    + satellite.getSnr()
+                                    + ", AZI:"
+                                    + satellite.getAzimuth()
+                                    + ", ELE:"
+                                    + satellite.getElevation());
+                    mObs.addValues(
+                            satellite.getPrn(),
+                            Math.toRadians(satellite.getAzimuth()),
+                            Math.toRadians(satellite.getElevation()),
+                            Math.round(satellite.getSnr()),
+                            0,
+                            0,
+                            1);
                 }
-              }
-          }
+            }
+        }
     }
 
     public int getNbSat() {
@@ -117,7 +139,7 @@ public class DemoModeLocation implements android.location.GpsStatus.Listener, Lo
     }
 
     public float getAge() {
-        return ((float)(System.currentTimeMillis()-lTime)/1000);
+        return ((float) (System.currentTimeMillis() - lTime) / 1000);
     }
 
     public float getNAccuracy() {
@@ -127,26 +149,34 @@ public class DemoModeLocation implements android.location.GpsStatus.Listener, Lo
     public float getEAccuracy() {
         return accuracy;
     }
+
     public float getVAccuracy() {
-        return 2*accuracy;  //test mode
+        return 2 * accuracy; // test mode
     }
+
     @Override
     public void onLocationChanged(Location location) {
         accuracy = location.getAccuracy();
-        mPos = new Position3d(Math.toRadians(location.getLatitude()),Math.toRadians(location.getLongitude()),location.getAltitude());
+        mPos =
+                new Position3d(
+                        Math.toRadians(location.getLatitude()),
+                        Math.toRadians(location.getLongitude()),
+                        location.getAltitude());
         lTime = System.currentTimeMillis();
-
     }
+
     @Override
     public void onProviderDisabled(String provider) {
         // TODO Auto-generated method stub
 
     }
+
     @Override
     public void onProviderEnabled(String provider) {
         // TODO Auto-generated method stub
 
     }
+
     @Override
     public void onStatusChanged(String provider, int status, Bundle extras) {
         // TODO Auto-generated method stub

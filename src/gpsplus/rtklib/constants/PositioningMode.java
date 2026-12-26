@@ -27,8 +27,7 @@ public enum PositioningMode implements IHasRtklibId {
     /** positioning mode: PPP-static */
     PPP_STATIC(8, R.string.pmode_ppp_static),
     /** positioning mode: PPP-fixed */
-    PPP_FIXED(9, R.string.pmode_ppp_fixed)
-    ;
+    PPP_FIXED(9, R.string.pmode_ppp_fixed);
 
     private final int mRtklibId;
     private final int mNameResId;
@@ -49,7 +48,7 @@ public enum PositioningMode implements IHasRtklibId {
     }
 
     public static PositioningMode valueOf(int rtklibId) {
-        for (PositioningMode v: values()) {
+        for (PositioningMode v : values()) {
             if (v.mRtklibId == rtklibId) return v;
         }
         throw new IllegalArgumentException();
@@ -65,9 +64,7 @@ public enum PositioningMode implements IHasRtklibId {
     }
 
     public boolean isPpp() {
-        return PPP_KINEMA.equals(this)
-                || PPP_STATIC.equals(this)
-                || PPP_FIXED.equals(this);
+        return PPP_KINEMA.equals(this) || PPP_STATIC.equals(this) || PPP_FIXED.equals(this);
     }
 
     public boolean isRtk() {
@@ -78,12 +75,10 @@ public enum PositioningMode implements IHasRtklibId {
     }
 
     public boolean isMoveB() {
-        return MOVEB.equals(this)
-                || MOVEB.equals(this);
+        return MOVEB.equals(this) || MOVEB.equals(this);
     }
 
     public boolean isFixed() {
-        return FIXED.equals(this)
-                || PPP_FIXED.equals(this);
+        return FIXED.equals(this) || PPP_FIXED.equals(this);
     }
 }

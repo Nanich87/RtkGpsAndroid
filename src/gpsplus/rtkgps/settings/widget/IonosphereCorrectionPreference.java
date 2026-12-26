@@ -2,7 +2,6 @@ package gpsplus.rtkgps.settings.widget;
 
 import android.content.Context;
 import android.util.AttributeSet;
-
 import gpsplus.rtklib.constants.IonosphereOption;
 
 public class IonosphereCorrectionPreference extends EnumListPreference<IonosphereOption> {
@@ -21,5 +20,4 @@ public class IonosphereCorrectionPreference extends EnumListPreference<Ionospher
         setValues(IonosphereOption.values());
         setDefaultValue(IonosphereOption.OFF);
     }
-
 }

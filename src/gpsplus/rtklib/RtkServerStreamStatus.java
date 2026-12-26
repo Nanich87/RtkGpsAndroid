@@ -1,16 +1,15 @@
 package gpsplus.rtklib;
 
-import proguard.annotation.Keep;
 import android.annotation.SuppressLint;
+import proguard.annotation.Keep;
 
 public class RtkServerStreamStatus {
 
-    public final static int STATE_ERROR = -1;
-    public final static int STATE_CLOSE = 0;
-    public final static int STATE_WAIT = 1;
-    public final static int STATE_CONNECT = 2;
-    public final static int STATE_ACTIVE = 3;
-
+    public static final int STATE_ERROR = -1;
+    public static final int STATE_CLOSE = 0;
+    public static final int STATE_WAIT = 1;
+    public static final int STATE_CONNECT = 2;
+    public static final int STATE_ACTIVE = 3;
 
     /**
      * Status of streams
@@ -51,8 +50,7 @@ public class RtkServerStreamStatus {
                 this.mLogRover,
                 this.mLogBase,
                 this.mLogCorrection,
-                this.mMsg
-                );
+                this.mMsg);
     }
 
     public void clear() {
@@ -65,13 +63,13 @@ public class RtkServerStreamStatus {
                 STATE_CLOSE,
                 STATE_CLOSE,
                 STATE_CLOSE,
-                ""
-                );
+                "");
     }
 
     // Used in native code
     @Keep
-    void setStatus(int inputStreamRoverStatus,
+    void setStatus(
+            int inputStreamRoverStatus,
             int inputStreamBaseStationStatus,
             int inputStreamCorrectionStatus,
             int outputStreamSolution1Status,
@@ -79,8 +77,7 @@ public class RtkServerStreamStatus {
             int logStreamRoverStatus,
             int logStreamBaseStationStatus,
             int logStreamCorrectionStatus,
-            String msg
-            ) {
+            String msg) {
         this.mInputRover = inputStreamRoverStatus;
         this.mInputBase = inputStreamBaseStationStatus;
         this.mInputCorrection = inputStreamCorrectionStatus;
@@ -167,21 +164,16 @@ public class RtkServerStreamStatus {
     @SuppressLint("DefaultLocale")
     @Override
     public String toString() {
-        return String.format("RtkServerStreamStatus %d%d%d %d%d %d%d%d %s",
+        return String.format(
+                "RtkServerStreamStatus %d%d%d %d%d %d%d%d %s",
                 mInputRover,
                 mInputBase,
                 mInputCorrection,
-
                 mOutputSolution1,
                 mOutputSolution2,
-
                 mLogRover,
                 mLogBase,
                 mLogCorrection,
-
-                mMsg
-                );
+                mMsg);
     }
-
-
 }

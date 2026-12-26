@@ -4,7 +4,6 @@ import android.content.Context;
 import android.content.res.Resources;
 import android.preference.ListPreference;
 import android.util.AttributeSet;
-
 import gpsplus.rtklib.constants.IHasRtklibId;
 
 public class EnumListPreference<T extends Enum<T> & IHasRtklibId> extends ListPreference {
@@ -43,7 +42,7 @@ public class EnumListPreference<T extends Enum<T> & IHasRtklibId> extends ListPr
 
         r = getContext().getResources();
 
-        for (int i=0; i<values.length; ++i) {
+        for (int i = 0; i < values.length; ++i) {
             entries[i] = r.getString(values[i].getNameResId());
             entryValues[i] = values[i].name();
         }
@@ -67,13 +66,11 @@ public class EnumListPreference<T extends Enum<T> & IHasRtklibId> extends ListPr
         res = mDefault;
         try {
             res = T.valueOf(res.getDeclaringClass(), getValue());
-        }catch(NullPointerException npe) {
+        } catch (NullPointerException npe) {
             npe.printStackTrace();
-        }catch(IllegalArgumentException iae) {
+        } catch (IllegalArgumentException iae) {
             iae.printStackTrace();
         }
         return res;
     }
-
-
 }

@@ -1,14 +1,13 @@
 package gpsplus.rtkgps;
+
 import android.net.LocalSocket;
 import android.net.LocalSocketAddress;
 import android.net.LocalSocketAddress.Namespace;
 import android.text.TextUtils;
 import android.util.Log;
-
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-
 import javax.annotation.Nonnegative;
 
 public abstract class RtklibLocalSocketThread extends Thread {
@@ -24,7 +23,6 @@ public abstract class RtklibLocalSocketThread extends Thread {
     private static final boolean DBG = BuildConfig.DEBUG & true;
     static final String TAG = RtklibLocalSocketThread.class.getSimpleName();
 
-
     private final LocalSocketAddress mSocketPath;
     private String mBindpoint;
 
@@ -35,7 +33,6 @@ public abstract class RtklibLocalSocketThread extends Thread {
     private LocalSocket mSocket;
     private InputStream mInputStream;
     private OutputStream mOutputStream;
-
 
     public RtklibLocalSocketThread(String socketPath) {
         mSocketPath = new LocalSocketAddress(socketPath, Namespace.FILESYSTEM);
@@ -64,7 +61,7 @@ public abstract class RtklibLocalSocketThread extends Thread {
 
     public void cancel() {
         if (DBG) Log.v(TAG, "cancel()");
-        synchronized(this) {
+        synchronized (this) {
             cancelRequested = true;
             disconnect();
             notifyAll();
@@ -73,48 +70,47 @@ public abstract class RtklibLocalSocketThread extends Thread {
 
     public synchronized void disconnect() {
 
-        if (DBG) Log.v(TAG, "Local disconnect() connected: " + (mConnectionState == STATE_CONNECTED));
+        if (DBG)
+            Log.v(TAG, "Local disconnect() connected: " + (mConnectionState == STATE_CONNECTED));
 
         if (mConnectionState != STATE_CONNECTED) {
             return;
         }
 
-        if (mSocket == null)
-            return;
+        if (mSocket == null) return;
 
         try {
             mSocket.shutdownInput();
-        }catch(IOException e) {
+        } catch (IOException e) {
             Log.e(TAG, "Local shutdownInput() of mSocket failed", e);
         }
 
         try {
             mSocket.shutdownOutput();
-        }catch(IOException e) {
+        } catch (IOException e) {
             Log.e(TAG, "Local shutdownOutput() of mSocket failed", e);
         }
 
         try {
             mInputStream.close();
-        }catch(IOException e) {
+        } catch (IOException e) {
             Log.e(TAG, "Local close() of mInputStream failed", e);
         }
 
         try {
             mOutputStream.close();
-        }catch(IOException e) {
+        } catch (IOException e) {
             Log.e(TAG, "Local close() of mOutputStream failed", e);
         }
 
         try {
             mSocket.close();
-        }catch(IOException e) {
+        } catch (IOException e) {
             Log.e(TAG, "Local close() of mSocket failed", e);
         }
 
         mInputStream = DummyInputStream.instance;
         mOutputStream = DummyOutputStream.instance;
-
     }
 
     /**
@@ -123,17 +119,16 @@ public abstract class RtklibLocalSocketThread extends Thread {
      */
     public void write(byte[] buffer, int offset, int count) throws IOException {
         OutputStream os;
-        synchronized(this) {
+        synchronized (this) {
             if (mConnectionState != STATE_CONNECTED) {
                 Log.e(TAG, "Local write() error: not connected");
                 return;
             }
             os = mOutputStream;
         }
-        //if (DBG) Log.v(TAG, "Local socket write " + count + " bytes");
+        // if (DBG) Log.v(TAG, "Local socket write " + count + " bytes");
         os.write(buffer, offset, count);
     }
-
 
     private synchronized void setState(int state) {
         int oldState = mConnectionState;
@@ -142,7 +137,7 @@ public abstract class RtklibLocalSocketThread extends Thread {
     }
 
     private boolean connectLoop() {
-            LocalSocket s = new LocalSocket();
+        LocalSocket s = new LocalSocket();
 
         if (!TextUtils.isEmpty(mBindpoint)) {
             try {
@@ -153,17 +148,17 @@ public abstract class RtklibLocalSocketThread extends Thread {
             }
         }
 
-       while(!cancelRequested) {
+        while (!cancelRequested) {
             try {
                 s.connect(mSocketPath);
-                synchronized(this) {
+                synchronized (this) {
                     mSocket = s;
                     mInputStream = s.getInputStream();
                     mOutputStream = s.getOutputStream();
                 }
                 return true;
-            }catch (IOException e) {
-                synchronized(this) {
+            } catch (IOException e) {
+                synchronized (this) {
                     if (cancelRequested) {
                         return false;
                     }
@@ -173,14 +168,13 @@ public abstract class RtklibLocalSocketThread extends Thread {
                     setState(STATE_RECONNECTING);
                     try {
                         wait(mReconnectTimeout);
-                    } catch(InterruptedException ie) {
+                    } catch (InterruptedException ie) {
                         return false;
                     }
                 }
             }
         }
         return false;
-
     }
 
     private boolean transferDataLoop() {
@@ -189,9 +183,9 @@ public abstract class RtklibLocalSocketThread extends Thread {
 
         try {
             while (!cancelRequested) {
-                rcvd =  mInputStream.read(buf, 0, buf.length);
+                rcvd = mInputStream.read(buf, 0, buf.length);
                 if (!onDataReceived(buf, 0, rcvd)) {
-                    synchronized(this) {
+                    synchronized (this) {
                         disconnect();
                         return !cancelRequested;
                     }
@@ -202,8 +196,8 @@ public abstract class RtklibLocalSocketThread extends Thread {
                 }
             }
             return false;
-        }catch (IOException e) {
-            synchronized(this) {
+        } catch (IOException e) {
+            synchronized (this) {
                 disconnect();
                 return !cancelRequested;
             }
@@ -230,14 +224,12 @@ public abstract class RtklibLocalSocketThread extends Thread {
 
         while (!cancelRequested) {
 
-            if (!connectLoop())
-                return;
+            if (!connectLoop()) return;
 
             setState(STATE_CONNECTED);
             onLocalSocketConnected();
 
-            if (!transferDataLoop())
-                return;
+            if (!transferDataLoop()) return;
 
             setState(STATE_WAITING);
             waitDevice();
@@ -263,21 +255,16 @@ public abstract class RtklibLocalSocketThread extends Thread {
         }
     }
 
-    public static class DummyOutputStream extends OutputStream  {
+    public static class DummyOutputStream extends OutputStream {
 
         public static final DummyOutputStream instance = new DummyOutputStream();
 
         private DummyOutputStream() {}
 
         @Override
-        public void write(int arg0) throws IOException {
-        }
+        public void write(int arg0) throws IOException {}
 
         @Override
-        public void write(byte[] buffer, int offset, int count)
-                throws IOException {
-        }
+        public void write(byte[] buffer, int offset, int count) throws IOException {}
     }
-
-
 }

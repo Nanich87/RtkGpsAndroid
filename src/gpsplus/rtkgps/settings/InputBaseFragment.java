@@ -7,13 +7,10 @@ import android.preference.EditTextPreference;
 import android.preference.ListPreference;
 import android.preference.PreferenceGroup;
 import android.text.TextUtils;
-
 import gpsplus.rtkgps.R;
 import gpsplus.rtklib.RtkCommon;
 import gpsplus.rtklib.RtkServerSettings.InputStream;
-
 import javax.annotation.Nonnull;
-
 
 public class InputBaseFragment extends InputRoverFragment {
 
@@ -23,15 +20,13 @@ public class InputBaseFragment extends InputRoverFragment {
     protected static final String KEY_TRANSMIT_GPGGA_LAT = "transmit_gpgga_latitude";
     protected static final String KEY_TRANSMIT_GPGGA_LON = "transmit_gpgga_longitude";
 
-    private static final SettingsHelper.InputStreamDefaults DEFAULTS = new SettingsHelper.InputStreamDefaults();
+    private static final SettingsHelper.InputStreamDefaults DEFAULTS =
+            new SettingsHelper.InputStreamDefaults();
 
     static {
-        DEFAULTS
-        .setEnabled(false)
-        .setFileClientDefaults(
-            new StreamFileClientFragment.Value()
-                .setFilename("input_base.rtcm3")
-            );
+        DEFAULTS.setEnabled(false)
+                .setFileClientDefaults(
+                        new StreamFileClientFragment.Value().setFilename("input_base.rtcm3"));
     }
 
     private PreferenceGroup mPositionGroup;
@@ -48,9 +43,9 @@ public class InputBaseFragment extends InputRoverFragment {
         initConnection(R.string.input_streams_base_enable);
 
         mPositionFieldsShown = true;
-        mPositionGroup = (PreferenceGroup)findPreference(KEY_POSITION_TO_BASE);
-        mLatPref = (EditTextPreference)findPreference(KEY_TRANSMIT_GPGGA_LAT);
-        mLonPref = (EditTextPreference)findPreference(KEY_TRANSMIT_GPGGA_LON);
+        mPositionGroup = (PreferenceGroup) findPreference(KEY_POSITION_TO_BASE);
+        mLatPref = (EditTextPreference) findPreference(KEY_TRANSMIT_GPGGA_LAT);
+        mLonPref = (EditTextPreference) findPreference(KEY_TRANSMIT_GPGGA_LON);
         mLatPref.setOnPreferenceChangeListener((p, value) -> checkNumber(value, -90, 90, false));
         mLonPref.setOnPreferenceChangeListener((p, value) -> checkNumber(value, -180, 180, false));
     }
@@ -63,7 +58,8 @@ public class InputBaseFragment extends InputRoverFragment {
     @Override
     protected void refresh() {
         super.refresh();
-        final ListPreference transmitPref = (ListPreference)findPreference(KEY_TRANSMIT_GPGGA_TO_BASE);
+        final ListPreference transmitPref =
+                (ListPreference) findPreference(KEY_TRANSMIT_GPGGA_TO_BASE);
 
         transmitPref.setSummary(transmitPref.getEntry());
         mLatPref.setSummary(mLatPref.getText());
@@ -75,7 +71,7 @@ public class InputBaseFragment extends InputRoverFragment {
         if (entered) {
             mPositionGroup.addPreference(mLatPref);
             mPositionGroup.addPreference(mLonPref);
-        }else {
+        } else {
             mPositionGroup.removePreference(mLatPref);
             mPositionGroup.removePreference(mLonPref);
         }
@@ -85,8 +81,8 @@ public class InputBaseFragment extends InputRoverFragment {
     protected int stationPositionButtonDisabledCause() {
         if (mProcessingOptions.getPositioningMode().isRelative()) {
             return 0;
-        }else {
-            return R. string.station_position_for_relative_mode;
+        } else {
+            return R.string.station_position_for_relative_mode;
         }
     }
 
@@ -112,8 +108,8 @@ public class InputBaseFragment extends InputRoverFragment {
         lat = Double.valueOf(prefs.getString(KEY_TRANSMIT_GPGGA_LAT, "0"));
         lon = Double.valueOf(prefs.getString(KEY_TRANSMIT_GPGGA_LON, "0"));
 
-        stream.setTransmitNmeaPosition(type, RtkCommon.pos2ecef(
-                Math.toRadians(lat), Math.toRadians(lon), 0, null));
+        stream.setTransmitNmeaPosition(
+                type, RtkCommon.pos2ecef(Math.toRadians(lat), Math.toRadians(lon), 0, null));
 
         return stream;
     }
@@ -129,13 +125,11 @@ public class InputBaseFragment extends InputRoverFragment {
 
         if (needUpdate) {
             SharedPreferences.Editor e = prefs.edit();
-            e
-            .putString(KEY_TRANSMIT_GPGGA_TO_BASE, "0")
-            .putString(KEY_TRANSMIT_GPGGA_LAT, "0.0")
-            .putString(KEY_TRANSMIT_GPGGA_LON, "0.0")
-            // Use the antenna type sent by the base
-            .putString(KEY_ANTENNA, "*")
-            ;
+            e.putString(KEY_TRANSMIT_GPGGA_TO_BASE, "0")
+                    .putString(KEY_TRANSMIT_GPGGA_LAT, "0.0")
+                    .putString(KEY_TRANSMIT_GPGGA_LON, "0.0")
+                    // Use the antenna type sent by the base
+                    .putString(KEY_ANTENNA, "*");
             e.commit();
         }
     }

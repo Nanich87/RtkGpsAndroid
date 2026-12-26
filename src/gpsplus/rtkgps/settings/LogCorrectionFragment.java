@@ -1,26 +1,22 @@
 package gpsplus.rtkgps.settings;
 
-import javax.annotation.Nonnull;
-
-import gpsplus.rtkgps.R;
-
 import android.content.Context;
-
+import gpsplus.rtkgps.R;
 import gpsplus.rtklib.RtkServerSettings.LogStream;
+import javax.annotation.Nonnull;
 
 public class LogCorrectionFragment extends LogRoverFragment {
 
     static final String SHARED_PREFS_NAME = "LogCorrection";
 
-    private static final SettingsHelper.LogStreamDefaults DEFAULTS = new SettingsHelper.LogStreamDefaults();
+    private static final SettingsHelper.LogStreamDefaults DEFAULTS =
+            new SettingsHelper.LogStreamDefaults();
 
     static {
-        DEFAULTS
-            .setEnabled(false)
-            .setFileClientDefaults(
-                new StreamFileClientFragment.Value()
-                    .setFilename("correction_%Y%m%d%h%M%S.log")
-                );
+        DEFAULTS.setEnabled(false)
+                .setFileClientDefaults(
+                        new StreamFileClientFragment.Value()
+                                .setFilename("correction_%Y%m%d%h%M%S.log"));
     }
 
     @Override
@@ -42,5 +38,4 @@ public class LogCorrectionFragment extends LogRoverFragment {
     public static void setDefaultValues(Context ctx, boolean force) {
         SettingsHelper.setLogStreamDefaultValues(ctx, SHARED_PREFS_NAME, force, DEFAULTS);
     }
-
 }

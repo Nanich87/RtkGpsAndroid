@@ -5,7 +5,6 @@ import gpsplus.rtklib.RtkServerObservationStatus.SatStatus;
 
 /** Constellation shown on the satellite views */
 public enum SatelliteFilter {
-
     ALL(R.id.sat_filter_all, '\0', 0),
     GPS(R.id.sat_filter_gps, 'G', R.drawable.flag_gps),
     GLONASS(R.id.sat_filter_glo, 'R', R.drawable.flag_glonass),
@@ -35,14 +34,14 @@ public enum SatelliteFilter {
     /** @return the system of the satellite, {@link #ALL} for a system without filter */
     static SatelliteFilter valueOfSatellite(String satId) {
         if (satId == null || satId.isEmpty()) return ALL;
-        for (SatelliteFilter f: values()) {
+        for (SatelliteFilter f : values()) {
             if (f != ALL && f.mSatIdPrefix == satId.charAt(0)) return f;
         }
         return ALL;
     }
 
     public static SatelliteFilter valueOfButton(int buttonId) {
-        for (SatelliteFilter f: values()) {
+        for (SatelliteFilter f : values()) {
             if (f.mButtonId == buttonId) return f;
         }
         return ALL;

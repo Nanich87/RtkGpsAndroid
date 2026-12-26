@@ -1,13 +1,17 @@
 package gpsplus.rtkgps;
 
 import android.graphics.Color;
-
 import gpsplus.rtkgps.view.SolutionView;
 import gpsplus.rtklib.RtkCommon;
 import gpsplus.rtklib.RtkCommon.Position3d;
 import gpsplus.rtklib.Solution;
 import gpsplus.rtklib.constants.SolutionStatus;
-
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Locale;
+import org.maplibre.android.maps.Style;
 import org.maplibre.android.style.expressions.Expression;
 import org.maplibre.android.style.layers.CircleLayer;
 import org.maplibre.android.style.layers.FillLayer;
@@ -16,18 +20,11 @@ import org.maplibre.android.style.layers.Property;
 import org.maplibre.android.style.layers.PropertyFactory;
 import org.maplibre.android.style.sources.GeoJsonOptions;
 import org.maplibre.android.style.sources.GeoJsonSource;
-import org.maplibre.android.maps.Style;
 import org.maplibre.geojson.Feature;
 import org.maplibre.geojson.FeatureCollection;
 import org.maplibre.geojson.LineString;
 import org.maplibre.geojson.Point;
 import org.maplibre.geojson.Polygon;
-
-import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-import java.util.Locale;
 
 /** Draws the track, the current position and its accuracy on the map */
 class SolutionTrack {
@@ -63,7 +60,6 @@ class SolutionTrack {
     private final ArrayDeque<TrackPoint> mPoints = new ArrayDeque<>();
 
     private GeoJsonSource mLineSource, mPointsSource, mAccuracySource, mPositionSource;
-
     private Feature mPosition, mAccuracy;
 
     /** Add the layers to a newly loaded map style */
@@ -79,24 +75,33 @@ class SolutionTrack {
 
         final Expression color = Expression.toColor(Expression.get(PROPERTY_COLOR));
 
-        style.addLayer(new FillLayer("rtk-accuracy-layer", SOURCE_ACCURACY).withProperties(
-                PropertyFactory.fillColor(color),
-                PropertyFactory.fillOpacity(0.2f)));
-        style.addLayer(new LineLayer("rtk-accuracy-outline-layer", SOURCE_ACCURACY).withProperties(
-                PropertyFactory.lineColor(color),
-                PropertyFactory.lineWidth(1.5f)));
-        style.addLayer(new LineLayer("rtk-line-layer", SOURCE_LINE).withProperties(
-                PropertyFactory.lineColor(Color.DKGRAY),
-                PropertyFactory.lineWidth(1.5f),
-                PropertyFactory.lineJoin(Property.LINE_JOIN_ROUND)));
-        style.addLayer(new CircleLayer("rtk-points-layer", SOURCE_POINTS).withProperties(
-                PropertyFactory.circleColor(color),
-                PropertyFactory.circleRadius(3.0f)));
-        style.addLayer(new CircleLayer("rtk-position-layer", SOURCE_POSITION).withProperties(
-                PropertyFactory.circleColor(color),
-                PropertyFactory.circleRadius(6.0f),
-                PropertyFactory.circleStrokeColor(Color.BLACK),
-                PropertyFactory.circleStrokeWidth(2.0f)));
+        style.addLayer(
+                new FillLayer("rtk-accuracy-layer", SOURCE_ACCURACY)
+                        .withProperties(
+                                PropertyFactory.fillColor(color),
+                                PropertyFactory.fillOpacity(0.2f)));
+        style.addLayer(
+                new LineLayer("rtk-accuracy-outline-layer", SOURCE_ACCURACY)
+                        .withProperties(
+                                PropertyFactory.lineColor(color), PropertyFactory.lineWidth(1.5f)));
+        style.addLayer(
+                new LineLayer("rtk-line-layer", SOURCE_LINE)
+                        .withProperties(
+                                PropertyFactory.lineColor(Color.DKGRAY),
+                                PropertyFactory.lineWidth(1.5f),
+                                PropertyFactory.lineJoin(Property.LINE_JOIN_ROUND)));
+        style.addLayer(
+                new CircleLayer("rtk-points-layer", SOURCE_POINTS)
+                        .withProperties(
+                                PropertyFactory.circleColor(color),
+                                PropertyFactory.circleRadius(3.0f)));
+        style.addLayer(
+                new CircleLayer("rtk-position-layer", SOURCE_POSITION)
+                        .withProperties(
+                                PropertyFactory.circleColor(color),
+                                PropertyFactory.circleRadius(6.0f),
+                                PropertyFactory.circleStrokeColor(Color.BLACK),
+                                PropertyFactory.circleStrokeWidth(2.0f)));
 
         updateTrack();
         updatePosition();
@@ -132,7 +137,8 @@ class SolutionTrack {
         final double lon = Math.toDegrees(pos.getLon());
 
         final TrackPoint last = mPoints.peekLast();
-        if (last != null && last.status == status
+        if (last != null
+                && last.status == status
                 && distance(last.lat, last.lon, lat, lon) < MIN_DISTANCE) return false;
 
         mPoints.addLast(new TrackPoint(lat, lon, status));
@@ -155,13 +161,18 @@ class SolutionTrack {
     private void updatePosition() {
         if (mPositionSource == null || mPosition == null) return;
         mPositionSource.setGeoJson(mPosition);
-        mAccuracySource.setGeoJson(FeatureCollection.fromFeatures(mAccuracy == null
-                ? Collections.<Feature>emptyList() : Collections.singletonList(mAccuracy)));
+        mAccuracySource.setGeoJson(
+                FeatureCollection.fromFeatures(
+                        mAccuracy == null
+                                ? Collections.<Feature>emptyList()
+                                : Collections.singletonList(mAccuracy)));
     }
 
     private static GeoJsonSource createSource(String id) {
         // The default precision is a few centimeters, too coarse for RTK
-        return new GeoJsonSource(id, FeatureCollection.fromFeatures(new ArrayList<Feature>()),
+        return new GeoJsonSource(
+                id,
+                FeatureCollection.fromFeatures(new ArrayList<Feature>()),
                 new GeoJsonOptions().withMaxZoom(24).withTolerance(0.1f));
     }
 
@@ -171,8 +182,8 @@ class SolutionTrack {
         return f;
     }
 
-    private static Feature createCircle(double lat, double lon, double radius,
-            SolutionStatus status) {
+    private static Feature createCircle(
+            double lat, double lon, double radius, SolutionStatus status) {
         final List<Point> ring = new ArrayList<>(CIRCLE_POINTS + 1);
         final double dLat = Math.toDegrees(radius / EARTH_RADIUS);
         final double dLon = dLat / Math.cos(Math.toRadians(lat));
@@ -180,8 +191,8 @@ class SolutionTrack {
             final double a = 2 * Math.PI * (i % CIRCLE_POINTS) / CIRCLE_POINTS;
             ring.add(Point.fromLngLat(lon + dLon * Math.sin(a), lat + dLat * Math.cos(a)));
         }
-        final Feature f = Feature.fromGeometry(
-                Polygon.fromLngLats(Collections.singletonList(ring)));
+        final Feature f =
+                Feature.fromGeometry(Polygon.fromLngLats(Collections.singletonList(ring)));
         f.addStringProperty(PROPERTY_COLOR, toHtmlColor(status));
         return f;
     }
@@ -194,6 +205,6 @@ class SolutionTrack {
     static double distance(double lat1, double lon1, double lat2, double lon2) {
         final double dy = Math.toRadians(lat2 - lat1);
         final double dx = Math.toRadians(lon2 - lon1) * Math.cos(Math.toRadians((lat1 + lat2) / 2));
-        return EARTH_RADIUS * Math.sqrt(dx*dx + dy*dy);
+        return EARTH_RADIUS * Math.sqrt(dx * dx + dy * dy);
     }
 }

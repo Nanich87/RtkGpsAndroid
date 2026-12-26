@@ -2,10 +2,8 @@ package gpsplus.rtkgps;
 
 import android.graphics.Color;
 import android.os.SystemClock;
-
 import gpsplus.rtklib.RtkServerObservationStatus;
 import gpsplus.rtklib.RtkServerStreamStatus;
-
 import javax.annotation.Nullable;
 
 /** State of the streams of the running server */
@@ -60,7 +58,7 @@ public class StreamMonitor {
             mRoverReceiving = mRover.isReceiving();
             mBaseReceiving = mBase.isReceiving();
             mGpxRecording = service.isGpxRecording();
-        }else {
+        } else {
             mStreams.clear();
             mRoverReceiving = mBaseReceiving = mGpxRecording = false;
         }
@@ -72,16 +70,28 @@ public class StreamMonitor {
 
     private int getState(int stream) {
         switch (stream) {
-        case ROVER: return mStreams.getInputRoverStatus();
-        case BASE: return mStreams.getInputBaseStatus();
-        case CORRECTION: return mStreams.getInputCorrectionStatus();
-        case SOLUTION1: return mStreams.getOutputSolution1Status();
-        case SOLUTION2: return mStreams.getOutputSolution2Status();
-        case GPX: return mGpxRecording ? RtkServerStreamStatus.STATE_ACTIVE : RtkServerStreamStatus.STATE_CLOSE;
-        case LOG_ROVER: return mStreams.getLogRoverStatus();
-        case LOG_BASE: return mStreams.getLogBaseStatus();
-        case LOG_CORRECTION: return mStreams.getLogCorrectionStatus();
-        default: throw new IllegalArgumentException();
+            case ROVER:
+                return mStreams.getInputRoverStatus();
+            case BASE:
+                return mStreams.getInputBaseStatus();
+            case CORRECTION:
+                return mStreams.getInputCorrectionStatus();
+            case SOLUTION1:
+                return mStreams.getOutputSolution1Status();
+            case SOLUTION2:
+                return mStreams.getOutputSolution2Status();
+            case GPX:
+                return mGpxRecording
+                        ? RtkServerStreamStatus.STATE_ACTIVE
+                        : RtkServerStreamStatus.STATE_CLOSE;
+            case LOG_ROVER:
+                return mStreams.getLogRoverStatus();
+            case LOG_BASE:
+                return mStreams.getLogBaseStatus();
+            case LOG_CORRECTION:
+                return mStreams.getLogCorrectionStatus();
+            default:
+                throw new IllegalArgumentException();
         }
     }
 
@@ -95,22 +105,31 @@ public class StreamMonitor {
         final int state = getState(stream);
         if (state == RtkServerStreamStatus.STATE_ERROR) return COLOR_ERROR;
         if (state == RtkServerStreamStatus.STATE_CLOSE) return COLOR_OFF;
-        return isReceiving(stream) && state >= RtkServerStreamStatus.STATE_CONNECT ? COLOR_OK : COLOR_WAIT;
+        return isReceiving(stream) && state >= RtkServerStreamStatus.STATE_CONNECT
+                ? COLOR_OK
+                : COLOR_WAIT;
     }
 
     public int getTextResId(int stream) {
         final int state = getState(stream);
         if (stream == GPX && mGpxRecording) return R.string.stream_state_recording;
-        if ((stream != ROVER && stream != BASE) || state < RtkServerStreamStatus.STATE_CONNECT) return getStateText(state);
-        return isReceiving(stream) ? R.string.stream_state_receiving : R.string.stream_state_no_data;
+        if ((stream != ROVER && stream != BASE) || state < RtkServerStreamStatus.STATE_CONNECT)
+            return getStateText(state);
+        return isReceiving(stream)
+                ? R.string.stream_state_receiving
+                : R.string.stream_state_no_data;
     }
 
     static int getStateText(int state) {
         switch (state) {
-        case RtkServerStreamStatus.STATE_ERROR: return R.string.stream_state_error;
-        case RtkServerStreamStatus.STATE_CLOSE: return R.string.stream_state_off;
-        case RtkServerStreamStatus.STATE_WAIT: return R.string.stream_state_connecting;
-        default: return R.string.stream_state_connected;
+            case RtkServerStreamStatus.STATE_ERROR:
+                return R.string.stream_state_error;
+            case RtkServerStreamStatus.STATE_CLOSE:
+                return R.string.stream_state_off;
+            case RtkServerStreamStatus.STATE_WAIT:
+                return R.string.stream_state_connecting;
+            default:
+                return R.string.stream_state_connected;
         }
     }
 }

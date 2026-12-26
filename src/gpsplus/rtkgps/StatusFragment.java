@@ -26,7 +26,6 @@ import android.widget.ArrayAdapter;
 import android.widget.RadioGroup;
 import android.widget.Spinner;
 import android.widget.TextView;
-
 import butterknife.BindView;
 import butterknife.ButterKnife;
 import gpsplus.rtkgps.view.GTimeView;
@@ -39,7 +38,6 @@ import gpsplus.rtkgps.view.SolutionView.Format;
 import gpsplus.rtklib.RtkControlResult;
 import gpsplus.rtklib.RtkServerObservationStatus;
 import gpsplus.rtklib.RtkServerStreamStatus;
-
 import java.util.Timer;
 import java.util.TimerTask;
 
@@ -63,17 +61,35 @@ public class StatusFragment extends Fragment {
     private RtkControlResult mRtkStatus;
     private final int[] mEphemerisStatus = new int[8];
 
-    @BindView(R.id.gtimeView) GTimeView mGTimeView;
-    @BindView(R.id.solutionView) SolutionView mSolutionView;
-    @BindView(R.id.solution_hint) TextView mSolutionHintView;
-    @BindView(R.id.streamStatus) TextView mStreamStatusView;
+    @BindView(R.id.gtimeView)
+    GTimeView mGTimeView;
 
-    @BindView(R.id.status_view_spinner) Spinner mStatusViewSpinner;
-    @BindView(R.id.sat_filter) RadioGroup mSatFilterView;
-    @BindView(R.id.status_view_container) ViewGroup mStatusViewContainer;
-    @BindView(R.id.Sky) GpsSkyView mSkyView;
-    @BindView(R.id.Snr1) SnrView mSnr1View;
-    @BindView(R.id.Snr2) SnrView mSnr2View;
+    @BindView(R.id.solutionView)
+    SolutionView mSolutionView;
+
+    @BindView(R.id.solution_hint)
+    TextView mSolutionHintView;
+
+    @BindView(R.id.streamStatus)
+    TextView mStreamStatusView;
+
+    @BindView(R.id.status_view_spinner)
+    Spinner mStatusViewSpinner;
+
+    @BindView(R.id.sat_filter)
+    RadioGroup mSatFilterView;
+
+    @BindView(R.id.status_view_container)
+    ViewGroup mStatusViewContainer;
+
+    @BindView(R.id.Sky)
+    GpsSkyView mSkyView;
+
+    @BindView(R.id.Snr1)
+    SnrView mSnr1View;
+
+    @BindView(R.id.Snr2)
+    SnrView mSnr2View;
 
     private ArrayAdapter<StatusView> mStatusViewSpinnerAdapter;
 
@@ -87,8 +103,8 @@ public class StatusFragment extends Fragment {
     }
 
     @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container,
-            Bundle savedInstanceState) {
+    public View onCreateView(
+            LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
 
         View v = inflater.inflate(R.layout.fragment_status, container, false);
         ButterKnife.bind(this, v);
@@ -99,7 +115,7 @@ public class StatusFragment extends Fragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-      //  ButterKnife.reset(this);
+        //  ButterKnife.reset(this);
     }
 
     @Override
@@ -113,81 +129,86 @@ public class StatusFragment extends Fragment {
         super.onActivityCreated(savedInstanceState);
 
         // long click listeners
-        mGTimeView.setOnLongClickListener(new OnLongClickListener() {
-            @Override
-            public boolean onLongClick(View v) {
-                showSelectTimeFormatDialog();
-                return true;
-            }
-        });
+        mGTimeView.setOnLongClickListener(
+                new OnLongClickListener() {
+                    @Override
+                    public boolean onLongClick(View v) {
+                        showSelectTimeFormatDialog();
+                        return true;
+                    }
+                });
 
-        mSolutionView.setOnLongClickListener(new OnLongClickListener() {
-            @Override
-            public boolean onLongClick(View v) {
-                showSelectSolutionViewDialog();
-                return true;
-            }
-        });
+        mSolutionView.setOnLongClickListener(
+                new OnLongClickListener() {
+                    @Override
+                    public boolean onLongClick(View v) {
+                        showSelectSolutionViewDialog();
+                        return true;
+                    }
+                });
 
-        mStatusViewSpinnerAdapter = new ArrayAdapter<StatusView>(getActivity(),
-                R.layout.select_solution_view_item) {
+        mStatusViewSpinnerAdapter =
+                new ArrayAdapter<StatusView>(getActivity(), R.layout.select_solution_view_item) {
 
-            @Override
-            public View getDropDownView(int position, View convertView,
-                    ViewGroup parent) {
-                final View v = super.getDropDownView(position, convertView, parent);
-                ((TextView)v).setText(getItem(position).mTitleId);
-                return v;
-            }
+                    @Override
+                    public View getDropDownView(int position, View convertView, ViewGroup parent) {
+                        final View v = super.getDropDownView(position, convertView, parent);
+                        ((TextView) v).setText(getItem(position).mTitleId);
+                        return v;
+                    }
 
-            @Override
-            public View getView(int position, View convertView, ViewGroup parent) {
-                final View v = super.getView(position, convertView, parent);
-                ((TextView)v).setText(getItem(position).mTitleId);
-                return v;
-            }
-        };
+                    @Override
+                    public View getView(int position, View convertView, ViewGroup parent) {
+                        final View v = super.getView(position, convertView, parent);
+                        ((TextView) v).setText(getItem(position).mTitleId);
+                        return v;
+                    }
+                };
         mStatusViewSpinnerAdapter.addAll(StatusView.values());
-        mStatusViewSpinnerAdapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        mStatusViewSpinnerAdapter.setDropDownViewResource(
+                android.R.layout.simple_spinner_dropdown_item);
         mStatusViewSpinner.setAdapter(mStatusViewSpinnerAdapter);
 
-        mStatusViewSpinner.setOnItemSelectedListener(new OnItemSelectedListener() {
+        mStatusViewSpinner.setOnItemSelectedListener(
+                new OnItemSelectedListener() {
 
-            @Override
-            public void onItemSelected(AdapterView<?> parent, View view,
-                    int position, long id) {
-                if (DBG) Log.v(TAG, "onItemSelected() " + position);
-                StatusView newView = mStatusViewSpinnerAdapter.getItem(position);
-                if (mCurrentStatusView != newView) {
-                    setStatusView(newView);
-                }
-            }
+                    @Override
+                    public void onItemSelected(
+                            AdapterView<?> parent, View view, int position, long id) {
+                        if (DBG) Log.v(TAG, "onItemSelected() " + position);
+                        StatusView newView = mStatusViewSpinnerAdapter.getItem(position);
+                        if (mCurrentStatusView != newView) {
+                            setStatusView(newView);
+                        }
+                    }
 
-            @Override
-            public void onNothingSelected(AdapterView<?> arg0) {
-
-            }
-        });
+                    @Override
+                    public void onNothingSelected(AdapterView<?> arg0) {}
+                });
 
         final SatelliteFilter filter = readSatelliteFilter();
         mSatFilterView.check(filter.getButtonId());
         setSatelliteFilter(filter);
-        mSatFilterView.setOnCheckedChangeListener(new RadioGroup.OnCheckedChangeListener() {
-            @Override
-            public void onCheckedChanged(RadioGroup group, int checkedId) {
-                if (checkedId == View.NO_ID) return;
-                final SatelliteFilter newFilter = SatelliteFilter.valueOfButton(checkedId);
-                setSatelliteFilter(newFilter);
-                getActivity().getPreferences(Context.MODE_PRIVATE).edit()
-                    .putString(PREF_SATELLITE_FILTER, newFilter.name())
-                    .apply();
-            }
-        });
+        mSatFilterView.setOnCheckedChangeListener(
+                new RadioGroup.OnCheckedChangeListener() {
+                    @Override
+                    public void onCheckedChanged(RadioGroup group, int checkedId) {
+                        if (checkedId == View.NO_ID) return;
+                        final SatelliteFilter newFilter = SatelliteFilter.valueOfButton(checkedId);
+                        setSatelliteFilter(newFilter);
+                        getActivity()
+                                .getPreferences(Context.MODE_PRIVATE)
+                                .edit()
+                                .putString(PREF_SATELLITE_FILTER, newFilter.name())
+                                .apply();
+                    }
+                });
 
         if (savedInstanceState == null) {
             setStatusView(StatusView.SNR);
-        }else {
-            mCurrentStatusView = StatusView.valueOf(savedInstanceState.getString(KEY_CURRENT_STATUS_VIEW));
+        } else {
+            mCurrentStatusView =
+                    StatusView.valueOf(savedInstanceState.getString(KEY_CURRENT_STATUS_VIEW));
         }
     }
 
@@ -198,19 +219,23 @@ public class StatusFragment extends Fragment {
         mStreamStatusUpdateTimer = new Timer();
         mStreamStatusUpdateTimer.scheduleAtFixedRate(
                 new TimerTask() {
-                    Runnable updateStatusRunnable = new Runnable() {
-                        @Override
-                        public void run() {
-                            StatusFragment.this.updateStatus();
-                        }
-                    };
+                    Runnable updateStatusRunnable =
+                            new Runnable() {
+                                @Override
+                                public void run() {
+                                    StatusFragment.this.updateStatus();
+                                }
+                            };
+
                     @Override
                     public void run() {
                         Activity a = getActivity();
                         if (a == null) return;
                         a.runOnUiThread(updateStatusRunnable);
                     }
-                }, 200, 250);
+                },
+                200,
+                250);
     }
 
     @Override
@@ -223,7 +248,6 @@ public class StatusFragment extends Fragment {
 
         prefs.registerOnSharedPreferenceChangeListener(mPrefsChangedListener);
     }
-
 
     @Override
     public void onSaveInstanceState(Bundle outState) {
@@ -253,25 +277,27 @@ public class StatusFragment extends Fragment {
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         switch (item.getItemId()) {
-        case R.id.menu_select_solution_format:
-            showSelectSolutionViewDialog();
-            break;
-        case R.id.menu_select_gtime_format:
-            showSelectTimeFormatDialog();
-            break;
-        default:
-            return super.onOptionsItemSelected(item);
+            case R.id.menu_select_solution_format:
+                showSelectSolutionViewDialog();
+                break;
+            case R.id.menu_select_gtime_format:
+                showSelectTimeFormatDialog();
+                break;
+            default:
+                return super.onOptionsItemSelected(item);
         }
 
         return true;
     }
 
     private SatelliteFilter readSatelliteFilter() {
-        final String name = getActivity().getPreferences(Context.MODE_PRIVATE)
-                .getString(PREF_SATELLITE_FILTER, SatelliteFilter.ALL.name());
+        final String name =
+                getActivity()
+                        .getPreferences(Context.MODE_PRIVATE)
+                        .getString(PREF_SATELLITE_FILTER, SatelliteFilter.ALL.name());
         try {
             return SatelliteFilter.valueOf(name);
-        }catch(IllegalArgumentException iae) {
+        } catch (IllegalArgumentException iae) {
             return SatelliteFilter.ALL;
         }
     }
@@ -286,89 +312,87 @@ public class StatusFragment extends Fragment {
         mCurrentStatusView = statusView;
 
         switch (statusView) {
-        //case BASELINE:
-        case SKYPLOT_BASE_L1:
-        case SKYPLOT_BASE_L2:
-        case SKYPLOT_BASE_L5:
-        case SKYPLOT_ROVER_L1:
-        case SKYPLOT_ROVER_L2:
-        case SKYPLOT_ROVER_L5:
-            mSkyView.setVisibility(View.VISIBLE);
-            mSnr1View.setVisibility(View.GONE);
-            mSnr2View.setVisibility(View.GONE);
-            break;
-        case SNR:
-        case SNR_L1:
-        case SNR_L2:
-        case SNR_L5:
-            mSkyView.setVisibility(View.GONE);
-            mSnr1View.setVisibility(View.VISIBLE);
-            mSnr2View.setVisibility(View.VISIBLE);
-            break;
-        default:
-            throw new IllegalStateException();
-
+            // case BASELINE:
+            case SKYPLOT_BASE_L1:
+            case SKYPLOT_BASE_L2:
+            case SKYPLOT_BASE_L5:
+            case SKYPLOT_ROVER_L1:
+            case SKYPLOT_ROVER_L2:
+            case SKYPLOT_ROVER_L5:
+                mSkyView.setVisibility(View.VISIBLE);
+                mSnr1View.setVisibility(View.GONE);
+                mSnr2View.setVisibility(View.GONE);
+                break;
+            case SNR:
+            case SNR_L1:
+            case SNR_L2:
+            case SNR_L5:
+                mSkyView.setVisibility(View.GONE);
+                mSnr1View.setVisibility(View.VISIBLE);
+                mSnr2View.setVisibility(View.VISIBLE);
+                break;
+            default:
+                throw new IllegalStateException();
         }
 
         switch (statusView) {
-        // case BASELINE:
-            //break;
-        case SKYPLOT_BASE_L1:
-        case SKYPLOT_ROVER_L1:
-            mSkyView.setFreqBand(GpsSkyView.BAND_L1);
-            break;
-        case SKYPLOT_BASE_L2:
-        case SKYPLOT_ROVER_L2:
-            mSkyView.setFreqBand(GpsSkyView.BAND_L2);
-            break;
-        case SKYPLOT_BASE_L5:
-        case SKYPLOT_ROVER_L5:
-            mSkyView.setFreqBand(GpsSkyView.BAND_L5);
-            break;
-        case SNR:
-            mSnr1View.setFreqBand(SnrView.BAND_ANY);
-            mSnr2View.setFreqBand(SnrView.BAND_ANY);
-            break;
-        case SNR_L1:
-            mSnr1View.setFreqBand(SnrView.BAND_L1);
-            mSnr2View.setFreqBand(SnrView.BAND_L1);
-            break;
-        case SNR_L2:
-            mSnr1View.setFreqBand(SnrView.BAND_L2);
-            mSnr2View.setFreqBand(SnrView.BAND_L2);
-            break;
-        case SNR_L5:
-            mSnr1View.setFreqBand(SnrView.BAND_L5);
-            mSnr2View.setFreqBand(SnrView.BAND_L5);
-            break;
-        default:
-            break;
+            // case BASELINE:
+            // break;
+            case SKYPLOT_BASE_L1:
+            case SKYPLOT_ROVER_L1:
+                mSkyView.setFreqBand(GpsSkyView.BAND_L1);
+                break;
+            case SKYPLOT_BASE_L2:
+            case SKYPLOT_ROVER_L2:
+                mSkyView.setFreqBand(GpsSkyView.BAND_L2);
+                break;
+            case SKYPLOT_BASE_L5:
+            case SKYPLOT_ROVER_L5:
+                mSkyView.setFreqBand(GpsSkyView.BAND_L5);
+                break;
+            case SNR:
+                mSnr1View.setFreqBand(SnrView.BAND_ANY);
+                mSnr2View.setFreqBand(SnrView.BAND_ANY);
+                break;
+            case SNR_L1:
+                mSnr1View.setFreqBand(SnrView.BAND_L1);
+                mSnr2View.setFreqBand(SnrView.BAND_L1);
+                break;
+            case SNR_L2:
+                mSnr1View.setFreqBand(SnrView.BAND_L2);
+                mSnr2View.setFreqBand(SnrView.BAND_L2);
+                break;
+            case SNR_L5:
+                mSnr1View.setFreqBand(SnrView.BAND_L5);
+                mSnr2View.setFreqBand(SnrView.BAND_L5);
+                break;
+            default:
+                break;
         }
     }
 
-    private final OnSharedPreferenceChangeListener mPrefsChangedListener = new OnSharedPreferenceChangeListener() {
+    private final OnSharedPreferenceChangeListener mPrefsChangedListener =
+            new OnSharedPreferenceChangeListener() {
 
-        @Override
-        public void onSharedPreferenceChanged(
-                SharedPreferences sharedPreferences, String key) {
-            if (PREF_TIME_FORMAT.equals(key)) {
-                updateGTimeFormat(sharedPreferences);
-            }else if (PREF_SOLUTION_FORMAT.equals(key)) {
-                updateSolutionFormat(sharedPreferences);
-            }
-        }
-    };
+                @Override
+                public void onSharedPreferenceChanged(
+                        SharedPreferences sharedPreferences, String key) {
+                    if (PREF_TIME_FORMAT.equals(key)) {
+                        updateGTimeFormat(sharedPreferences);
+                    } else if (PREF_SOLUTION_FORMAT.equals(key)) {
+                        updateSolutionFormat(sharedPreferences);
+                    }
+                }
+            };
 
     private void showSelectSolutionViewDialog() {
         SelectSolutionViewFormatDialog.newInstance(mSolutionView.getFormat())
-        .show(getActivity().getFragmentManager(),
-                "Select Solution View Format Dialog");
+                .show(getActivity().getFragmentManager(), "Select Solution View Format Dialog");
     }
 
     private void showSelectTimeFormatDialog() {
         SelectTimeFormatDialog.newInstance(mGTimeView.getTimeFormat())
-        .show(getActivity().getFragmentManager(),
-                "Select Time Format Dialog");
+                .show(getActivity().getFragmentManager(), "Select Time Format Dialog");
     }
 
     void updateStatus() {
@@ -376,7 +400,7 @@ public class StatusFragment extends Fragment {
         RtkNaviService rtks;
         int serverStatus;
 
-        ma = (MainActivity)getActivity();
+        ma = (MainActivity) getActivity();
 
         if (ma == null) return;
 
@@ -385,7 +409,7 @@ public class StatusFragment extends Fragment {
             serverStatus = RtkServerStreamStatus.STATE_CLOSE;
             // mRoverObservationStatus.clear();
             mStreamStatus.clear();
-        }else {
+        } else {
             rtks.getStreamStatus(mStreamStatus);
             rtks.getRoverObservationStatus(mRoverObservationStatus);
             rtks.getBaseObservationStatus(mBaseObservationStatus);
@@ -397,38 +421,43 @@ public class StatusFragment extends Fragment {
         requireNonNull(mStreamStatus.mMsg);
         mStreamStatusView.setText(mStreamStatus.mMsg);
 
-        mSolutionView.setStats(mRtkStatus,
-                serverStatus != RtkServerStreamStatus.STATE_CLOSE);
-        mSolutionHintView.setText(MainActivity.getDemoModeLocation().isInDemoMode() ? ""
-                : SolutionHint.get(getResources(), serverStatus, mStreamStatus,
-                        rtks == null ? null : rtks.getServerSettings(),
-                        mRoverObservationStatus, mBaseObservationStatus,
-                        mEphemerisStatus, mRtkStatus));
+        mSolutionView.setStats(mRtkStatus, serverStatus != RtkServerStreamStatus.STATE_CLOSE);
+        mSolutionHintView.setText(
+                MainActivity.getDemoModeLocation().isInDemoMode()
+                        ? ""
+                        : SolutionHint.get(
+                                getResources(),
+                                serverStatus,
+                                mStreamStatus,
+                                rtks == null ? null : rtks.getServerSettings(),
+                                mRoverObservationStatus,
+                                mBaseObservationStatus,
+                                mEphemerisStatus,
+                                mRtkStatus));
         mGTimeView.setTime(mRoverObservationStatus.getTime());
 
         switch (mCurrentStatusView) {
-        //case BASELINE:
-        case SKYPLOT_BASE_L1:
-        case SKYPLOT_BASE_L2:
-        case SKYPLOT_BASE_L5:
-            mSkyView.setStats(mBaseObservationStatus);
-            break;
-        case SKYPLOT_ROVER_L1:
-        case SKYPLOT_ROVER_L2:
-        case SKYPLOT_ROVER_L5:
-            mSkyView.setStats(mRoverObservationStatus);
-            break;
-        case SNR:
-        case SNR_L1:
-        case SNR_L2:
-        case SNR_L5:
-            mSnr1View.setStats(mRoverObservationStatus);
-            mSnr2View.setStats(mBaseObservationStatus);
-            break;
-        default:
-            throw new IllegalStateException();
+            // case BASELINE:
+            case SKYPLOT_BASE_L1:
+            case SKYPLOT_BASE_L2:
+            case SKYPLOT_BASE_L5:
+                mSkyView.setStats(mBaseObservationStatus);
+                break;
+            case SKYPLOT_ROVER_L1:
+            case SKYPLOT_ROVER_L2:
+            case SKYPLOT_ROVER_L5:
+                mSkyView.setStats(mRoverObservationStatus);
+                break;
+            case SNR:
+            case SNR_L1:
+            case SNR_L2:
+            case SNR_L5:
+                mSnr1View.setStats(mRoverObservationStatus);
+                mSnr2View.setStats(mBaseObservationStatus);
+                break;
+            default:
+                throw new IllegalStateException();
         }
-
     }
 
     void updateGTimeFormat(SharedPreferences prefs) {
@@ -437,9 +466,9 @@ public class StatusFragment extends Fragment {
             if (timeFormat != null) {
                 mGTimeView.setTimeFormat(GTimeView.Format.valueOf(timeFormat));
             }
-        }catch(ClassCastException cce) {
+        } catch (ClassCastException cce) {
             cce.printStackTrace();
-        }catch(IllegalArgumentException iae) {
+        } catch (IllegalArgumentException iae) {
             iae.printStackTrace();
         }
     }
@@ -450,15 +479,14 @@ public class StatusFragment extends Fragment {
             if (solutionFormat != null) {
                 mSolutionView.setFormat(Format.valueOf(solutionFormat));
             }
-        }catch(ClassCastException cce) {
+        } catch (ClassCastException cce) {
             cce.printStackTrace();
-        }catch(IllegalArgumentException iae) {
+        } catch (IllegalArgumentException iae) {
             iae.printStackTrace();
         }
     }
 
     public static enum StatusView {
-
         SNR(R.string.status_view_snr),
 
         SNR_L1(R.string.status_view_snr_l1),
@@ -479,9 +507,9 @@ public class StatusFragment extends Fragment {
 
         SKYPLOT_BASE_L5(R.string.status_view_skyplot_base_l5),
 
-        //BASELINE(R.string.status_view_baseline)
+    // BASELINE(R.string.status_view_baseline)
 
-        ;
+    ;
 
         final int mTitleId;
 
@@ -513,7 +541,7 @@ public class StatusFragment extends Fragment {
             formatValues = GTimeView.Format.values();
             items = new CharSequence[formatValues.length];
 
-            for (int i=0; i<formatValues.length; ++i) {
+            for (int i = 0; i < formatValues.length; ++i) {
                 items[i] = getString(formatValues[i].getDescriptionResId());
             }
 
@@ -522,13 +550,15 @@ public class StatusFragment extends Fragment {
             // Use the Builder class for convenient dialog construction
             builder = new AlertDialog.Builder(getActivity());
             builder.setTitle(R.string.menu_select_gtime_format);
-            builder.setSingleChoiceItems(items, selected.ordinal(),
+            builder.setSingleChoiceItems(
+                    items,
+                    selected.ordinal(),
                     new DialogInterface.OnClickListener() {
-                @Override
-                public void onClick(DialogInterface dialog, int which) {
-                    setNewFormat(formatValues[which]);
-                }
-            });
+                        @Override
+                        public void onClick(DialogInterface dialog, int which) {
+                            setNewFormat(formatValues[which]);
+                        }
+                    });
 
             // Create the AlertDialog object and return it
             return builder.create();
@@ -545,7 +575,8 @@ public class StatusFragment extends Fragment {
 
     public static class SelectSolutionViewFormatDialog extends DialogFragment {
 
-        public static SelectSolutionViewFormatDialog newInstance(SolutionView.Format selectedFormat) {
+        public static SelectSolutionViewFormatDialog newInstance(
+                SolutionView.Format selectedFormat) {
             SelectSolutionViewFormatDialog f = new SelectSolutionViewFormatDialog();
 
             // Supply num input as an argument.
@@ -566,7 +597,7 @@ public class StatusFragment extends Fragment {
             formatValues = SolutionView.Format.values();
             items = new CharSequence[formatValues.length];
 
-            for (int i=0; i<formatValues.length; ++i) {
+            for (int i = 0; i < formatValues.length; ++i) {
                 items[i] = getString(formatValues[i].getDescriptionResId());
             }
 
@@ -575,13 +606,15 @@ public class StatusFragment extends Fragment {
             // Use the Builder class for convenient dialog construction
             builder = new AlertDialog.Builder(getActivity());
             builder.setTitle(R.string.menu_select_solution_format);
-            builder.setSingleChoiceItems(items, selected.ordinal(),
+            builder.setSingleChoiceItems(
+                    items,
+                    selected.ordinal(),
                     new DialogInterface.OnClickListener() {
-                @Override
-                public void onClick(DialogInterface dialog, int which) {
-                    setNewFormat(formatValues[which]);
-                }
-            });
+                        @Override
+                        public void onClick(DialogInterface dialog, int which) {
+                            setNewFormat(formatValues[which]);
+                        }
+                    });
 
             // Create the AlertDialog object and return it
             return builder.create();
@@ -595,5 +628,4 @@ public class StatusFragment extends Fragment {
             dismiss();
         }
     }
-
 }

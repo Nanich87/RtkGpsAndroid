@@ -1,6 +1,5 @@
 package gpsplus.rtklib.constants;
 
-
 public interface IHasRtklibId {
 
     /**
@@ -12,6 +11,4 @@ public interface IHasRtklibId {
      * @return Localized name (resource ID)
      */
     public int getNameResId();
-
-
 }

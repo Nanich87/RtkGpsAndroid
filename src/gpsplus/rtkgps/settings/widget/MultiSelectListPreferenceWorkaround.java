@@ -1,16 +1,14 @@
 package gpsplus.rtkgps.settings.widget;
 
-import java.util.Set;
-
 import android.content.Context;
 import android.os.Build;
 import android.preference.MultiSelectListPreference;
 import android.util.AttributeSet;
+import java.util.Set;
 
 public class MultiSelectListPreferenceWorkaround extends MultiSelectListPreference {
 
-    public MultiSelectListPreferenceWorkaround(Context context,
-            AttributeSet attrs) {
+    public MultiSelectListPreferenceWorkaround(Context context, AttributeSet attrs) {
         super(context, attrs);
     }
 
@@ -28,7 +26,7 @@ public class MultiSelectListPreferenceWorkaround extends MultiSelectListPreferen
          */
         if (Build.VERSION.SDK_INT >= 16) {
             super.setValues(values);
-        }else {
+        } else {
             final Set<String> mValuesOrig;
 
             mValuesOrig = getValues();

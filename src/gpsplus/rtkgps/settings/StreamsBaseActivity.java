@@ -10,7 +10,6 @@ import android.os.IBinder;
 import android.os.Looper;
 import android.view.MenuItem;
 import android.view.View;
-
 import gpsplus.rtkgps.R;
 import gpsplus.rtkgps.RtkNaviService;
 import gpsplus.rtkgps.StreamMonitor;
@@ -27,28 +26,33 @@ abstract class StreamsBaseActivity extends Activity {
     private RtkNaviService mService;
 
     private final Handler mHandler = new Handler(Looper.getMainLooper());
-    private final Runnable mUpdate = new Runnable() {
-        @Override
-        public void run() {
-            mMonitor.update(mService);
-            findViewById(R.id.restart_banner).setVisibility(
-                    mService != null && mService.isRestartNeeded() ? View.VISIBLE : View.GONE);
-            onUpdate(mService != null && mService.isServiceStarted());
-            mHandler.postDelayed(this, UPDATE_PERIOD_MS);
-        }
-    };
+    private final Runnable mUpdate =
+            new Runnable() {
+                @Override
+                public void run() {
+                    mMonitor.update(mService);
+                    findViewById(R.id.restart_banner)
+                            .setVisibility(
+                                    mService != null && mService.isRestartNeeded()
+                                            ? View.VISIBLE
+                                            : View.GONE);
+                    onUpdate(mService != null && mService.isServiceStarted());
+                    mHandler.postDelayed(this, UPDATE_PERIOD_MS);
+                }
+            };
 
-    private final ServiceConnection mConnection = new ServiceConnection() {
-        @Override
-        public void onServiceConnected(ComponentName name, IBinder service) {
-            mService = ((RtkNaviService.RtkNaviServiceBinder)service).getService();
-        }
+    private final ServiceConnection mConnection =
+            new ServiceConnection() {
+                @Override
+                public void onServiceConnected(ComponentName name, IBinder service) {
+                    mService = ((RtkNaviService.RtkNaviServiceBinder) service).getService();
+                }
 
-        @Override
-        public void onServiceDisconnected(ComponentName name) {
-            mService = null;
-        }
-    };
+                @Override
+                public void onServiceDisconnected(ComponentName name) {
+                    mService = null;
+                }
+            };
 
     /** Called periodically while the screen is visible */
     protected abstract void onUpdate(boolean serverStarted);
@@ -73,8 +77,8 @@ abstract class StreamsBaseActivity extends Activity {
         final Context context = getApplicationContext();
         RtkNaviService.stopServer(context);
         // Must run even if this screen is closed in the meantime
-        new Handler(Looper.getMainLooper()).postDelayed(
-                () -> RtkNaviService.startServer(context), RESTART_DELAY_MS);
+        new Handler(Looper.getMainLooper())
+                .postDelayed(() -> RtkNaviService.startServer(context), RESTART_DELAY_MS);
     }
 
     @Override

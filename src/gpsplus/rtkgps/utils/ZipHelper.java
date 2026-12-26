@@ -1,7 +1,6 @@
 package gpsplus.rtkgps.utils;
 
 import android.util.Log;
-
 import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
 import java.io.File;
@@ -18,8 +17,7 @@ public class ZipHelper {
     public static void zip(String[] _files, String zipFileName) throws IOException {
         BufferedInputStream origin = null;
         FileOutputStream dest = new FileOutputStream(zipFileName);
-        ZipOutputStream out = new ZipOutputStream(new BufferedOutputStream(
-                dest));
+        ZipOutputStream out = new ZipOutputStream(new BufferedOutputStream(dest));
         byte data[] = new byte[BUFFER];
 
         for (int i = 0; i < _files.length; i++) {

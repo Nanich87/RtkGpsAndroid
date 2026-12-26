@@ -9,7 +9,6 @@ import gpsplus.rtkgps.R;
  * {@link #DR}
  */
 public enum SolutionStatus implements IHasRtklibId {
-
     NONE(0, R.string.solq_none),
     FIX(1, R.string.solq_fix),
     FLOAT(2, R.string.solq_float),
@@ -18,8 +17,7 @@ public enum SolutionStatus implements IHasRtklibId {
     SINGLE(5, R.string.solq_single),
     PPP(6, R.string.solq_ppp),
     DR(7, R.string.solq_dr),
-    INTERNAL(8,R.string.solq_internal)
-    ;
+    INTERNAL(8, R.string.solq_internal);
 
     private final int mRtklibId;
     private final int mNameResId;
@@ -30,7 +28,7 @@ public enum SolutionStatus implements IHasRtklibId {
     }
 
     public static SolutionStatus valueOf(int solqId) {
-        for (SolutionStatus v: SolutionStatus.values()) {
+        for (SolutionStatus v : SolutionStatus.values()) {
             if (v.mRtklibId == solqId) {
                 return v;
             }

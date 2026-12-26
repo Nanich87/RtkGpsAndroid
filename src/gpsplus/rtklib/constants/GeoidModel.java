@@ -1,10 +1,8 @@
 package gpsplus.rtklib.constants;
 
 import android.content.res.Resources;
-
 import gpsplus.rtkgps.MainActivity;
 import gpsplus.rtkgps.R;
-
 import java.io.File;
 
 /** Geoid model GEOID_XXX */
@@ -23,8 +21,7 @@ public enum GeoidModel implements IHasRtklibId {
     EGM2008_M10(3, R.string.geoid_egm2008_m10),
 
     /**  geoid model: GSI geoid 2000 1.0x1.5" */
-    GSI2000_M15(4, R.string.geoid_gsi2000_m15)
-    ;
+    GSI2000_M15(4, R.string.geoid_gsi2000_m15);
 
     private final int mRtklibId;
     private final int mNameResId;
@@ -45,7 +42,7 @@ public enum GeoidModel implements IHasRtklibId {
     }
 
     public static GeoidModel valueOf(int rtklibId) {
-        for (GeoidModel v: values()) {
+        for (GeoidModel v : values()) {
             if (v.mRtklibId == rtklibId) return v;
         }
         throw new IllegalArgumentException();
@@ -53,7 +50,7 @@ public enum GeoidModel implements IHasRtklibId {
 
     /** Reads a saved setting, a model that is no longer supported becomes the embedded one */
     public static GeoidModel fromSetting(String name) {
-        for (GeoidModel v: values()) {
+        for (GeoidModel v : values()) {
             if (v.name().equals(name)) return v;
         }
         return EMBEDDED;
@@ -62,19 +59,24 @@ public enum GeoidModel implements IHasRtklibId {
     public static CharSequence[] getEntries(Resources r) {
         final GeoidModel values[] = values();
         final CharSequence res[] = new CharSequence[values.length];
-        for (int i=0; i<values.length; ++i) res[i] = r.getString(values[i].mNameResId);
+        for (int i = 0; i < values.length; ++i) res[i] = r.getString(values[i].mNameResId);
         return res;
     }
 
     public static CharSequence[] getEntryValues() {
         final GeoidModel values[] = values();
         final CharSequence res[] = new CharSequence[values.length];
-        for (int i=0; i<values.length; ++i) res[i] = values[i].name();
+        for (int i = 0; i < values.length; ++i) res[i] = values[i].name();
         return res;
     }
+
     public static String getGeoidFilename(int rtklibId) {
         GeoidModel geoidModel = GeoidModel.valueOf(rtklibId);
-        String filename = MainActivity.getFileStorageDirectory()+ File.separator + geoidModel.name()+".geoid";
+        String filename =
+                MainActivity.getFileStorageDirectory()
+                        + File.separator
+                        + geoidModel.name()
+                        + ".geoid";
         return filename;
     }
 }

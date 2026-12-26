@@ -25,8 +25,7 @@ public enum SolutionFormat implements IHasRtklibId {
     NMEA(3, R.string.solf_nmea),
 
     /** solution format: GSI-F1/2/3 */
-    GSIF(5, R.string.solf_gsif)
-    ;
+    GSIF(5, R.string.solf_gsif);
 
     private final int mRtklibId;
     private final int mNameResId;
@@ -53,7 +52,7 @@ public enum SolutionFormat implements IHasRtklibId {
     }
 
     public static SolutionFormat valueOf(int rtklibId) {
-        for (SolutionFormat v: values()) {
+        for (SolutionFormat v : values()) {
             if (v.mRtklibId == rtklibId) return v;
         }
         throw new IllegalArgumentException();

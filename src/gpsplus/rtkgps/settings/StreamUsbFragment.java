@@ -3,14 +3,12 @@ package gpsplus.rtkgps.settings;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.Resources;
-
 import gpsplus.rtkgps.MainActivity;
 import gpsplus.rtkgps.usb.SerialLineConfiguration;
 import gpsplus.rtkgps.usb.SerialLineConfiguration.Parity;
 import gpsplus.rtkgps.usb.SerialLineConfiguration.StopBits;
 import gpsplus.rtklib.RtkServerSettings.TransportSettings;
 import gpsplus.rtklib.constants.StreamType;
-
 import javax.annotation.Nonnull;
 
 public class StreamUsbFragment {
@@ -38,13 +36,15 @@ public class StreamUsbFragment {
 
         @Override
         public String getPath() {
-            if (mPath == null) throw new IllegalStateException("Path not initialized. Call updatePath()");
+            if (mPath == null)
+                throw new IllegalStateException("Path not initialized. Call updatePath()");
             return mPath;
         }
 
         public void updatePath(Context context, String sharedPrefsName) {
-            mPath = MainActivity.getLocalSocketPath(context,
-                    usbLocalSocketName(sharedPrefsName)).getAbsolutePath();
+            mPath =
+                    MainActivity.getLocalSocketPath(context, usbLocalSocketName(sharedPrefsName))
+                            .getAbsolutePath();
         }
 
         @Nonnull
@@ -74,13 +74,12 @@ public class StreamUsbFragment {
         final SharedPreferences prefs;
         final SerialLineConfiguration conf = value.getSerialLineConfiguration();
         prefs = ctx.getSharedPreferences(sharedPrefsName, Context.MODE_PRIVATE);
-        prefs
-            .edit()
-            .putString(KEY_DEVICE_BAUDRATE, String.valueOf(conf.getBaudrate()))
-            .putString(KEY_DATA_BITS, String.valueOf(conf.getDataBits()))
-            .putString(KEY_PARITY, String.valueOf(conf.getParity().getCharVal()))
-            .putString(KEY_STOP_BITS, conf.getStopBits().getStringVal())
-            .apply();
+        prefs.edit()
+                .putString(KEY_DEVICE_BAUDRATE, String.valueOf(conf.getBaudrate()))
+                .putString(KEY_DATA_BITS, String.valueOf(conf.getDataBits()))
+                .putString(KEY_PARITY, String.valueOf(conf.getParity().getCharVal()))
+                .putString(KEY_STOP_BITS, conf.getStopBits().getStringVal())
+                .apply();
     }
 
     private static SerialLineConfiguration readSerialLineConfiguration(SharedPreferences prefs) {
@@ -103,8 +102,8 @@ public class StreamUsbFragment {
     }
 
     @Nonnull
-    public static Value readSettings(Context context,
-            SharedPreferences prefs, String sharedPrefsName) {
+    public static Value readSettings(
+            Context context, SharedPreferences prefs, String sharedPrefsName) {
         final Value v;
         final SerialLineConfiguration conf;
 
@@ -122,5 +121,4 @@ public class StreamUsbFragment {
         conf = readSerialLineConfiguration(prefs);
         return "Any USB device, " + conf.toString();
     }
-
 }

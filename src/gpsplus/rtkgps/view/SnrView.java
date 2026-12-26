@@ -15,12 +15,10 @@ import android.view.GestureDetector;
 import android.view.MotionEvent;
 import android.view.View;
 import android.widget.OverScroller;
-
 import gpsplus.rtkgps.BuildConfig;
 import gpsplus.rtkgps.R;
 import gpsplus.rtklib.RtkServerObservationStatus;
 import gpsplus.rtklib.RtkServerObservationStatus.SatStatus;
-
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -40,11 +38,11 @@ public class SnrView extends View {
 
     public static final int BAND_L5 = 5;
 
-    private final static int COLOR_BAR = Color.argb(0x80, 0xff, 0xff, 0xff);
+    private static final int COLOR_BAR = Color.argb(0x80, 0xff, 0xff, 0xff);
 
-    private final static int MIN_SNR = 10;
+    private static final int MIN_SNR = 10;
 
-    private final static int MAX_SNR = 60;
+    private static final int MAX_SNR = 60;
 
     private static final int GRID_TEXT_SIZE = 12;
 
@@ -52,18 +50,17 @@ public class SnrView extends View {
 
     private static final int GRID_TEXT_COLOR = Color.GRAY;
 
-    private static final SatStatus TEST_SAT_STATUS[] = new SatStatus[] {
-        new SatStatus(10, 0, 0, 10, 10, 10, false),
-        new SatStatus(15, 0, 0, 15, 15, 15, true),
-        new SatStatus(20, 0, 0, 20, 20, 20, true),
-        new SatStatus(25, 0, 0, 25, 25, 25, true),
-        new SatStatus(30, 0, 0, 30, 30, 30, true),
-        new SatStatus(35, 0, 0, 35, 35, 35, true),
-        new SatStatus(40, 0, 0, 40, 40, 40, true),
-        new SatStatus(45, 0, 0, 45, 45, 45, true),
-
-
-    };
+    private static final SatStatus TEST_SAT_STATUS[] =
+            new SatStatus[] {
+                new SatStatus(10, 0, 0, 10, 10, 10, false),
+                new SatStatus(15, 0, 0, 15, 15, 15, true),
+                new SatStatus(20, 0, 0, 20, 20, 20, true),
+                new SatStatus(25, 0, 0, 25, 25, 25, true),
+                new SatStatus(30, 0, 0, 30, 30, 30, true),
+                new SatStatus(35, 0, 0, 35, 35, 35, true),
+                new SatStatus(40, 0, 0, 40, 40, 40, true),
+                new SatStatus(45, 0, 0, 45, 45, 45, true),
+            };
 
     private final RtkServerObservationStatus mStatus;
 
@@ -99,12 +96,11 @@ public class SnrView extends View {
         mBand = BAND_ANY;
 
         // process style attributes
-        TypedArray a = context.obtainStyledAttributes(
-                attrs, R.styleable.GTimeView, 0, 0);
+        TypedArray a = context.obtainStyledAttributes(attrs, R.styleable.GTimeView, 0, 0);
         try {
             gridTextSize = a.getInt(R.styleable.SnrView_grid_text_size, GRID_TEXT_SIZE);
             gridTextColor = a.getColor(R.styleable.SnrView_grid_text_color, GRID_TEXT_COLOR);
-        }finally {
+        } finally {
             a.recycle();
         }
 
@@ -148,28 +144,35 @@ public class SnrView extends View {
     private final GestureDetector.OnGestureListener mGestureListener =
             new GestureDetector.SimpleOnGestureListener() {
 
-        @Override
-        public boolean onDown(MotionEvent e) {
-            mScroller.forceFinished(true);
-            return getMaxScroll() > 0;
-        }
+                @Override
+                public boolean onDown(MotionEvent e) {
+                    mScroller.forceFinished(true);
+                    return getMaxScroll() > 0;
+                }
 
-        @Override
-        public boolean onScroll(MotionEvent e1, MotionEvent e2, float dx, float dy) {
-            getParent().requestDisallowInterceptTouchEvent(true);
-            mScrollOffset = clampScroll(mScrollOffset + dx);
-            postInvalidateOnAnimation();
-            return true;
-        }
+                @Override
+                public boolean onScroll(MotionEvent e1, MotionEvent e2, float dx, float dy) {
+                    getParent().requestDisallowInterceptTouchEvent(true);
+                    mScrollOffset = clampScroll(mScrollOffset + dx);
+                    postInvalidateOnAnimation();
+                    return true;
+                }
 
-        @Override
-        public boolean onFling(MotionEvent e1, MotionEvent e2, float vx, float vy) {
-            mScroller.fling((int)mScrollOffset, 0, (int)-vx, 0,
-                    0, (int)Math.ceil(getMaxScroll()), 0, 0);
-            postInvalidateOnAnimation();
-            return true;
-        }
-    };
+                @Override
+                public boolean onFling(MotionEvent e1, MotionEvent e2, float vx, float vy) {
+                    mScroller.fling(
+                            (int) mScrollOffset,
+                            0,
+                            (int) -vx,
+                            0,
+                            0,
+                            (int) Math.ceil(getMaxScroll()),
+                            0,
+                            0);
+                    postInvalidateOnAnimation();
+                    return true;
+                }
+            };
 
     @Override
     public boolean onTouchEvent(MotionEvent event) {
@@ -202,10 +205,10 @@ public class SnrView extends View {
     private void updateSatellites() {
         mSatellites.clear();
         if (isInEditMode()) {
-            for (SatStatus s: TEST_SAT_STATUS) mSatellites.add(s);
+            for (SatStatus s : TEST_SAT_STATUS) mSatellites.add(s);
             return;
         }
-        for (int i=0; i<mStatus.getNumSatellites(); ++i) {
+        for (int i = 0; i < mStatus.getNumSatellites(); ++i) {
             final SatStatus s = new SatStatus();
             mStatus.getSatStatus(i, s);
             if (mFilter.accepts(s)) mSatellites.add(s);
@@ -216,16 +219,16 @@ public class SnrView extends View {
     private RectF getBarsRect() {
         final RectF rect = getGridRect();
         final float density = getResources().getDisplayMetrics().density;
-        rect.left += 2*density;
-        rect.right -= getSnrLabelLength() + 4*density;
+        rect.left += 2 * density;
+        rect.right -= getSnrLabelLength() + 4 * density;
         return rect;
     }
 
     /** The bars fill the chart, but never get narrower than the satellite ID */
     private float getBarBoxWidth(RectF barsRect) {
         if (mSatellites.isEmpty()) return 0;
-        final float minWidth = mGridTextPaint.measureText("G00")
-                + 6*getResources().getDisplayMetrics().density;
+        final float minWidth =
+                mGridTextPaint.measureText("G00") + 6 * getResources().getDisplayMetrics().density;
         return Math.max(minWidth, barsRect.width() / mSatellites.size());
     }
 
@@ -244,14 +247,14 @@ public class SnrView extends View {
      */
     public void setFreqBand(int band) {
         switch (band) {
-        case BAND_ANY:
-        case BAND_L1:
-        case BAND_L2:
-        case BAND_L5:
-            mBand = band;
-            break;
-        default:
-            throw new IllegalArgumentException();
+            case BAND_ANY:
+            case BAND_L1:
+            case BAND_L2:
+            case BAND_L5:
+                mBand = band;
+                break;
+            default:
+                throw new IllegalArgumentException();
         }
         invalidate();
     }
@@ -261,23 +264,24 @@ public class SnrView extends View {
 
         left = getPaddingLeft();
         top = getPaddingTop();
-        right = getWidth() - getPaddingRight() - getPaddingLeft() - 2*mGridPaint.getStrokeWidth();
-        bottom = getHeight() - getPaddingBottom() - getPaddingTop() - 2*mGridPaint.getStrokeWidth();
+        right = getWidth() - getPaddingRight() - getPaddingLeft() - 2 * mGridPaint.getStrokeWidth();
+        bottom =
+                getHeight()
+                        - getPaddingBottom()
+                        - getPaddingTop()
+                        - 2 * mGridPaint.getStrokeWidth();
 
         float headerSize = mGridTextPaint.getTextSize() + 5;
         // satellite IDs, flags and the scroll position
-        float footerSize = headerSize + mFlagPainter.getHeight()
-                + 8*getResources().getDisplayMetrics().density;
+        float footerSize =
+                headerSize
+                        + mFlagPainter.getHeight()
+                        + 8 * getResources().getDisplayMetrics().density;
 
-        return new RectF(
-                left,
-                top+headerSize,
-                right,
-                bottom-footerSize
-                );
+        return new RectF(left, top + headerSize, right, bottom - footerSize);
     }
 
-    private float getSnrLabelLength(){
+    private float getSnrLabelLength() {
         return mGridTextPaint.measureText("60") + 5;
     }
 
@@ -287,20 +291,17 @@ public class SnrView extends View {
 
         final float rectWidth = gridRect.bottom - gridRect.top;
         final float snrLabelLength = getSnrLabelLength();
-        for (int snr=MIN_SNR+10; snr < MAX_SNR; snr += 10) {
-            float y = gridRect.bottom - rectWidth * (snr-MIN_SNR) / (MAX_SNR-MIN_SNR);
+        for (int snr = MIN_SNR + 10; snr < MAX_SNR; snr += 10) {
+            float y = gridRect.bottom - rectWidth * (snr - MIN_SNR) / (MAX_SNR - MIN_SNR);
 
-            canvas.drawLine(gridRect.left,
-                    y,
-                    gridRect.right - snrLabelLength,
-                    y, mGridPaint);
+            canvas.drawLine(gridRect.left, y, gridRect.right - snrLabelLength, y, mGridPaint);
 
-            canvas.drawText(String.valueOf(snr),
-                    gridRect.right - snrLabelLength/2,
-                    y+mGridTextPaint.getTextSize()*0.4f,
+            canvas.drawText(
+                    String.valueOf(snr),
+                    gridRect.right - snrLabelLength / 2,
+                    y + mGridTextPaint.getTextSize() * 0.4f,
                     mGridTextPaint);
         }
-
     }
 
     private void drawSnr(Canvas canvas) {
@@ -316,19 +317,18 @@ public class SnrView extends View {
 
         gridRect = getBarsRect();
         density = getResources().getDisplayMetrics().density;
-        interBarWidth = 4*density;
+        interBarWidth = 4 * density;
 
         if (gridRect.left < 0
                 || gridRect.right < 0
                 || gridRect.right <= gridRect.left
-                || ((gridRect.right - gridRect.left) < 2*interBarWidth)
-                ) {
+                || ((gridRect.right - gridRect.left) < 2 * interBarWidth)) {
             Log.v(TAG, "Canvas too small");
             return;
         }
 
         final float barBoxWidth = getBarBoxWidth(gridRect);
-        final float dbhzHeight = (gridRect.bottom - gridRect.top) / (MAX_SNR-MIN_SNR);
+        final float dbhzHeight = (gridRect.bottom - gridRect.top) / (MAX_SNR - MIN_SNR);
         final RectF barBox = new RectF();
 
         if (barBoxWidth <= interBarWidth) {
@@ -342,19 +342,18 @@ public class SnrView extends View {
         canvas.clipRect(gridRect.left, 0, gridRect.right, getHeight());
 
         final int[] bandSnr = new int[3];
-        for (int i=0; i<numSatellites; ++i) {
+        for (int i = 0; i < numSatellites; ++i) {
             float snr;
             final float x1, x2;
 
             barBox.set(
-                    gridRect.left + i*barBoxWidth - mScrollOffset,
+                    gridRect.left + i * barBoxWidth - mScrollOffset,
                     gridRect.top,
-                    gridRect.left + (i+1)*barBoxWidth - mScrollOffset,
-                    gridRect.bottom + mGridPaint.getStrokeWidth()*density
-                    );
+                    gridRect.left + (i + 1) * barBoxWidth - mScrollOffset,
+                    gridRect.bottom + mGridPaint.getStrokeWidth() * density);
 
-            x1 = barBox.left + interBarWidth/2.0f;
-            x2 = barBox.right - interBarWidth/2.0f;
+            x1 = barBox.left + interBarWidth / 2.0f;
+            x2 = barBox.right - interBarWidth / 2.0f;
             // assertTrue(x2>=x1);
 
             if (barBox.right < gridRect.left || barBox.left > gridRect.right) continue;
@@ -364,13 +363,14 @@ public class SnrView extends View {
             // Text
             canvas.drawText(
                     satStatus.getSatId(),
-                    barBox.left + barBoxWidth/2.0f,
+                    barBox.left + barBoxWidth / 2.0f,
                     gridRect.bottom + mGridTextPaint.getTextSize(),
-                    mGridTextPaint
-                    );
-            mFlagPainter.draw(canvas, satStatus.getSatId(),
-                    barBox.left + barBoxWidth/2.0f,
-                    gridRect.bottom + mGridTextPaint.getTextSize() + 4*density);
+                    mGridTextPaint);
+            mFlagPainter.draw(
+                    canvas,
+                    satStatus.getSatId(),
+                    barBox.left + barBoxWidth / 2.0f,
+                    gridRect.bottom + mGridTextPaint.getTextSize() + 4 * density);
 
             // Fill
             if (satStatus.isValid()) {
@@ -382,10 +382,10 @@ public class SnrView extends View {
                 Arrays.sort(bandSnr);
                 for (int band = bandSnr.length - 1; band >= 0; --band) {
                     if (bandSnr[band] <= MIN_SNR) break;
-                    final float yTop = barBox.bottom
-                            - (Math.min(bandSnr[band], MAX_SNR) - MIN_SNR) * dbhzHeight;
-                    mBarFillPaint.setColor(
-                            GpsSkyView.getSatellitePaintColor(bandSnr[band], true));
+                    final float yTop =
+                            barBox.bottom
+                                    - (Math.min(bandSnr[band], MAX_SNR) - MIN_SNR) * dbhzHeight;
+                    mBarFillPaint.setColor(GpsSkyView.getSatellitePaintColor(bandSnr[band], true));
                     canvas.drawRect(x1, yTop, x2, barBox.bottom, mBarFillPaint);
                     mBarFillPaint.setColor(Color.BLACK);
                     canvas.drawRect(x1, yTop, x2, yTop + density, mBarFillPaint);
@@ -393,8 +393,10 @@ public class SnrView extends View {
             }
 
             // Stroke
-            snr = Math.max(satStatus.getFreq1Snr(),
-                    Math.max(satStatus.getFreq2Snr(), satStatus.getFreq3Snr()));
+            snr =
+                    Math.max(
+                            satStatus.getFreq1Snr(),
+                            Math.max(satStatus.getFreq2Snr(), satStatus.getFreq3Snr()));
             if (snr > MAX_SNR) snr = MAX_SNR;
             if (snr > MIN_SNR) {
                 float yTop = barBox.bottom - (snr - MIN_SNR) * dbhzHeight;
@@ -411,8 +413,12 @@ public class SnrView extends View {
             final float scale = gridRect.width() / contentWidth;
             final float left = gridRect.left + mScrollOffset * scale;
             final float bottom = getHeight() - getPaddingBottom();
-            canvas.drawRect(left, bottom - 2*density,
-                    left + gridRect.width() * scale, bottom, mScrollThumbPaint);
+            canvas.drawRect(
+                    left,
+                    bottom - 2 * density,
+                    left + gridRect.width() * scale,
+                    bottom,
+                    mScrollThumbPaint);
         }
     }
 
@@ -423,7 +429,4 @@ public class SnrView extends View {
         drawGrid(canvas);
         drawSnr(canvas);
     }
-
-
-
 }

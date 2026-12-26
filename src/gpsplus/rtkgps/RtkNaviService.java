@@ -23,11 +23,10 @@ import android.os.IBinder;
 import android.os.PowerManager;
 import android.os.SystemClock;
 import android.provider.Settings;
-import androidx.core.app.ActivityCompat;
-import androidx.core.app.NotificationCompat;
 import android.util.Log;
 import android.widget.Toast;
-
+import androidx.core.app.ActivityCompat;
+import androidx.core.app.NotificationCompat;
 import gpsplus.rtkgps.settings.OutputGPXTraceFragment;
 import gpsplus.rtkgps.settings.ProcessingOptions1Fragment;
 import gpsplus.rtkgps.settings.SettingsHelper;
@@ -53,7 +52,6 @@ import gpsplus.rtklib.constants.EphemerisOption;
 import gpsplus.rtklib.constants.GeoidModel;
 import gpsplus.rtklib.constants.SolutionStatus;
 import gpsplus.rtklib.constants.StreamType;
-
 import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileWriter;
@@ -71,6 +69,7 @@ public class RtkNaviService extends IntentService implements LocationListener {
 
     @SuppressWarnings("unused")
     private static final boolean DBG = BuildConfig.DEBUG & true;
+
     static final String TAG = RtkNaviService.class.getSimpleName();
 
     public static final String ACTION_START = "gpsplus.rtkgps.RtkNaviService.START";
@@ -79,7 +78,8 @@ public class RtkNaviService extends IntentService implements LocationListener {
     public static final String EXTRA_SESSION_CODE = "gpsplus.rtkgps.RtkNaviService.SESSION_CODE";
     public static final String EXTRA_POINT_NAME = "gpsplus.rtkgps.RtkNaviService.POINT_NAME";
     private static final String RTK_GPS_MOCK_LOC_SERVICE = "RtkGps mock loc service";
-    private static final String MM_MAP_HEADER = "COMPD_CS[\"WGS 84\",GEOGCS[\"\",DATUM[\"WGS 84\",SPHEROID[\"WGS 84\",6378137,298.257223563],TOWGS84[0,0,0,0,0,0,0]],PRIMEM[\"Greenwich\",0],UNIT[\"Degrees\",0.0174532925199433],AXIS[\"Long\",East],AXIS[\"Lat\",North]],VERT_CS[\"\",VERT_DATUM[\"Ellipsoid\",2002],UNIT[\"Meters\",1],AXIS[\"Height\",Up]]]\r\n";
+    private static final String MM_MAP_HEADER =
+            "COMPD_CS[\"WGS 84\",GEOGCS[\"\",DATUM[\"WGS 84\",SPHEROID[\"WGS 84\",6378137,298.257223563],TOWGS84[0,0,0,0,0,0,0]],PRIMEM[\"Greenwich\",0],UNIT[\"Degrees\",0.0174532925199433],AXIS[\"Long\",East],AXIS[\"Lat\",North]],VERT_CS[\"\",VERT_DATUM[\"Ellipsoid\",2002],UNIT[\"Meters\",1],AXIS[\"Height\",Up]]]\r\n";
     private static final String GPS_PROVIDER = LocationManager.GPS_PROVIDER;
     private boolean mHavePoint = false;
     private int NOTIFICATION = R.string.local_service_started;
@@ -94,6 +94,7 @@ public class RtkNaviService extends IntentService implements LocationListener {
 
     /** Ephemerides of the last session, so that they need not be collected again */
     private static final String EPHEMERIDES_FILE = "ephemerides.bin";
+
     /** The native server keeps them while the process lives */
     private static boolean sEphemeridesLoaded;
 
@@ -115,23 +116,24 @@ public class RtkNaviService extends IntentService implements LocationListener {
     private long mLProcessingCycle = 5;
     private String mSessionCode;
     private Shapefile mShapefile;
+
     @Override
     public void onCreate() {
         super.onCreate();
 
         final PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
         mCpuLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, TAG);
-
     }
 
     /** @return code of the new session */
     public static String startServer(Context context) {
         final GpsTime gpsTime = new GpsTime();
         gpsTime.setTime(System.currentTimeMillis());
-        final String sessionCode = String.format("%s_%s", gpsTime.getStringGpsWeek(),
-                gpsTime.getStringGpsTOW());
-        context.startService(new Intent(ACTION_START, null, context, RtkNaviService.class)
-                .putExtra(EXTRA_SESSION_CODE, sessionCode));
+        final String sessionCode =
+                String.format("%s_%s", gpsTime.getStringGpsWeek(), gpsTime.getStringGpsTOW());
+        context.startService(
+                new Intent(ACTION_START, null, context, RtkNaviService.class)
+                        .putExtra(EXTRA_SESSION_CODE, sessionCode));
         return sessionCode;
     }
 
@@ -145,7 +147,8 @@ public class RtkNaviService extends IntentService implements LocationListener {
 
     /** @return true if the streams were changed after the server was started */
     public boolean isRestartNeeded() {
-        return isServiceStarted() && mStreamSettings != null
+        return isServiceStarted()
+                && mStreamSettings != null
                 && !mStreamSettings.equals(SettingsHelper.readStreamsState(this));
     }
 
@@ -162,8 +165,7 @@ public class RtkNaviService extends IntentService implements LocationListener {
             if (action.equals(ACTION_START)) {
                 if (intent.hasExtra(EXTRA_SESSION_CODE)) {
                     openSession(intent.getStringExtra(EXTRA_SESSION_CODE));
-                }
-                else {
+                } else {
                     openSession(String.valueOf(System.currentTimeMillis()));
                 }
                 processStart();
@@ -176,20 +178,16 @@ public class RtkNaviService extends IntentService implements LocationListener {
                 if (mHavePoint) {
                     createMapFile();
                 }
-            } else if (action.equals(ACTION_STORE_POINT))
-            {
-                if (intent.hasExtra(EXTRA_POINT_NAME))
-                {
+            } else if (action.equals(ACTION_STORE_POINT)) {
+                if (intent.hasExtra(EXTRA_POINT_NAME)) {
                     m_pointName = intent.getStringExtra(EXTRA_POINT_NAME);
                 }
                 addPointToCRW(m_pointName);
-            }
-            else Log.e(TAG, "onStartCommand(): unknown action " + action);
+            } else Log.e(TAG, "onStartCommand(): unknown action " + action);
         }
         super.onStartCommand(intent, flags, startId);
         return START_STICKY;
     }
-
 
     private void openSession(String sessionCode) {
         if (mShapefile != null) {
@@ -197,8 +195,10 @@ public class RtkNaviService extends IntentService implements LocationListener {
         }
         mSessionCode = sessionCode;
         mHavePoint = false;
-        mShapefile = new Shapefile(MainActivity.getAndCheckSessionDirectory(mSessionCode),
-                                    mSessionCode+".shp");
+        mShapefile =
+                new Shapefile(
+                        MainActivity.getAndCheckSessionDirectory(mSessionCode),
+                        mSessionCode + ".shp");
     }
 
     @Override
@@ -207,9 +207,7 @@ public class RtkNaviService extends IntentService implements LocationListener {
         return mBinder;
     }
 
-
-    public final RtkServerStreamStatus getStreamStatus(
-            RtkServerStreamStatus status) {
+    public final RtkServerStreamStatus getStreamStatus(RtkServerStreamStatus status) {
         return mRtkServer.getStreamStatus(status);
     }
 
@@ -240,13 +238,11 @@ public class RtkNaviService extends IntentService implements LocationListener {
     }
 
     public static void loadSP3(String file) {
-        if (mRtkServer != null)
-            mRtkServer.readSP3(file);
+        if (mRtkServer != null) mRtkServer.readSP3(file);
     }
 
     public static void loadSatAnt(String file) {
-        if (mRtkServer != null)
-            mRtkServer.readSatAnt(file);
+        if (mRtkServer != null) mRtkServer.readSatAnt(file);
     }
 
     public boolean isServiceStarted() {
@@ -271,13 +267,12 @@ public class RtkNaviService extends IntentService implements LocationListener {
             FileWriter mapFileWriter = new FileWriter(mapFile, true);
             BufferedWriter out = new BufferedWriter(mapFileWriter);
             out.write(MM_MAP_HEADER + "\r\n");
-            out.write(mSessionCode+".shp\r\n");
+            out.write(mSessionCode + ".shp\r\n");
             out.close();
             mapFileWriter.close();
         } catch (IOException e) {
             e.printStackTrace();
         }
-
     }
 
     private void showNoPositionForPoint() {
@@ -296,9 +291,9 @@ public class RtkNaviService extends IntentService implements LocationListener {
         if (MainActivity.getDemoModeLocation().isInDemoMode()) {
             DemoModeLocation demoModeLocation = MainActivity.getDemoModeLocation();
             nbSat = demoModeLocation.getNbSat();
-            Qe[4] = Math.pow(demoModeLocation.getNAccuracy(),2);
-            Qe[0] = Math.pow(demoModeLocation.getEAccuracy(),2);
-            Qe[8] = Math.pow(demoModeLocation.getVAccuracy(),2);
+            Qe[4] = Math.pow(demoModeLocation.getNAccuracy(), 2);
+            Qe[0] = Math.pow(demoModeLocation.getEAccuracy(), 2);
+            Qe[8] = Math.pow(demoModeLocation.getVAccuracy(), 2);
             roverPos = demoModeLocation.getPosition();
             if (roverPos == null) {
                 showNoPositionForPoint();
@@ -309,7 +304,7 @@ public class RtkNaviService extends IntentService implements LocationListener {
             dLat = Math.toDegrees(lat);
             dLon = Math.toDegrees(lon);
 
-        }else {
+        } else {
             // The solution buffer is emptied by the map, so it may have nothing to read
             Solution currentSolution = getRtkStatus(null).getSolution();
             if (currentSolution.getSolutionStatus() == SolutionStatus.NONE) {
@@ -327,10 +322,22 @@ public class RtkNaviService extends IntentService implements LocationListener {
             nbSat = currentSolution.getNs();
         }
         height = roverPos.getHeight();
-        String currentLine = String.format(Locale.ROOT,"%s,%s,%.6f,%.6f,%.3f,%d,%.3f,%.3f,%.1f\n", gpsTime.getStringGpsWeek(), gpsTime.getStringGpsTOW(), dLon, dLat, height, 10, 0D, 0D, 0D);
+        String currentLine =
+                String.format(
+                        Locale.ROOT,
+                        "%s,%s,%.6f,%.6f,%.3f,%d,%.3f,%.3f,%.1f\n",
+                        gpsTime.getStringGpsWeek(),
+                        gpsTime.getStringGpsTOW(),
+                        dLon,
+                        dLat,
+                        height,
+                        10,
+                        0D,
+                        0D,
+                        0D);
         try {
             String szSessionDirectory = MainActivity.getAndCheckSessionDirectory(mSessionCode);
-            File crwFile = new File(szSessionDirectory +File.separator+ mSessionCode+".crw");
+            File crwFile = new File(szSessionDirectory + File.separator + mSessionCode + ".crw");
             if (!crwFile.exists()) {
                 crwFile.createNewFile();
             }
@@ -343,12 +350,17 @@ public class RtkNaviService extends IntentService implements LocationListener {
         } catch (IOException e) {
             e.printStackTrace();
         }
-        if (mShapefile != null){
-            mShapefile.addPoint(pointName,dLon, dLat,height,
+        if (mShapefile != null) {
+            mShapefile.addPoint(
+                    pointName,
+                    dLon,
+                    dLat,
+                    height,
                     Math.sqrt(Qe[4] < 0 ? 0 : Qe[4]),
                     Math.sqrt(Qe[0] < 0 ? 0 : Qe[0]),
                     Math.sqrt(Qe[8] < 0 ? 0 : Qe[8]),
-                    gpsTime.getGpsWeek(),(long)gpsTime.getSecondsOfWeek(),
+                    gpsTime.getGpsWeek(),
+                    (long) gpsTime.getSecondsOfWeek(),
                     nbSat);
         }
     }
@@ -386,7 +398,8 @@ public class RtkNaviService extends IntentService implements LocationListener {
 
         if (!sEphemeridesLoaded) {
             sEphemeridesLoaded = true;
-            final boolean loaded = mRtkServer.loadEphemerides(new File(getFilesDir(), EPHEMERIDES_FILE));
+            final boolean loaded =
+                    mRtkServer.loadEphemerides(new File(getFilesDir(), EPHEMERIDES_FILE));
             Log.i(TAG, "Saved ephemerides loaded: " + loaded);
         }
 
@@ -395,8 +408,10 @@ public class RtkNaviService extends IntentService implements LocationListener {
             return;
         }
 
-        SharedPreferences processPrefs = this.getBaseContext().getSharedPreferences(ProcessingOptions1Fragment.SHARED_PREFS_NAME, 0);
-        String ephemVa = processPrefs.getString(ProcessingOptions1Fragment.KEY_SAT_EPHEM_CLOCK,"");
+        SharedPreferences processPrefs =
+                this.getBaseContext()
+                        .getSharedPreferences(ProcessingOptions1Fragment.SHARED_PREFS_NAME, 0);
+        String ephemVa = processPrefs.getString(ProcessingOptions1Fragment.KEY_SAT_EPHEM_CLOCK, "");
         EphemerisOption ephemerisOption = EphemerisOption.valueOf(ephemVa);
         PreciseEphemerisProvider provider = ephemerisOption.getProvider();
         if (provider != null) {
@@ -413,23 +428,43 @@ public class RtkNaviService extends IntentService implements LocationListener {
         Notification notification = createForegroundNotification();
         startForeground(NOTIFICATION, notification);
 
-        SharedPreferences prefs = this.getBaseContext().getSharedPreferences(SolutionOutputSettingsFragment.SHARED_PREFS_NAME, 0);
-        mBoolMockLocationsPref = prefs.getBoolean(SolutionOutputSettingsFragment.KEY_OUTPUT_MOCK_LOCATION, false);
-        prefs = this.getBaseContext().getSharedPreferences(OutputGPXTraceFragment.SHARED_PREFS_NAME, 0);
+        SharedPreferences prefs =
+                this.getBaseContext()
+                        .getSharedPreferences(SolutionOutputSettingsFragment.SHARED_PREFS_NAME, 0);
+        mBoolMockLocationsPref =
+                prefs.getBoolean(SolutionOutputSettingsFragment.KEY_OUTPUT_MOCK_LOCATION, false);
+        prefs =
+                this.getBaseContext()
+                        .getSharedPreferences(OutputGPXTraceFragment.SHARED_PREFS_NAME, 0);
         mBoolGenerateGPXTrace = prefs.getBoolean(OutputGPXTraceFragment.KEY_ENABLE, false);
         mGpxTrace = null;
-        prefs = this.getBaseContext().getSharedPreferences(ProcessingOptions1Fragment.SHARED_PREFS_NAME, 0);
-        mLProcessingCycle = Long.valueOf(prefs.getString(ProcessingOptions1Fragment.KEY_PROCESSING_CYCLE, "5"));
+        prefs =
+                this.getBaseContext()
+                        .getSharedPreferences(ProcessingOptions1Fragment.SHARED_PREFS_NAME, 0);
+        mLProcessingCycle =
+                Long.valueOf(prefs.getString(ProcessingOptions1Fragment.KEY_PROCESSING_CYCLE, "5"));
         if (mBoolMockLocationsPref) {
-            if (false && Settings.Secure.getString(getContentResolver(),
-                    Settings.Secure.ALLOW_MOCK_LOCATION).equals("0")) {
+            if (false
+                    && Settings.Secure.getString(
+                                    getContentResolver(), Settings.Secure.ALLOW_MOCK_LOCATION)
+                            .equals("0")) {
                 Log.e(RTK_GPS_MOCK_LOC_SERVICE, "Mock Location is not allowed");
             } else {
                 // Connect to Location Services
-                LocationManager locationManager = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
+                LocationManager locationManager =
+                        (LocationManager) getSystemService(Context.LOCATION_SERVICE);
                 try {
-                    locationManager.addTestProvider(GPS_PROVIDER, false, false,
-                            false, false, true, false, true, 0, Criteria.ACCURACY_FINE);
+                    locationManager.addTestProvider(
+                            GPS_PROVIDER,
+                            false,
+                            false,
+                            false,
+                            false,
+                            true,
+                            false,
+                            true,
+                            0,
+                            Criteria.ACCURACY_FINE);
                 } catch (Exception e) {
                     Log.e(RTK_GPS_MOCK_LOC_SERVICE, "Mock Location is not allowed");
                 }
@@ -441,41 +476,51 @@ public class RtkNaviService extends IntentService implements LocationListener {
                 }
 
                 // MainActivity asks for the permission, a service cannot
-                if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
+                if (ActivityCompat.checkSelfPermission(
+                                this, Manifest.permission.ACCESS_FINE_LOCATION)
                         == PackageManager.PERMISSION_GRANTED) {
                     locationManager.requestLocationUpdates(GPS_PROVIDER, 0, 0, this);
                 } else {
                     Log.e(RTK_GPS_MOCK_LOC_SERVICE, "No permission for the location");
                 }
-                    Log.i(RTK_GPS_MOCK_LOC_SERVICE,"Mock Location service was started");
-                }
+                Log.i(RTK_GPS_MOCK_LOC_SERVICE, "Mock Location service was started");
+            }
         }
-        prefs = getSharedPreferences(SolutionOutputSettingsFragment.SHARED_PREFS_NAME, MODE_PRIVATE);
-        mGeoidModel = GeoidModel.fromSetting(prefs.getString(SolutionOutputSettingsFragment.KEY_GEOID_MODEL,
-                GeoidModel.EMBEDDED.name()));
+        prefs =
+                getSharedPreferences(
+                        SolutionOutputSettingsFragment.SHARED_PREFS_NAME, MODE_PRIVATE);
+        mGeoidModel =
+                GeoidModel.fromSetting(
+                        prefs.getString(
+                                SolutionOutputSettingsFragment.KEY_GEOID_MODEL,
+                                GeoidModel.EMBEDDED.name()));
         rtkCommon = new RtkCommon();
-        //load satellite antennas
-        loadSatAnt(MainActivity.getApplicationDirectory()+File.separator+"files"+File.separator+"data"+File.separator+"igs05.atx");
+        // load satellite antennas
+        loadSatAnt(
+                MainActivity.getApplicationDirectory()
+                        + File.separator
+                        + "files"
+                        + File.separator
+                        + "data"
+                        + File.separator
+                        + "igs05.atx");
         mBoolIsRunning = true;
     }
-
 
     private void processStop() {
         mBoolIsRunning = false;
         mbStarted = false;
         try {
-            if (MainActivity.getDemoModeLocation().isInDemoMode())
-            {
+            if (MainActivity.getDemoModeLocation().isInDemoMode()) {
                 MainActivity.getDemoModeLocation().stopDemoMode();
             }
-            if (mBoolMockLocationsPref)
-            {
-                LocationManager lm = (LocationManager) getSystemService(
-                        Context.LOCATION_SERVICE);
-                      lm.removeTestProvider(GPS_PROVIDER);
+            if (mBoolMockLocationsPref) {
+                LocationManager lm = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
+                lm.removeTestProvider(GPS_PROVIDER);
             }
         } catch (Exception e) {
-            //nothing to do it may appear normally on brutal ending because MainActivity was already shutdown
+            // nothing to do it may appear normally on brutal ending because MainActivity was
+            // already shutdown
         }
         stop();
         finalizeGpxTrace();
@@ -488,12 +533,17 @@ public class RtkNaviService extends IntentService implements LocationListener {
         mGpxTrace = null;
         if (!mBoolGenerateGPXTrace || trace == null) return;
 
-        final String name = OutputGPXTraceFragment.readFilename(
-                getSharedPreferences(OutputGPXTraceFragment.SHARED_PREFS_NAME, MODE_PRIVATE));
+        final String name =
+                OutputGPXTraceFragment.readFilename(
+                        getSharedPreferences(
+                                OutputGPXTraceFragment.SHARED_PREFS_NAME, MODE_PRIVATE));
         final File file = MainActivity.getFileInStorageSessionDirectory(mSessionCode, name);
         if (!trace.writeFile(file)) {
-            Toast.makeText(this, getString(R.string.output_streams_gpx_error, file.getPath()),
-                    Toast.LENGTH_LONG).show();
+            Toast.makeText(
+                            this,
+                            getString(R.string.output_streams_gpx_error, file.getPath()),
+                            Toast.LENGTH_LONG)
+                    .show();
         }
     }
 
@@ -511,8 +561,7 @@ public class RtkNaviService extends IntentService implements LocationListener {
             stopUsb();
             stopMobileMapper();
             // Tell the user we stopped.
-            Toast.makeText(this, R.string.local_service_stopped, Toast.LENGTH_SHORT)
-            .show();
+            Toast.makeText(this, R.string.local_service_stopped, Toast.LENGTH_SHORT).show();
         }
     }
 
@@ -525,8 +574,11 @@ public class RtkNaviService extends IntentService implements LocationListener {
     private Notification createForegroundNotification() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             // Required for foreground services since Android 8.0
-            NotificationChannel channel = new NotificationChannel(NOTIFICATION_CHANNEL_ID,
-                    getText(R.string.local_service_label), NotificationManager.IMPORTANCE_LOW);
+            NotificationChannel channel =
+                    new NotificationChannel(
+                            NOTIFICATION_CHANNEL_ID,
+                            getText(R.string.local_service_label),
+                            NotificationManager.IMPORTANCE_LOW);
             getSystemService(NotificationManager.class).createNotificationChannel(channel);
         }
 
@@ -534,10 +586,11 @@ public class RtkNaviService extends IntentService implements LocationListener {
 
         // The PendingIntent to launch our activity if the user selects this
         // notification
-        PendingIntent contentIntent = PendingIntent.getActivity(this, 0,
-                new Intent(this, MainActivity.class), 0);
+        PendingIntent contentIntent =
+                PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class), 0);
 
-        NotificationCompat.Builder builder = new NotificationCompat.Builder(this, NOTIFICATION_CHANNEL_ID);
+        NotificationCompat.Builder builder =
+                new NotificationCompat.Builder(this, NOTIFICATION_CHANNEL_ID);
         builder.setContentTitle(getText(R.string.local_service_label));
         builder.setContentText(text);
         builder.setContentIntent(contentIntent);
@@ -550,6 +603,7 @@ public class RtkNaviService extends IntentService implements LocationListener {
     }
 
     private static final int ROVER_DATA_TIMEOUT_MS = 10000;
+
     /** A base may send rarely */
     private static final int BASE_DATA_TIMEOUT_MS = 60000;
 
@@ -565,13 +619,17 @@ public class RtkNaviService extends IntentService implements LocationListener {
 
         @Override
         public void onConnected() {
-            mHandler.post(new Runnable() {
-                @Override
-                public void run() {
-                    Toast.makeText(RtkNaviService.this, R.string.bluetooth_connected,
-                            Toast.LENGTH_SHORT).show();
-                }
-            });
+            mHandler.post(
+                    new Runnable() {
+                        @Override
+                        public void run() {
+                            Toast.makeText(
+                                            RtkNaviService.this,
+                                            R.string.bluetooth_connected,
+                                            Toast.LENGTH_SHORT)
+                                    .show();
+                        }
+                    });
 
             new Thread() {
                 @Override
@@ -582,20 +640,22 @@ public class RtkNaviService extends IntentService implements LocationListener {
         }
 
         @Override
-        public void onStopped() {
-        }
+        public void onStopped() {}
 
         @Override
         public void onConnectionLost() {
-            mHandler.post(new Runnable() {
-                @Override
-                public void run() {
-                    Toast.makeText(RtkNaviService.this, R.string.bluetooth_connection_lost,
-                            Toast.LENGTH_SHORT).show();
-                }
-            });
+            mHandler.post(
+                    new Runnable() {
+                        @Override
+                        public void run() {
+                            Toast.makeText(
+                                            RtkNaviService.this,
+                                            R.string.bluetooth_connection_lost,
+                                            Toast.LENGTH_SHORT)
+                                    .show();
+                        }
+                    });
         }
-
     }
 
     private class UsbCallbacks implements UsbToRtklib.Callbacks {
@@ -610,13 +670,17 @@ public class RtkNaviService extends IntentService implements LocationListener {
 
         @Override
         public void onConnected() {
-            mHandler.post(new Runnable() {
-                @Override
-                public void run() {
-                    Toast.makeText(RtkNaviService.this, R.string.usb_connected,
-                            Toast.LENGTH_SHORT).show();
-                }
-            });
+            mHandler.post(
+                    new Runnable() {
+                        @Override
+                        public void run() {
+                            Toast.makeText(
+                                            RtkNaviService.this,
+                                            R.string.usb_connected,
+                                            Toast.LENGTH_SHORT)
+                                    .show();
+                        }
+                    });
 
             new Thread() {
                 @Override
@@ -624,26 +688,26 @@ public class RtkNaviService extends IntentService implements LocationListener {
                     mRtkServer.sendStartupCommands(mStreamId);
                 }
             }.start();
-
         }
 
         @Override
-        public void onStopped() {
-        }
+        public void onStopped() {}
 
         @Override
         public void onConnectionLost() {
-            mHandler.post(new Runnable() {
-                @Override
-                public void run() {
-                    Toast.makeText(RtkNaviService.this, R.string.usb_connection_lost,
-                            Toast.LENGTH_SHORT).show();
-                }
-            });
+            mHandler.post(
+                    new Runnable() {
+                        @Override
+                        public void run() {
+                            Toast.makeText(
+                                            RtkNaviService.this,
+                                            R.string.usb_connection_lost,
+                                            Toast.LENGTH_SHORT)
+                                    .show();
+                        }
+                    });
         }
-
     }
-
 
     private void startBluetoothPipes() {
         final TransportSettings roverSettngs, baseSettings;
@@ -653,23 +717,27 @@ public class RtkNaviService extends IntentService implements LocationListener {
         roverSettngs = settings.getInputRover().getTransportSettings();
 
         if (roverSettngs.getType() == StreamType.BLUETOOTH) {
-            StreamBluetoothFragment.Value btSettings = (Value)roverSettngs;
-            mBtRover = new BluetoothToRtklib(btSettings.getAddress().toUpperCase(), btSettings.getPath(),
-                    ROVER_DATA_TIMEOUT_MS);
+            StreamBluetoothFragment.Value btSettings = (Value) roverSettngs;
+            mBtRover =
+                    new BluetoothToRtklib(
+                            btSettings.getAddress().toUpperCase(),
+                            btSettings.getPath(),
+                            ROVER_DATA_TIMEOUT_MS);
             mBtRover.setCallbacks(new BluetoothCallbacks(RtkServer.RECEIVER_ROVER));
             mBtRover.start();
-        }else {
+        } else {
             mBtRover = null;
         }
 
         baseSettings = settings.getInputBase().getTransportSettings();
         if (baseSettings.getType() == StreamType.BLUETOOTH) {
-            StreamBluetoothFragment.Value btSettings = (Value)baseSettings;
-            mBtBase = new BluetoothToRtklib(btSettings.getAddress(), btSettings.getPath(),
-                    BASE_DATA_TIMEOUT_MS);
+            StreamBluetoothFragment.Value btSettings = (Value) baseSettings;
+            mBtBase =
+                    new BluetoothToRtklib(
+                            btSettings.getAddress(), btSettings.getPath(), BASE_DATA_TIMEOUT_MS);
             mBtBase.setCallbacks(new BluetoothCallbacks(RtkServer.RECEIVER_BASE));
             mBtBase.start();
-        }else {
+        } else {
             mBtBase = null;
         }
     }
@@ -681,20 +749,20 @@ public class RtkNaviService extends IntentService implements LocationListener {
         mBtBase = null;
     }
 
-    private void startMobileMapper()
-    {
+    private void startMobileMapper() {
         RtkServerSettings settings = mRtkServer.getServerSettings();
         final TransportSettings roverSettings;
         roverSettings = settings.getInputRover().getTransportSettings();
         if (roverSettings.getType() == StreamType.MOBILEMAPPER) {
-            StreamMobileMapperFragment.Value mobileMapperSettings = (gpsplus.rtkgps.settings.StreamMobileMapperFragment.Value)roverSettings;
-            mMobileMapperToRtklib = new MobileMapperToRtklib(this, mobileMapperSettings, mSessionCode);
+            StreamMobileMapperFragment.Value mobileMapperSettings =
+                    (gpsplus.rtkgps.settings.StreamMobileMapperFragment.Value) roverSettings;
+            mMobileMapperToRtklib =
+                    new MobileMapperToRtklib(this, mobileMapperSettings, mSessionCode);
             mMobileMapperToRtklib.start();
         }
     }
 
-    private void stopMobileMapper()
-    {
+    private void stopMobileMapper() {
         if (mMobileMapperToRtklib != null) {
             mMobileMapperToRtklib.stop();
             mMobileMapperToRtklib = null;
@@ -708,7 +776,8 @@ public class RtkNaviService extends IntentService implements LocationListener {
             final TransportSettings roverSettings;
             roverSettings = settings.getInputRover().getTransportSettings();
             if (roverSettings.getType() == StreamType.USB) {
-                StreamUsbFragment.Value usbSettings = (gpsplus.rtkgps.settings.StreamUsbFragment.Value)roverSettings;
+                StreamUsbFragment.Value usbSettings =
+                        (gpsplus.rtkgps.settings.StreamUsbFragment.Value) roverSettings;
                 mUsbReceiver = new UsbToRtklib(this, usbSettings.getPath());
                 mUsbReceiver.setSerialLineConfiguration(usbSettings.getSerialLineConfiguration());
                 mUsbReceiver.setCallbacks(new UsbCallbacks(RtkServer.RECEIVER_ROVER));
@@ -721,7 +790,8 @@ public class RtkNaviService extends IntentService implements LocationListener {
             final TransportSettings baseSettings;
             baseSettings = settings.getInputBase().getTransportSettings();
             if (baseSettings.getType() == StreamType.USB) {
-                StreamUsbFragment.Value usbSettings = (gpsplus.rtkgps.settings.StreamUsbFragment.Value)baseSettings;
+                StreamUsbFragment.Value usbSettings =
+                        (gpsplus.rtkgps.settings.StreamUsbFragment.Value) baseSettings;
                 mUsbReceiver = new UsbToRtklib(this, usbSettings.getPath());
                 mUsbReceiver.setSerialLineConfiguration(usbSettings.getSerialLineConfiguration());
                 mUsbReceiver.setCallbacks(new UsbCallbacks(RtkServer.RECEIVER_BASE));
@@ -744,78 +814,90 @@ public class RtkNaviService extends IntentService implements LocationListener {
     @Override
     protected void onHandleIntent(Intent arg0) {
 
-        while (mBoolIsRunning){
-
+        while (mBoolIsRunning) {
 
             {
                 try {
-                    if (mBoolMockLocationsPref || mBoolGenerateGPXTrace)
-                    {
+                    if (mBoolMockLocationsPref || mBoolGenerateGPXTrace) {
                         RtkControlResult result = getRtkStatus(null);
                         Solution solution = result.getSolution();
                         Position3d positionECEF = solution.getPosition();
 
-                        if (RtkCommon.norm(positionECEF.getValues()) > 0.0)
-                        {
+                        if (RtkCommon.norm(positionECEF.getValues()) > 0.0) {
                             Position3d positionLatLon = RtkCommon.ecef2pos(positionECEF);
 
-                            if (mBoolMockLocationsPref)
-                            {
-                                if (mBoolLocationServiceIsConnected || true) // TO be corrected for Google maps API
-                                    {
-                                     // provide the new location
-                                     //   Log.i(RTK_GPS_MOCK_LOCATION_SERVICE,"Mock location is "+currentLocation.getLatitude()+" "+currentLocation.getLongitude());
-
-                                        // compute accuracy (HRMS)
-                                        RtkCommon.Matrix3x3 cov = solution.getQrMatrix();
-                                        Position3d roverPos = RtkCommon.ecef2pos(positionECEF);
-                                        double lat = roverPos.getLat();
-                                        double lon = roverPos.getLon();
-                                        double[] Qe = RtkCommon.covenu(lat, lon, cov).getValues();
-                                        double HRMS = SolutionView.computeHRMS(Qe);
-
-                                        Location currentLocation = createLocation(
-                                            Math.toDegrees(positionLatLon.getLat()),
-                                            Math.toDegrees(positionLatLon.getLon()),
-                                            positionLatLon.getHeight(),
-                                            (float) HRMS
-                                        );
-
-                                        Log.i(RTK_GPS_MOCK_LOC_SERVICE,"Mock location is "+currentLocation.getLatitude()+" "+currentLocation.getLongitude()+ " accuracy " + HRMS + " m");
-
-                                        LocationManager locationManager = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
-                                        try {
-                                            locationManager.setTestProviderLocation(GPS_PROVIDER, currentLocation);
-                                        }
-                                        catch (Exception e)
-                                        {
-                                            Log.i(RTK_GPS_MOCK_LOC_SERVICE,"Your device does not support MOCK_LOCATION with provider:" +GPS_PROVIDER);
-                                        }
-                                    }
-                            }
-                            if (mBoolGenerateGPXTrace)
-                            {
-                                if (mGpxTrace  == null)
+                            if (mBoolMockLocationsPref) {
+                                if (mBoolLocationServiceIsConnected
+                                        || true) // TO be corrected for Google maps API
                                 {
+                                    // provide the new location
+                                    //   Log.i(RTK_GPS_MOCK_LOCATION_SERVICE,"Mock location is
+                                    // "+currentLocation.getLatitude()+"
+                                    // "+currentLocation.getLongitude());
+
+                                    // compute accuracy (HRMS)
+                                    RtkCommon.Matrix3x3 cov = solution.getQrMatrix();
+                                    Position3d roverPos = RtkCommon.ecef2pos(positionECEF);
+                                    double lat = roverPos.getLat();
+                                    double lon = roverPos.getLon();
+                                    double[] Qe = RtkCommon.covenu(lat, lon, cov).getValues();
+                                    double HRMS = SolutionView.computeHRMS(Qe);
+
+                                    Location currentLocation =
+                                            createLocation(
+                                                    Math.toDegrees(positionLatLon.getLat()),
+                                                    Math.toDegrees(positionLatLon.getLon()),
+                                                    positionLatLon.getHeight(),
+                                                    (float) HRMS);
+
+                                    Log.i(
+                                            RTK_GPS_MOCK_LOC_SERVICE,
+                                            "Mock location is "
+                                                    + currentLocation.getLatitude()
+                                                    + " "
+                                                    + currentLocation.getLongitude()
+                                                    + " accuracy "
+                                                    + HRMS
+                                                    + " m");
+
+                                    LocationManager locationManager =
+                                            (LocationManager)
+                                                    getSystemService(Context.LOCATION_SERVICE);
+                                    try {
+                                        locationManager.setTestProviderLocation(
+                                                GPS_PROVIDER, currentLocation);
+                                    } catch (Exception e) {
+                                        Log.i(
+                                                RTK_GPS_MOCK_LOC_SERVICE,
+                                                "Your device does not support MOCK_LOCATION with provider:"
+                                                        + GPS_PROVIDER);
+                                    }
+                                }
+                            }
+                            if (mBoolGenerateGPXTrace) {
+                                if (mGpxTrace == null) {
                                     mGpxTrace = new GPXTrace();
                                 }
-                               mGpxTrace.addPoint(Math.toDegrees(positionLatLon.getLat()),
-                                                   Math.toDegrees(positionLatLon.getLon()),
-                                                   positionLatLon.getHeight(),
-                                                   rtkCommon.getAltitudeCorrection(positionLatLon.getLat(), positionLatLon.getLon(),
-                                                           mGeoidModel.getRtklibId()),
-                                                   solution.getTime());
+                                mGpxTrace.addPoint(
+                                        Math.toDegrees(positionLatLon.getLat()),
+                                        Math.toDegrees(positionLatLon.getLon()),
+                                        positionLatLon.getHeight(),
+                                        rtkCommon.getAltitudeCorrection(
+                                                positionLatLon.getLat(),
+                                                positionLatLon.getLon(),
+                                                mGeoidModel.getRtklibId()),
+                                        solution.getTime());
                             }
                         }
                     }
-                    Thread.sleep(mLProcessingCycle*1000);
+                    Thread.sleep(mLProcessingCycle * 1000);
 
                 } catch (InterruptedException e) {
                     mBoolIsRunning = false;
-                    Log.i(RTK_GPS_MOCK_LOC_SERVICE,"Mock location service was interrupted");
+                    Log.i(RTK_GPS_MOCK_LOC_SERVICE, "Mock location service was interrupted");
                 }
             }
-          }
+        }
     }
 
     @SuppressLint("NewApi")
@@ -828,27 +910,28 @@ public class RtkNaviService extends IntentService implements LocationListener {
         newLocation.setAltitude(alt);
         newLocation.setTime(System.currentTimeMillis());
 
-
         newLocation.setElapsedRealtimeNanos(SystemClock.elapsedRealtimeNanos());
         newLocation.setSpeed(0f);
 
-        if (mLocationPrec == null){
+        if (mLocationPrec == null) {
             newLocation.setBearing(0f);
             newLocation.setSpeed(0f);
             mLocationPrec = newLocation;
-        }else
-        {
+        } else {
             // bearingTo() returns -180..180
             newLocation.setBearing((mLocationPrec.bearingTo(newLocation) + 360) % 360);
-            final long elapsedNanos = newLocation.getElapsedRealtimeNanos() - mLocationPrec.getElapsedRealtimeNanos();
+            final long elapsedNanos =
+                    newLocation.getElapsedRealtimeNanos() - mLocationPrec.getElapsedRealtimeNanos();
             if (elapsedNanos > 0) {
-                newLocation.setSpeed((float) (mLocationPrec.distanceTo(newLocation) / (elapsedNanos / 1e9)));
+                newLocation.setSpeed(
+                        (float) (mLocationPrec.distanceTo(newLocation) / (elapsedNanos / 1e9)));
             }
             mLocationPrec = newLocation;
         }
 
         return newLocation;
     }
+
     @Override
     public void onLocationChanged(Location arg0) {
         // TODO Auto-generated method stub
@@ -858,15 +941,13 @@ public class RtkNaviService extends IntentService implements LocationListener {
     @Override
     public void onProviderDisabled(String arg0) {
         mBoolLocationServiceIsConnected = false;
-        Log.i(RTK_GPS_MOCK_LOC_SERVICE,"Mock location provide "+GPS_PROVIDER+" was disabled");
-
+        Log.i(RTK_GPS_MOCK_LOC_SERVICE, "Mock location provide " + GPS_PROVIDER + " was disabled");
     }
 
     @Override
     public void onProviderEnabled(String arg0) {
         mBoolLocationServiceIsConnected = true;
-        Log.i(RTK_GPS_MOCK_LOC_SERVICE,"Mock location provide "+GPS_PROVIDER+" is enabled");
-
+        Log.i(RTK_GPS_MOCK_LOC_SERVICE, "Mock location provide " + GPS_PROVIDER + " is enabled");
     }
 
     @Override
@@ -874,6 +955,4 @@ public class RtkNaviService extends IntentService implements LocationListener {
         // TODO Auto-generated method stub
 
     }
-
-
 }

@@ -1,14 +1,10 @@
 package gpsplus.rtklib;
 
 import android.annotation.SuppressLint;
-
 import gpsplus.rtklib.RtkCommon.Dops;
 import gpsplus.rtklib.constants.Constants;
-
-
 import java.text.DecimalFormat;
 import java.util.Arrays;
-
 import javax.annotation.Nonnegative;
 import javax.annotation.Nullable;
 
@@ -24,17 +20,28 @@ public class RtkServerObservationStatus {
         private int mFreq3Snr;
         private boolean mValid;
 
-        public SatStatus() {
-        }
+        public SatStatus() {}
 
-        public SatStatus(int satNumber, double az, double el,
-                int freq1Snr, int freq2Snr, int freq3Snr, boolean valid) {
+        public SatStatus(
+                int satNumber,
+                double az,
+                double el,
+                int freq1Snr,
+                int freq2Snr,
+                int freq3Snr,
+                boolean valid) {
             this();
             setValues(satNumber, az, el, freq1Snr, freq2Snr, freq3Snr, valid);
         }
 
-        void setValues(int satNumber, double az, double el,
-                int freq1Snr, int freq2Snr, int freq3Snr, boolean valid) {
+        void setValues(
+                int satNumber,
+                double az,
+                double el,
+                int freq1Snr,
+                int freq2Snr,
+                int freq3Snr,
+                boolean valid) {
             mSatNumber = satNumber;
             mAz = az;
             mEl = el;
@@ -43,7 +50,6 @@ public class RtkServerObservationStatus {
             mFreq3Snr = freq3Snr;
             mValid = valid;
         }
-
 
         /**
          * @return satellite Number
@@ -159,7 +165,6 @@ public class RtkServerObservationStatus {
             freq3Snr = new int[Constants.MAXSAT];
             vsat = new int[Constants.MAXSAT];
         }
-
     }
 
     /**
@@ -200,17 +205,19 @@ public class RtkServerObservationStatus {
         System.arraycopy(mNative.vsat, 0, dst.mNative.vsat, 0, mNative.ns);
     }
 
-    public void addValues(int sat, double az, double el, int freq1Snr, int freq2Snr, int freq3Snr, int vsat){
-       //mNative.time.setGTime(time, sec);
-        mNative.sat[mNative.ns]=sat;
-       mNative.az[mNative.ns] = az;
-       mNative.el[mNative.ns] = el;
-       mNative.freq1Snr[mNative.ns]=freq1Snr;
-       mNative.freq2Snr[mNative.ns]=freq2Snr;
-       mNative.freq3Snr[mNative.ns]=freq3Snr;
-       mNative.vsat[mNative.ns]=vsat;
-       mNative.ns++;
+    public void addValues(
+            int sat, double az, double el, int freq1Snr, int freq2Snr, int freq3Snr, int vsat) {
+        // mNative.time.setGTime(time, sec);
+        mNative.sat[mNative.ns] = sat;
+        mNative.az[mNative.ns] = az;
+        mNative.el[mNative.ns] = el;
+        mNative.freq1Snr[mNative.ns] = freq1Snr;
+        mNative.freq2Snr[mNative.ns] = freq2Snr;
+        mNative.freq3Snr[mNative.ns] = freq3Snr;
+        mNative.vsat[mNative.ns] = vsat;
+        mNative.ns++;
     }
+
     @Override
     public boolean equals(Object o) {
         if (this == o) {
@@ -220,17 +227,29 @@ public class RtkServerObservationStatus {
             return false;
         }
 
-        RtkServerObservationStatus lhs = (RtkServerObservationStatus)o;
+        RtkServerObservationStatus lhs = (RtkServerObservationStatus) o;
 
-        final boolean  res = ((mNative.ns == lhs.mNative.ns)
-                && mNative.time.equals(lhs.mNative.time)
-                && Arrays.equals(Arrays.copyOf(mNative.az, mNative.ns), Arrays.copyOf(lhs.mNative.az, lhs.mNative.ns))
-                && Arrays.equals(Arrays.copyOf(mNative.el, mNative.ns), Arrays.copyOf(lhs.mNative.el, lhs.mNative.ns))
-                && Arrays.equals(Arrays.copyOf(mNative.freq1Snr, mNative.ns), Arrays.copyOf(lhs.mNative.freq1Snr, lhs.mNative.ns))
-                && Arrays.equals(Arrays.copyOf(mNative.freq2Snr, mNative.ns), Arrays.copyOf(lhs.mNative.freq2Snr, lhs.mNative.ns))
-                && Arrays.equals(Arrays.copyOf(mNative.freq3Snr, mNative.ns), Arrays.copyOf(lhs.mNative.freq3Snr, lhs.mNative.ns))
-                && Arrays.equals(Arrays.copyOf(mNative.vsat, mNative.ns), Arrays.copyOf(lhs.mNative.vsat, lhs.mNative.ns))
-                );
+        final boolean res =
+                ((mNative.ns == lhs.mNative.ns)
+                        && mNative.time.equals(lhs.mNative.time)
+                        && Arrays.equals(
+                                Arrays.copyOf(mNative.az, mNative.ns),
+                                Arrays.copyOf(lhs.mNative.az, lhs.mNative.ns))
+                        && Arrays.equals(
+                                Arrays.copyOf(mNative.el, mNative.ns),
+                                Arrays.copyOf(lhs.mNative.el, lhs.mNative.ns))
+                        && Arrays.equals(
+                                Arrays.copyOf(mNative.freq1Snr, mNative.ns),
+                                Arrays.copyOf(lhs.mNative.freq1Snr, lhs.mNative.ns))
+                        && Arrays.equals(
+                                Arrays.copyOf(mNative.freq2Snr, mNative.ns),
+                                Arrays.copyOf(lhs.mNative.freq2Snr, lhs.mNative.ns))
+                        && Arrays.equals(
+                                Arrays.copyOf(mNative.freq3Snr, mNative.ns),
+                                Arrays.copyOf(lhs.mNative.freq3Snr, lhs.mNative.ns))
+                        && Arrays.equals(
+                                Arrays.copyOf(mNative.vsat, mNative.ns),
+                                Arrays.copyOf(lhs.mNative.vsat, lhs.mNative.ns)));
         if (res && hashCode() != lhs.hashCode()) throw new AssertionError("hashCode mismatch");
         return res;
     }
@@ -242,7 +261,7 @@ public class RtkServerObservationStatus {
         if (mNative.ns == 0) return result;
 
         result += 31 * result + mNative.time.hashCode();
-        for (int i=0; i<mNative.ns; ++i) {
+        for (int i = 0; i < mNative.ns; ++i) {
             result += 31 * result + mNative.sat[i];
             long doubleFieldBits = Double.doubleToLongBits(mNative.az[i]);
             result = 31 * result + (int) (doubleFieldBits ^ (doubleFieldBits >>> 32));
@@ -300,8 +319,7 @@ public class RtkServerObservationStatus {
                 mNative.freq1Snr[number],
                 mNative.freq2Snr[number],
                 mNative.freq3Snr[number],
-                mNative.vsat[number] != 0
-                );
+                mNative.vsat[number] != 0);
         return dst;
     }
 
@@ -328,12 +346,12 @@ public class RtkServerObservationStatus {
             return dst;
         }
 
-        final double azel[] = new double[this.mNative.ns*2];
+        final double azel[] = new double[this.mNative.ns * 2];
         dopsNs = 0;
-        for (int i=0; i<mNative.ns; ++i) {
+        for (int i = 0; i < mNative.ns; ++i) {
             if (this.mNative.vsat[i] != 0) {
-                azel[2*dopsNs] = this.mNative.az[i];
-                azel[2*dopsNs+1] = this.mNative.el[i];
+                azel[2 * dopsNs] = this.mNative.az[i];
+                azel[2 * dopsNs + 1] = this.mNative.el[i];
                 dopsNs += 1;
             }
         }
@@ -353,25 +371,27 @@ public class RtkServerObservationStatus {
         String receiverName;
 
         switch (this.receiver) {
-        case RtkServer.RECEIVER_ROVER:
-            receiverName = "Rover";
-            break;
-        case  RtkServer.RECEIVER_BASE:
-            receiverName = "Base";
-            break;
-        case RtkServer.RECEIVER_EPHEM:
-            receiverName = "Ephem";
-            break;
-        default:
-            receiverName = String.valueOf(this.receiver);
+            case RtkServer.RECEIVER_ROVER:
+                receiverName = "Rover";
+                break;
+            case RtkServer.RECEIVER_BASE:
+                receiverName = "Base";
+                break;
+            case RtkServer.RECEIVER_EPHEM:
+                receiverName = "Ephem";
+                break;
+            default:
+                receiverName = String.valueOf(this.receiver);
         }
 
-        String header = String.format("RtkServerObservationStatus %s week: %d tm: %.3f %d sat-s ",
-                receiverName,
-                this.mNative.time.getGpsWeek(), this.mNative.time.getGpsTow(),
-                this.mNative.ns);
-        if (this.mNative.ns == 0)
-            return header;
+        String header =
+                String.format(
+                        "RtkServerObservationStatus %s week: %d tm: %.3f %d sat-s ",
+                        receiverName,
+                        this.mNative.time.getGpsWeek(),
+                        this.mNative.time.getGpsTow(),
+                        this.mNative.ns);
+        if (this.mNative.ns == 0) return header;
 
         String tmp[] = new String[this.mNative.ns];
         DecimalFormat df = new DecimalFormat("###");
@@ -379,7 +399,7 @@ public class RtkServerObservationStatus {
         sb = new StringBuffer(600);
         sb.append(header);
 
-        for (int i=0; i<this.mNative.ns; ++i) {
+        for (int i = 0; i < this.mNative.ns; ++i) {
             tmp[i] = RtkCommon.getSatId(mNative.sat[i]);
         }
 
@@ -390,13 +410,13 @@ public class RtkServerObservationStatus {
         sb.append("\nvalid: ");
         sb.append(Arrays.toString(Arrays.copyOf(this.mNative.vsat, this.mNative.ns)));
 
-        for (int i=0; i<this.mNative.ns; ++i) {
+        for (int i = 0; i < this.mNative.ns; ++i) {
             tmp[i] = df.format(Math.toDegrees(this.mNative.az[i]));
         }
         sb.append("\naz: ");
         sb.append(Arrays.toString(tmp));
 
-        for (int i=0; i<this.mNative.ns; ++i) {
+        for (int i = 0; i < this.mNative.ns; ++i) {
             tmp[i] = df.format(Math.toDegrees(this.mNative.el[i]));
         }
         sb.append("\nel: ");
@@ -404,5 +424,4 @@ public class RtkServerObservationStatus {
 
         return sb.toString();
     }
-
 }

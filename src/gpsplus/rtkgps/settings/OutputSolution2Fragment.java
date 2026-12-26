@@ -1,26 +1,22 @@
 package gpsplus.rtkgps.settings;
 
 import android.content.Context;
-
 import gpsplus.rtkgps.R;
 import gpsplus.rtklib.RtkServerSettings.OutputStream;
 import gpsplus.rtklib.SolutionOptions;
-
 import javax.annotation.Nonnull;
 
 public class OutputSolution2Fragment extends OutputSolution1Fragment {
 
     public static final String SHARED_PREFS_NAME = "OutputSolution2";
 
-    private static final SettingsHelper.OutputStreamDefaults DEFAULTS = new SettingsHelper.OutputStreamDefaults();
+    private static final SettingsHelper.OutputStreamDefaults DEFAULTS =
+            new SettingsHelper.OutputStreamDefaults();
 
     static {
-        DEFAULTS
-            .setEnabled(false)
-            .setFileClientDefaults(
-                new StreamFileClientFragment.Value()
-                    .setFilename("solution2.pos")
-                );
+        DEFAULTS.setEnabled(false)
+                .setFileClientDefaults(
+                        new StreamFileClientFragment.Value().setFilename("solution2.pos"));
     }
 
     @Override

@@ -42,8 +42,9 @@ public class ScaleBarView extends View {
 
     @Override
     protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
-        setMeasuredDimension(resolveSize((int)(130 * mDensity), widthMeasureSpec),
-                resolveSize((int)(26 * mDensity), heightMeasureSpec));
+        setMeasuredDimension(
+                resolveSize((int) (130 * mDensity), widthMeasureSpec),
+                resolveSize((int) (26 * mDensity), heightMeasureSpec));
     }
 
     @Override
@@ -53,7 +54,7 @@ public class ScaleBarView extends View {
 
         final float maxLength = getWidth() - 4 * mDensity;
         final double length = roundLength(maxLength * mMetersPerPixel);
-        final float half = (float)(length / mMetersPerPixel / 2);
+        final float half = (float) (length / mMetersPerPixel / 2);
         final float center = getWidth() / 2f;
         final float bottom = getHeight() - 3 * mDensity;
         final float tick = 5 * mDensity;
@@ -67,8 +68,8 @@ public class ScaleBarView extends View {
         drawBar(canvas, center - half, center + half, bottom, tick, Color.BLACK, 0);
     }
 
-    private void drawBar(Canvas canvas, float left, float right, float y, float tick,
-            int color, float outline) {
+    private void drawBar(
+            Canvas canvas, float left, float right, float y, float tick, int color, float outline) {
         mLinePaint.setColor(color);
         mLinePaint.setStrokeWidth(2 * mDensity + outline);
         canvas.drawLine(left, y, right, y, mLinePaint);

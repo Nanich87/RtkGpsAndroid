@@ -1,10 +1,5 @@
 package gpsplus.rtkgps.view;
 
-import java.text.DecimalFormat;
-
-import gpsplus.rtkgps.BuildConfig;
-import gpsplus.rtkgps.R;
-
 import android.content.Context;
 import android.content.res.Resources;
 import android.graphics.Canvas;
@@ -13,15 +8,18 @@ import android.graphics.Paint;
 import android.text.TextUtils;
 import android.util.AttributeSet;
 import android.view.View;
-
-import gpsplus.rtklib.RtkServerObservationStatus;
+import gpsplus.rtkgps.BuildConfig;
+import gpsplus.rtkgps.R;
 import gpsplus.rtklib.RtkCommon.Dops;
+import gpsplus.rtklib.RtkServerObservationStatus;
 import gpsplus.rtklib.RtkServerObservationStatus.SatStatus;
+import java.text.DecimalFormat;
 
 public class GpsSkyView extends View {
 
     @SuppressWarnings("unused")
     private static final boolean DBG = BuildConfig.DEBUG & true;
+
     static final String TAG = GpsSkyView.class.getSimpleName();
 
     public static final String BAND_L1 = "L1";
@@ -49,6 +47,7 @@ public class GpsSkyView extends View {
 
     /** Signal strength in dBHz and its color, the colors in between are blended */
     private static final int[] SNR_LEVELS = {25, 36, 43, 50};
+
     private static final int[] SNR_COLORS = {
         Color.rgb(0xe5, 0x39, 0x35),
         Color.rgb(0xff, 0xa0, 0x00),
@@ -74,7 +73,6 @@ public class GpsSkyView extends View {
 
     private final Paint mSatelliteFillPaint, mSatelliteStrokePaint, mSatellitePrnPaint;
     private final Paint mSatelliteRingPaint, mSatellitePrnBackgroundPaint;
-
 
     public GpsSkyView(Context context, AttributeSet attrs) {
 
@@ -102,7 +100,7 @@ public class GpsSkyView extends View {
         mSkyTextBackgroundPaint = new Paint(mSkyTextPaint);
         mSkyTextBackgroundPaint.setStyle(Paint.Style.STROKE);
         mSkyTextBackgroundPaint.setColor(Color.BLACK);
-        mSkyTextBackgroundPaint.setStrokeWidth(4*density);
+        mSkyTextBackgroundPaint.setStrokeWidth(4 * density);
 
         mLeftInfoTextPaint = new Paint(mSkyTextPaint);
         mLeftInfoTextPaint.setTextAlign(Paint.Align.LEFT);
@@ -124,7 +122,7 @@ public class GpsSkyView extends View {
         mSatellitePrnBackgroundPaint.setStyle(Paint.Style.STROKE);
         mSatellitePrnBackgroundPaint.setStrokeJoin(Paint.Join.ROUND);
         mSatellitePrnBackgroundPaint.setColor(Color.BLACK);
-        mSatellitePrnBackgroundPaint.setStrokeWidth(3*density);
+        mSatellitePrnBackgroundPaint.setStrokeWidth(3 * density);
 
         mSatelliteRingPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         mSatelliteRingPaint.setStyle(Paint.Style.STROKE);
@@ -135,7 +133,6 @@ public class GpsSkyView extends View {
         mDopsFormatter = new DecimalFormat("0.0");
 
         setFocusable(true);
-
     }
 
     public void setStats(RtkServerObservationStatus status) {
@@ -151,8 +148,7 @@ public class GpsSkyView extends View {
     public void setFreqBand(final String band) {
         if (!TextUtils.equals(band, BAND_L1)
                 && !TextUtils.equals(band, BAND_L2)
-                && !TextUtils.equals(band, BAND_L5)
-                ) throw new IllegalArgumentException();
+                && !TextUtils.equals(band, BAND_L5)) throw new IllegalArgumentException();
 
         mBand = band;
         invalidate();
@@ -170,37 +166,42 @@ public class GpsSkyView extends View {
     private void drawSky(Canvas c, float s) {
         float radius = s / 2.0f;
 
-        for (double a=0; a<360; a += 45) {
-            int x=(int)((radius-mSatRadius)*Math.sin(Math.toRadians(a)));
-            int y=(int)((radius-mSatRadius)*Math.cos(Math.toRadians(a)));
-            c.drawLine(radius, radius, radius+x, radius+y, mGridStrokePaint);
+        for (double a = 0; a < 360; a += 45) {
+            int x = (int) ((radius - mSatRadius) * Math.sin(Math.toRadians(a)));
+            int y = (int) ((radius - mSatRadius) * Math.cos(Math.toRadians(a)));
+            c.drawLine(radius, radius, radius + x, radius + y, mGridStrokePaint);
         }
 
-        c.drawCircle(radius, radius, elevationToRadius(s,  0.0f), mGridStrokePaint);
+        c.drawCircle(radius, radius, elevationToRadius(s, 0.0f), mGridStrokePaint);
         c.drawCircle(radius, radius, elevationToRadius(s, 60.0f), mGridStrokePaint);
         c.drawCircle(radius, radius, elevationToRadius(s, 30.0f), mGridStrokePaint);
 
-
         final Context ctx = getContext();
-        drawTextWithBackground(c, ctx.getString(R.string.sky_plot_north),
+        drawTextWithBackground(
+                c,
+                ctx.getString(R.string.sky_plot_north),
                 radius,
-                mSatRadius + 0.4f * mGridTextSize
-                );
-        drawTextWithBackground(c, ctx.getString(R.string.sky_plot_east),
+                mSatRadius + 0.4f * mGridTextSize);
+        drawTextWithBackground(
+                c,
+                ctx.getString(R.string.sky_plot_east),
                 2.0f * radius - mSatRadius,
-                radius + 0.4f * mGridTextSize
-                );
-        drawTextWithBackground(c, ctx.getString(R.string.sky_plot_south),
+                radius + 0.4f * mGridTextSize);
+        drawTextWithBackground(
+                c,
+                ctx.getString(R.string.sky_plot_south),
                 radius,
-                2.0f * radius - mSatRadius  + 0.4f * mGridTextSize
-                );
-        drawTextWithBackground(c, ctx.getString(R.string.sky_plot_west),
+                2.0f * radius - mSatRadius + 0.4f * mGridTextSize);
+        drawTextWithBackground(
+                c,
+                ctx.getString(R.string.sky_plot_west),
                 mSatRadius,
-                (radius + 0.4f*mGridTextSize)
-                );
+                (radius + 0.4f * mGridTextSize));
         // Elevation of the inner circles
         for (int elevation = 30; elevation <= 60; elevation += 30) {
-            drawTextWithBackground(c, elevation + "\u00b0",
+            drawTextWithBackground(
+                    c,
+                    elevation + "\u00b0",
                     radius,
                     radius + elevationToRadius(s, elevation) + 0.4f * mGridTextSize);
         }
@@ -226,25 +227,24 @@ public class GpsSkyView extends View {
 
             mStatus.getSatStatus(i, satStatus);
 
-            if (satStatus.getElevation() <= 0.0)  continue;
+            if (satStatus.getElevation() <= 0.0) continue;
             if (satStatus.isValid() != valid) continue;
             if (!mFilter.accepts(satStatus)) continue;
             if (BAND_L1.equals(mBand)) {
                 snr = satStatus.getFreq1Snr();
-            }else if (BAND_L2.equals(mBand)) {
+            } else if (BAND_L2.equals(mBand)) {
                 snr = satStatus.getFreq2Snr();
-            }else {
+            } else {
                 snr = satStatus.getFreq3Snr();
             }
 
-            mSatelliteRingPaint.setColor(getSatellitePaintColor(snr,
-                    satStatus.isValid()));
+            mSatelliteRingPaint.setColor(getSatellitePaintColor(snr, satStatus.isValid()));
 
             radius = elevationToRadius(s, Math.toDegrees(satStatus.getElevation()));
             angle = satStatus.getAzimuth();
 
-            x = (float)((s / 2) + (radius * Math.sin(angle)));
-            y = (float)((s / 2) - (radius * Math.cos(angle)));
+            x = (float) ((s / 2) + (radius * Math.sin(angle)));
+            y = (float) ((s / 2) - (radius * Math.cos(angle)));
 
             if (!mFlagPainter.drawCircle(canvas, satStatus.getSatId(), x, y, mSatRadius)) {
                 mSatelliteFillPaint.setColor(Color.DKGRAY);
@@ -254,11 +254,14 @@ public class GpsSkyView extends View {
                 mSatelliteFillPaint.setColor(COLOR_NOT_VALID_SHADE);
                 canvas.drawCircle(x, y, mSatRadius, mSatelliteFillPaint);
             }
-            canvas.drawCircle(x, y, mSatRadius - mSatelliteRingPaint.getStrokeWidth() / 2.0f,
+            canvas.drawCircle(
+                    x,
+                    y,
+                    mSatRadius - mSatelliteRingPaint.getStrokeWidth() / 2.0f,
                     mSatelliteRingPaint);
             canvas.drawCircle(x, y, mSatRadius, mSatelliteStrokePaint);
 
-            final float textY = y + 0.36f*mPrnTextSize;
+            final float textY = y + 0.36f * mPrnTextSize;
             canvas.drawText(satStatus.getSatId(), x, textY, mSatellitePrnBackgroundPaint);
             canvas.drawText(satStatus.getSatId(), x, textY, mSatellitePrnPaint);
         }
@@ -275,15 +278,20 @@ public class GpsSkyView extends View {
     }
 
     private void printInfo(Canvas canvas, float s) {
-        final String numOfSat = String.format(
-                getContext().getString(R.string.sky_plot_num_of_sat)
-                , countFilteredSatellites());
+        final String numOfSat =
+                String.format(
+                        getContext().getString(R.string.sky_plot_num_of_sat),
+                        countFilteredSatellites());
 
         String plotName;
         try {
-            plotName = getResources().getStringArray(gpsplus.rtkgps.R.array.rtk_server_receiver)[mStatus.getReceiver()]
-                    + " " + mBand;
-        }catch (Resources.NotFoundException	e) {
+            plotName =
+                    getResources()
+                                    .getStringArray(gpsplus.rtkgps.R.array.rtk_server_receiver)[
+                                    mStatus.getReceiver()]
+                            + " "
+                            + mBand;
+        } catch (Resources.NotFoundException e) {
             plotName = "Rover L1";
         }
 
@@ -291,30 +299,28 @@ public class GpsSkyView extends View {
 
         mLeftInfoTextPaint.setTextAlign(Paint.Align.LEFT);
         canvas.drawText(plotName, 0, mGridTextSize, mLeftInfoTextPaint);
-        canvas.drawText(numOfSat, 0, s - 0.3f*mGridTextSize, mLeftInfoTextPaint);
+        canvas.drawText(numOfSat, 0, s - 0.3f * mGridTextSize, mLeftInfoTextPaint);
         mLeftInfoTextPaint.setTextAlign(Paint.Align.RIGHT);
-        canvas.drawText(gdop, s, s - 0.3f*mGridTextSize, mLeftInfoTextPaint);
+        canvas.drawText(gdop, s, s - 0.3f * mGridTextSize, mLeftInfoTextPaint);
     }
-
 
     static int getSatellitePaintColor(int snr, boolean valid) {
         if (!valid) return COLOR_NOT_VALID_SAT;
         if (snr <= SNR_LEVELS[0]) return SNR_COLORS[0];
         for (int i = 1; i < SNR_LEVELS.length; ++i) {
             if (snr > SNR_LEVELS[i]) continue;
-            final float k = (float)(snr - SNR_LEVELS[i-1]) / (SNR_LEVELS[i] - SNR_LEVELS[i-1]);
-            final int from = SNR_COLORS[i-1], to = SNR_COLORS[i];
+            final float k = (float) (snr - SNR_LEVELS[i - 1]) / (SNR_LEVELS[i] - SNR_LEVELS[i - 1]);
+            final int from = SNR_COLORS[i - 1], to = SNR_COLORS[i];
             return Color.rgb(
-                    Math.round(Color.red(from) + k*(Color.red(to) - Color.red(from))),
-                    Math.round(Color.green(from) + k*(Color.green(to) - Color.green(from))),
-                    Math.round(Color.blue(from) + k*(Color.blue(to) - Color.blue(from))));
+                    Math.round(Color.red(from) + k * (Color.red(to) - Color.red(from))),
+                    Math.round(Color.green(from) + k * (Color.green(to) - Color.green(from))),
+                    Math.round(Color.blue(from) + k * (Color.blue(to) - Color.blue(from))));
         }
         return SNR_COLORS[SNR_COLORS.length - 1];
     }
 
-
     private float elevationToRadius(float s, double elev) {
-        return ((s / 2.0f) - mSatRadius) * (90.0f - (float)elev) / 90.0f;
+        return ((s / 2.0f) - mSatRadius) * (90.0f - (float) elev) / 90.0f;
     }
 
     @Override
@@ -350,5 +356,4 @@ public class GpsSkyView extends View {
         drawSatellites(canvas, s, true);
         printInfo(canvas, s);
     }
-
 }

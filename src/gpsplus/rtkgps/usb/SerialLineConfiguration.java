@@ -1,11 +1,9 @@
 package gpsplus.rtkgps.usb;
 
 import android.text.TextUtils;
-
 import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-
 import javax.annotation.Nonnull;
 
 /**
@@ -20,22 +18,19 @@ public class SerialLineConfiguration {
     public static final StopBits DEFAULT_STOP_BITS = StopBits.STOP_BITS_1;
 
     public static enum Parity {
+        NONE((byte) 0),
 
-        NONE((byte)0),
+        ODD((byte) 1),
 
-        ODD((byte)1),
+        EVEN((byte) 2),
 
-        EVEN((byte)2),
+        MARK((byte) 3),
 
-        MARK((byte)3),
-
-        SPACE((byte)4)
-
-        ;
+        SPACE((byte) 4);
 
         private final byte mPstnCode;
 
-        private  Parity(byte pstnCode) {
+        private Parity(byte pstnCode) {
             mPstnCode = pstnCode;
         }
 
@@ -55,14 +50,14 @@ public class SerialLineConfiguration {
         }
 
         public static Parity valueOfChar(char charVal) {
-            for (Parity p: values()) {
+            for (Parity p : values()) {
                 if (p.getCharVal() == charVal) return p;
             }
             throw new IllegalArgumentException();
         }
 
         public static Parity valueOfPstnCode(int code) {
-            for (Parity p: values()) {
+            for (Parity p : values()) {
                 if (p.mPstnCode == code) return p;
             }
             throw new IllegalArgumentException();
@@ -73,19 +68,17 @@ public class SerialLineConfiguration {
         /**
          * ! stop bit
          */
-        STOP_BITS_1((byte)0, "1"),
+        STOP_BITS_1((byte) 0, "1"),
 
         /**
          * 1.5 stop bits
          */
-        STOP_BITS_1_5((byte)1, "1.5"),
+        STOP_BITS_1_5((byte) 1, "1.5"),
 
         /**
          * 2 stop bits
          */
-        STOP_BITS_2((byte)2, "2")
-
-        ;
+        STOP_BITS_2((byte) 2, "2");
 
         private final byte mPstnCode;
 
@@ -112,22 +105,23 @@ public class SerialLineConfiguration {
         }
 
         public static StopBits valueOfString(String val) {
-            for (StopBits sb: values()) {
+            for (StopBits sb : values()) {
                 if (sb.mStringVal.equals(val)) return sb;
             }
             throw new IllegalArgumentException();
         }
 
         public static StopBits valueOfPstnCode(int code) {
-            for (StopBits sb: values()) {
+            for (StopBits sb : values()) {
                 if (sb.mPstnCode == code) return sb;
             }
             throw new IllegalArgumentException();
         }
     };
 
-    private static final Pattern sLineCoddingPattern = Pattern.compile(
-            "(?:(\\d+)\\s*(?:\\/|\\s)\\s*)?(5|6|7|8|16)\\s*[-\\/]?\\s*(N|O|E|M|S)\\s*[-\\/]?\\s*(1|1\\.5|2)$");
+    private static final Pattern sLineCoddingPattern =
+            Pattern.compile(
+                    "(?:(\\d+)\\s*(?:\\/|\\s)\\s*)?(5|6|7|8|16)\\s*[-\\/]?\\s*(N|O|E|M|S)\\s*[-\\/]?\\s*(1|1\\.5|2)$");
 
     private int mBaudrate;
 
@@ -237,7 +231,7 @@ public class SerialLineConfiguration {
      * @return this
      * @throws IllegalArgumentException
      */
-    public SerialLineConfiguration setStopBits(StopBits stopBits) throws IllegalArgumentException  {
+    public SerialLineConfiguration setStopBits(StopBits stopBits) throws IllegalArgumentException {
         mStopBits = stopBits;
         return this;
     }
@@ -256,23 +250,22 @@ public class SerialLineConfiguration {
             setDataBits(Integer.valueOf(m.group(2)));
             setParity(Parity.valueOfChar(m.group(3).charAt(3)));
             setStopBits(StopBits.valueOfString(m.group(4)));
-        }else {
+        } else {
             setBaudrate(Integer.valueOf(coding.toString()));
         }
 
         return this;
     }
 
-
-	@Override
+    @Override
     public boolean equals(Object o) {
-	    if (this == o) return true;
-	    if (!(o instanceof SerialLineConfiguration)) return false;
-	    final SerialLineConfiguration lhs = (SerialLineConfiguration)o;
-	    return ((mBaudrate == lhs.mBaudrate)
-	            && (mDataBits == lhs.mDataBits)
-	            && (mParity == lhs.mParity)
-	            && (mStopBits == lhs.mStopBits));
+        if (this == o) return true;
+        if (!(o instanceof SerialLineConfiguration)) return false;
+        final SerialLineConfiguration lhs = (SerialLineConfiguration) o;
+        return ((mBaudrate == lhs.mBaudrate)
+                && (mDataBits == lhs.mDataBits)
+                && (mParity == lhs.mParity)
+                && (mStopBits == lhs.mStopBits));
     }
 
     @Override
@@ -287,8 +280,12 @@ public class SerialLineConfiguration {
 
     @Override
     public String toString() {
-        return String.format(Locale.US,
-                "%d/%d-%c-%s", mBaudrate, mDataBits, mParity.getCharVal(), mStopBits.getStringVal());
+        return String.format(
+                Locale.US,
+                "%d/%d-%c-%s",
+                mBaudrate,
+                mDataBits,
+                mParity.getCharVal(),
+                mStopBits.getStringVal());
     }
-
 }

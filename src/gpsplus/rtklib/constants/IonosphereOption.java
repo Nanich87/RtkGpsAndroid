@@ -42,7 +42,7 @@ public enum IonosphereOption implements IHasRtklibId {
     }
 
     public static IonosphereOption valueOf(int rtklibId) {
-        for (IonosphereOption v: values()) {
+        for (IonosphereOption v : values()) {
             if (v.mRtklibId == rtklibId) return v;
         }
         throw new IllegalArgumentException();

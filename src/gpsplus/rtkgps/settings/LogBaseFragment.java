@@ -1,25 +1,21 @@
 package gpsplus.rtkgps.settings;
 
 import android.content.Context;
-
 import gpsplus.rtkgps.R;
 import gpsplus.rtklib.RtkServerSettings.LogStream;
-
 import javax.annotation.Nonnull;
 
 public class LogBaseFragment extends LogRoverFragment {
 
     public static final String SHARED_PREFS_NAME = "LogBase";
 
-    private static final SettingsHelper.LogStreamDefaults DEFAULTS = new SettingsHelper.LogStreamDefaults();
+    private static final SettingsHelper.LogStreamDefaults DEFAULTS =
+            new SettingsHelper.LogStreamDefaults();
 
     static {
-        DEFAULTS
-            .setEnabled(false)
-            .setFileClientDefaults(
-                new StreamFileClientFragment.Value()
-                    .setFilename("base_%Y%m%d%h%M%S.log")
-                );
+        DEFAULTS.setEnabled(false)
+                .setFileClientDefaults(
+                        new StreamFileClientFragment.Value().setFilename("base_%Y%m%d%h%M%S.log"));
     }
 
     @Override
@@ -41,5 +37,4 @@ public class LogBaseFragment extends LogRoverFragment {
     public static void setDefaultValues(Context ctx, boolean force) {
         SettingsHelper.setLogStreamDefaultValues(ctx, SHARED_PREFS_NAME, force, DEFAULTS);
     }
-
 }

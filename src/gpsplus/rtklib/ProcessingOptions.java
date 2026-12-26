@@ -1,7 +1,6 @@
 package gpsplus.rtklib;
 
 import android.util.Log;
-
 import gpsplus.rtkgps.BuildConfig;
 import gpsplus.rtklib.RtkCommon.Position3d;
 import gpsplus.rtklib.constants.Constants;
@@ -12,11 +11,9 @@ import gpsplus.rtklib.constants.NavigationSystem;
 import gpsplus.rtklib.constants.PositioningMode;
 import gpsplus.rtklib.constants.StationPositionType;
 import gpsplus.rtklib.constants.TroposphereOption;
-
 import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.Set;
-
 
 /**
  * Processing options prcopt_t
@@ -41,6 +38,7 @@ public class ProcessingOptions {
         /** mask (dBHz) at 5,10,...85 deg */
         // Used in native code
         private final double maskL1[];
+
         private final double maskL2[];
         private final double maskL5[];
 
@@ -63,7 +61,7 @@ public class ProcessingOptions {
             if (mask <= 0) {
                 enableRover = enableBase = false;
                 mask = 0;
-            }else {
+            } else {
                 enableRover = enableBase = true;
             }
 
@@ -74,7 +72,7 @@ public class ProcessingOptions {
 
         public int getSnrMask() {
             if (!enableRover) return 0;
-            return ((int)maskL1[0] / 5) * 5;
+            return ((int) maskL1[0] / 5) * 5;
         }
     }
 
@@ -107,41 +105,40 @@ public class ProcessingOptions {
         /** GLONASS AR mode (0:off,1:on,2:auto cal,3:ext cal) */
         private int glomodear;
 
-	/** rtkexplorer stuff */
+        /** rtkexplorer stuff */
 
-	/** GPS AR mode (o:off,1:on)  */
-	private int gpsmodear;
+        /** GPS AR mode (o:off,1:on)  */
+        private int gpsmodear;
 
-	/** BeiDou AR mode (0:off,1:on)  */
-	private int bdsmodear;
+        /** BeiDou AR mode (0:off,1:on)  */
+        private int bdsmodear;
 
-	/** AR filtering to reject bad sats (0:off,1:on)  */
-	private int arfilter;
+        /** AR filtering to reject bad sats (0:off,1:on)  */
+        private int arfilter;
 
-    private int minfixsats;    /* min sats to fix integer ambiguities */
+        private int minfixsats; /* min sats to fix integer ambiguities */
 
-	private int minholdsats;    /* min sats to hold integer ambiguities */
+        private int minholdsats; /* min sats to hold integer ambiguities */
 
-	private int mindropsats;    /* min sats to drop sats in AR */
+        private int mindropsats; /* min sats to drop sats in AR */
 
-	private int rcvstds;        /* use stdev estimates from receiver to adjust measurement variances */
+        private int rcvstds; /* use stdev estimates from receiver to adjust measurement variances */
 
-	private int armaxiter;      /* max iteration to resolve ambiguity */
+        private int armaxiter; /* max iteration to resolve ambiguity */
 
-	private double varholdamb;  /* variance for fix-and-hold psuedo measurements (cycle^2) */
+        private double varholdamb; /* variance for fix-and-hold psuedo measurements (cycle^2) */
 
-	private double gainholdamb; /* gain used for GLO and SBAS sats to adjust ambiguity */
+        private double gainholdamb; /* gain used for GLO and SBAS sats to adjust ambiguity */
 
-	private int  maxaveep;      /* max averaging epoches */
+        private int maxaveep; /* max averaging epoches */
 
-	private int  initrst;       /* initialize by restart */
+        private int initrst; /* initialize by restart */
 
-	private int  outsingle;     /* output single by dgps/float/fix/ppp outage */
+        private int outsingle; /* output single by dgps/float/fix/ppp outage */
 
-	private int  syncsol;       /* solution sync mode (0:off,1:on) */
+        private int syncsol; /* solution sync mode (0:off,1:on) */
 
-	private int freqopt;        /* disable L2-AR */
-
+        private int freqopt; /* disable L2-AR */
 
         /** obs outage count to reset bias */
         private int maxout;
@@ -191,22 +188,26 @@ public class ProcessingOptions {
 
         /** code/phase error ratio */
         private double eratioL1;
+
         private double eratioL2;
         private double eratioL5;
 
         /** measurement error factor */
         private double errPhaseA;
+
         private double errPhaseB;
         private double errPhaseC;
         private double errDopplerFreq;
 
         /** initial-state std */
         private double stdBias;
+
         private double stdIono;
         private double stdTrop;
 
         /** process-noise std */
         private double prnBias;
+
         private double prnIono;
         private double prnTrop;
         private double prnAcch;
@@ -235,6 +236,7 @@ public class ProcessingOptions {
 
         /** baseline length constraint {const,sigma} (m) */
         private double baselineConst;
+
         private double baselineSigma;
 
         /** rover position for fixed mode {x,y,z} (ecef) (m) */
@@ -248,6 +250,7 @@ public class ProcessingOptions {
 
         /** antenna delta {{rov_e,rov_n,rov_u},{ref_e,ref_n,ref_u}} */
         private double antdelRovE, antdelRovN, antdelRovU;
+
         private double antdelRefE, antdelRefN, antdelRefU;
 
         /** XXX: receiver antenna parameters {rov,base} */
@@ -273,7 +276,6 @@ public class ProcessingOptions {
         }
 
         native void _loadDefaults();
-
     }
 
     private final Native mNative;
@@ -297,22 +299,21 @@ public class ProcessingOptions {
         mNative.modear = src.mNative.modear;
         mNative.glomodear = src.mNative.glomodear;
 
-	mNative.gpsmodear = src.mNative.gpsmodear;
-	mNative.bdsmodear = src.mNative.bdsmodear;
-	mNative.arfilter = src.mNative.arfilter;
-    mNative.minfixsats = src.mNative.minfixsats;
-	mNative.minholdsats = src.mNative.minholdsats;
-	mNative.mindropsats = src.mNative.mindropsats;
-	mNative.rcvstds = src.mNative.rcvstds;
-	mNative.armaxiter = src.mNative.armaxiter;
-	mNative.varholdamb = src.mNative.varholdamb;
-	mNative.gainholdamb = src.mNative.gainholdamb;
-	mNative.maxaveep = src.mNative.maxaveep;
-	mNative.initrst = src.mNative.initrst;
-	mNative.outsingle = src.mNative.outsingle;
-	mNative.syncsol = src.mNative.syncsol;
-	mNative.freqopt = src.mNative.freqopt;
-
+        mNative.gpsmodear = src.mNative.gpsmodear;
+        mNative.bdsmodear = src.mNative.bdsmodear;
+        mNative.arfilter = src.mNative.arfilter;
+        mNative.minfixsats = src.mNative.minfixsats;
+        mNative.minholdsats = src.mNative.minholdsats;
+        mNative.mindropsats = src.mNative.mindropsats;
+        mNative.rcvstds = src.mNative.rcvstds;
+        mNative.armaxiter = src.mNative.armaxiter;
+        mNative.varholdamb = src.mNative.varholdamb;
+        mNative.gainholdamb = src.mNative.gainholdamb;
+        mNative.maxaveep = src.mNative.maxaveep;
+        mNative.initrst = src.mNative.initrst;
+        mNative.outsingle = src.mNative.outsingle;
+        mNative.syncsol = src.mNative.syncsol;
+        mNative.freqopt = src.mNative.freqopt;
 
         mNative.maxout = src.mNative.maxout;
         mNative.minlock = src.mNative.minlock;
@@ -358,7 +359,7 @@ public class ProcessingOptions {
         mNative.ruX = src.mNative.ruX;
         mNative.ruY = src.mNative.ruY;
         mNative.ruZ = src.mNative.ruZ;
-        mNative.baseX =src.mNative.baseX;
+        mNative.baseX = src.mNative.baseX;
         mNative.baseY = src.mNative.baseY;
         mNative.baseZ = src.mNative.baseZ;
         mNative.anttypeBase = src.mNative.anttypeBase;
@@ -384,27 +385,28 @@ public class ProcessingOptions {
         return this;
     }
 
-    public void setAntTypeRover(String type){
+    public void setAntTypeRover(String type) {
         this.mNative.anttypeRover = type;
     }
 
-    public String getAntTypeRover(){
+    public String getAntTypeRover() {
         return this.mNative.anttypeRover;
     }
 
-    public void setAntTypeBase(String type){
+    public void setAntTypeBase(String type) {
         this.mNative.anttypeBase = type;
     }
 
-    public String getAntTypeBase(){
+    public String getAntTypeBase() {
         return this.mNative.anttypeBase;
     }
+
     /**
      * get ambiguity resolution mode
      * (0:off,1:continuous,2:instantaneous,3:fix and hold)
      * @return
      */
-    public int getModeAR(){
+    public int getModeAR() {
         return this.mNative.modear;
     }
 
@@ -412,7 +414,7 @@ public class ProcessingOptions {
      * set ambiguity resolution mode
      * @param mode (0:off,1:continuous,2:instantaneous,3:fix and hold)
      */
-    public void setModeAR(int mode){
+    public void setModeAR(int mode) {
         this.mNative.modear = mode;
     }
 
@@ -421,7 +423,7 @@ public class ProcessingOptions {
      * GLONASS AR mode (0:off,1:on,2:auto cal,3:ext cal)
      * @return
      */
-    public int getModeGAR(){
+    public int getModeGAR() {
         return this.mNative.glomodear;
     }
 
@@ -429,17 +431,16 @@ public class ProcessingOptions {
      * set glonass ambiguity resolution mode
      * @param mode GLONASS AR mode (0:off,1:on,2:auto cal,3:ext cal)
      */
-    public void setModeGAR(int mode){
+    public void setModeGAR(int mode) {
         this.mNative.glomodear = mode;
     }
-
 
     /**
      * get gps ambiguity resolution mode
      * GPS AR mode (0:off,1:on)
      * @return
      */
-    public int getModeGpsAR(){
+    public int getModeGpsAR() {
         return this.mNative.gpsmodear;
     }
 
@@ -447,17 +448,16 @@ public class ProcessingOptions {
      * set gps ambiguity resolution mode
      * @param mode GPS AR mode (0:off,1:on)
      */
-    public void setModeGpsAR(int mode){
+    public void setModeGpsAR(int mode) {
         this.mNative.gpsmodear = mode;
     }
-
 
     /**
      * get beidou ambiguity resolution mode
      * BDS AR mode (0:off,1:on)
      * @return
      */
-    public int getModeBDSAR(){
+    public int getModeBDSAR() {
         return this.mNative.bdsmodear;
     }
 
@@ -465,141 +465,159 @@ public class ProcessingOptions {
      * set beidou ambiguity resolution mode
      * @param mode BDS AR mode (0:off,1:on)
      */
-    public void setModeBDSAR(int mode){
+    public void setModeBDSAR(int mode) {
         this.mNative.bdsmodear = mode;
     }
 
-    public void setArFilter(int filter){
+    public void setArFilter(int filter) {
         this.mNative.arfilter = filter;
     }
-    public int getArFilter(){
+
+    public int getArFilter() {
         return this.mNative.arfilter;
     }
 
-    public void setMinFixCountToHoldAmbiguity(int arminfix){
+    public void setMinFixCountToHoldAmbiguity(int arminfix) {
         this.mNative.minfix = arminfix;
     }
-    public int getMinFixCountToHoldAmbiguity(){
+
+    public int getMinFixCountToHoldAmbiguity() {
         return this.mNative.minfix;
     }
 
-    public void setMinFixToFixAmbiguity(int minfixsats){
+    public void setMinFixToFixAmbiguity(int minfixsats) {
         this.mNative.minfixsats = minfixsats;
     }
-    public int getMinFixToFixAmbiguity(){   // fixme
+
+    public int getMinFixToFixAmbiguity() { // fixme
         return this.mNative.minfixsats;
     }
 
-    public void setMinHoldToFixAmbiguity(int minhold){
+    public void setMinHoldToFixAmbiguity(int minhold) {
         this.mNative.minholdsats = minhold;
     }
-    public int getMinHoldToFixAmbiguity(){
+
+    public int getMinHoldToFixAmbiguity() {
         return this.mNative.minholdsats;
     }
 
-    public void setMinDropToFixAmbiguity(int mindrop){
+    public void setMinDropToFixAmbiguity(int mindrop) {
         this.mNative.mindropsats = mindrop;
     }
-    public int getMinDropToFixAmbiguity(){
+
+    public int getMinDropToFixAmbiguity() {
         return this.mNative.mindropsats;
     }
 
-    public void setRcvStds(int rcvs){
+    public void setRcvStds(int rcvs) {
         this.mNative.rcvstds = rcvs;
     }
-    public int getRcvStds(){
+
+    public int getRcvStds() {
         return this.mNative.rcvstds;
     }
 
-    public void setArMaxIter(int armaxiter){
+    public void setArMaxIter(int armaxiter) {
         this.mNative.armaxiter = armaxiter;
     }
-    public int getArMaxIter(){
+
+    public int getArMaxIter() {
         return this.mNative.armaxiter;
     }
 
-    public void setNIter(int niter){
+    public void setNIter(int niter) {
         this.mNative.niter = niter;
     }
-    public int getNIter(){
+
+    public int getNIter() {
         return this.mNative.niter;
     }
 
-    public void setVarHoldAmb(double varhold){
+    public void setVarHoldAmb(double varhold) {
         this.mNative.varholdamb = varhold;
     }
-    public double getVarHoldAmb(){
+
+    public double getVarHoldAmb() {
         return this.mNative.varholdamb;
     }
 
-    public void setGainHoldAmb(double gainhold){
+    public void setGainHoldAmb(double gainhold) {
         this.mNative.gainholdamb = gainhold;
     }
-    public double getGainHoldAmb(){
+
+    public double getGainHoldAmb() {
         return this.mNative.gainholdamb;
     }
 
-    public void setMaxAveEp(int mveep){
+    public void setMaxAveEp(int mveep) {
         this.mNative.maxaveep = mveep;
     }
-    public int getMaxAveEp(){
+
+    public int getMaxAveEp() {
         return this.mNative.maxaveep;
     }
 
-    public void setInitRst(int rst){
+    public void setInitRst(int rst) {
         this.mNative.initrst = rst;
     }
-    public int getInitRst(){
+
+    public int getInitRst() {
         return this.mNative.initrst;
     }
 
-    public void setOutSingle(int outs){
+    public void setOutSingle(int outs) {
         this.mNative.outsingle = outs;
     }
-    public int getOutSingle(){
+
+    public int getOutSingle() {
         return this.mNative.outsingle;
     }
 
-    public void setSyncSol(int synsol){
+    public void setSyncSol(int synsol) {
         this.mNative.syncsol = synsol;
     }
-    public int getSyncSol(){
+
+    public int getSyncSol() {
         return this.mNative.syncsol;
     }
 
-    public void setFreqOpt(int fopt){
+    public void setFreqOpt(int fopt) {
         this.mNative.freqopt = fopt;
     }
-    public int getFreqOpt(){
+
+    public int getFreqOpt() {
         return this.mNative.freqopt;
     }
 
-    public void setArOutCnt(int cnt){
+    public void setArOutCnt(int cnt) {
         this.mNative.maxout = cnt;
     }
-    public int getArOutCnt(){
+
+    public int getArOutCnt() {
         return this.mNative.maxout;
     }
 
-    public void setSlipThres(double slip){
+    public void setSlipThres(double slip) {
         this.mNative.thresslip = slip;
     }
-    public double getSlipThres(){
+
+    public double getSlipThres() {
         return this.mNative.thresslip;
     }
 
-    public void setMaxAge(double age){
+    public void setMaxAge(double age) {
         this.mNative.maxtdiff = age;
     }
-    public double getMaxAge(){
+
+    public double getMaxAge() {
         return this.mNative.maxtdiff;
     }
 
-
-    public void setRejIonno(double ion){
+    public void setRejIonno(double ion) {
         this.mNative.maxinno = ion;
     }
-    public double getRejIonno(){
+
+    public double getRejIonno() {
         return this.mNative.maxinno;
     }
 
@@ -607,7 +625,7 @@ public class ProcessingOptions {
      * set the Min ratio to fix ambiguity
      * @param thres ratio
      */
-    public void setValidThresoldAR(double thres){
+    public void setValidThresoldAR(double thres) {
         this.mNative.thresar_0 = thres;
     }
 
@@ -615,46 +633,55 @@ public class ProcessingOptions {
      * set the Max Position Variance
      * @param thres ratio getMaxPositionVariance
      */
-    public void setMaxPositionVariance(double thres){
+    public void setMaxPositionVariance(double thres) {
         this.mNative.thresar_1 = thres;
     }
+
     /**
      * get min ratio to fix ambiguity
      * @return
      */
-    public double getValidThresoldAR(){
+    public double getValidThresoldAR() {
         return this.mNative.thresar_0;
     }
+
     public double getMaxPositionVariance() {
         return this.mNative.thresar_1;
     }
 
-    public void setMinLockToFixAmbiguity(int minlock){
+    public void setMinLockToFixAmbiguity(int minlock) {
         this.mNative.minlock = minlock;
     }
-    public int getMinLockToFixAmbiguity(){
+
+    public int getMinLockToFixAmbiguity() {
         return this.mNative.minlock;
     }
-    public void setMinElevationToFixAmbiguityRad(double minelevation){
+
+    public void setMinElevationToFixAmbiguityRad(double minelevation) {
         this.mNative.elmaskar = minelevation;
     }
-    public double getMinElevationToHoldAmbiguityRad(){
+
+    public double getMinElevationToHoldAmbiguityRad() {
         return this.mNative.elmaskhold;
     }
-    public void setMinElevationToHoldAmbiguityRad(double mineleva){
+
+    public void setMinElevationToHoldAmbiguityRad(double mineleva) {
         this.mNative.elmaskar = mineleva;
     }
-    public double getMinElevationToFixAmbiguityRad(){
+
+    public double getMinElevationToFixAmbiguityRad() {
         return this.mNative.elmaskar;
     }
 
-    public void setMinSnrToFixAmbiguity(double minsnr){
-      //  this.mNative. = minsnr;
+    public void setMinSnrToFixAmbiguity(double minsnr) {
+        //  this.mNative. = minsnr;
     }
-    public double getMinSnrToFixAmbiguity(){
-      //  return this.mNative.;
+
+    public double getMinSnrToFixAmbiguity() {
+        //  return this.mNative.;
         return 0;
     }
+
     /**
      * @return nf (1:L1,2:L1+L2,3:L1+L2+L5)
      */
@@ -675,7 +702,7 @@ public class ProcessingOptions {
      */
     public Set<NavigationSystem> getNavigationSystem() {
         EnumSet<NavigationSystem> res = EnumSet.noneOf(NavigationSystem.class);
-        for (NavigationSystem ns: NavigationSystem.values()) {
+        for (NavigationSystem ns : NavigationSystem.values()) {
             if ((mNative.navsys & ns.getRtklibId()) != 0) res.add(ns);
         }
 
@@ -687,7 +714,7 @@ public class ProcessingOptions {
      */
     public void setNavigationSystem(Set<NavigationSystem> nss) {
         int res = 0;
-        for (NavigationSystem ns: nss) {
+        for (NavigationSystem ns : nss) {
             res |= ns.getRtklibId();
         }
         mNative.navsys = res;
@@ -866,7 +893,6 @@ public class ProcessingOptions {
         mNative.posopt[4] = enable ? 1 : 0;
     }
 
-
     /**
      * @return Base station position type
      */
@@ -908,6 +934,4 @@ public class ProcessingOptions {
         mNative.ruY = ecefPos.getY();
         mNative.ruZ = ecefPos.getZ();
     }
-
-
 }

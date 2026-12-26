@@ -2,11 +2,9 @@ package gpsplus.rtkgps.settings;
 
 import android.content.Context;
 import android.content.SharedPreferences;
-
-import javax.annotation.Nonnull;
-
 import gpsplus.rtklib.RtkServerSettings.TransportSettings;
 import gpsplus.rtklib.constants.StreamType;
+import javax.annotation.Nonnull;
 
 public class StreamUdpClientFragment {
 
@@ -45,19 +43,13 @@ public class StreamUdpClientFragment {
         @Override
         public String getPath() {
             return SettingsHelper.encodeNtripTcpPath(
-                    null,
-                    null,
-                    host,
-                    String.valueOf(port),
-                    null,
-                    null
-                    );
+                    null, null, host, String.valueOf(port), null, null);
         }
 
         @Override
         protected Value clone() {
             try {
-                return (Value)super.clone();
+                return (Value) super.clone();
             } catch (CloneNotSupportedException e) {
                 throw new IllegalStateException(e);
             }
@@ -74,20 +66,18 @@ public class StreamUdpClientFragment {
         prefs = ctx.getSharedPreferences(sharedPrefsName, Context.MODE_PRIVATE);
 
         prefs.edit()
-            .putString(KEY_HOST, value.host)
-            .putString(KEY_PORT, String.valueOf(value.port))
-            .apply();
+                .putString(KEY_HOST, value.host)
+                .putString(KEY_PORT, String.valueOf(value.port))
+                .apply();
     }
 
     public static Value readSettings(SharedPreferences prefs) {
         return new Value()
-            .setHost(prefs.getString(KEY_HOST, ""))
-            .setPort(Integer.valueOf(prefs.getString(KEY_PORT, "0")))
-            ;
+                .setHost(prefs.getString(KEY_HOST, ""))
+                .setPort(Integer.valueOf(prefs.getString(KEY_PORT, "0")));
     }
 
     public static String readSummary(SharedPreferences prefs) {
         return "udp:" + readSettings(prefs).getPath();
     }
-
 }

@@ -1,6 +1,5 @@
 package gpsplus.rtkgps;
 
-
 import org.proj4.CRSRegistry;
 import org.proj4.PJ;
 import org.proj4.PJException;
@@ -8,13 +7,13 @@ import org.proj4.ProjCoordinate;
 
 public class Proj4Converter {
 
-    private String mApplicationPath="";
+    private String mApplicationPath = "";
     private PJ sourcePJ;
     private PJ targetPJ;
     private String mCurrentTargetDefinition = null;
 
     public Proj4Converter() {
-        this( MainActivity.getApplicationDirectory() );
+        this(MainActivity.getApplicationDirectory());
     }
 
     public Proj4Converter(String applicationPath) {
@@ -22,10 +21,10 @@ public class Proj4Converter {
         sourcePJ = new PJ(CRSRegistry.WGS84_LON_LAT, mApplicationPath);
     }
 
-    public ProjCoordinate convert(String proj4DefinitionString, double lat, double lon)
-    {
-        if ( (mCurrentTargetDefinition == null) || (!proj4DefinitionString.equals(mCurrentTargetDefinition)) ) {
-            targetPJ = new PJ(proj4DefinitionString, mApplicationPath);           // (x,y) axis order
+    public ProjCoordinate convert(String proj4DefinitionString, double lat, double lon) {
+        if ((mCurrentTargetDefinition == null)
+                || (!proj4DefinitionString.equals(mCurrentTargetDefinition))) {
+            targetPJ = new PJ(proj4DefinitionString, mApplicationPath); // (x,y) axis order
             mCurrentTargetDefinition = proj4DefinitionString;
         }
 
@@ -40,5 +39,4 @@ public class Proj4Converter {
         }
         return new ProjCoordinate(coordinates[0], coordinates[1]);
     }
-
 }

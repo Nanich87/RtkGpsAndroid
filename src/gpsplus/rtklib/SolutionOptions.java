@@ -1,15 +1,12 @@
 package gpsplus.rtklib;
 
-import javax.annotation.Nonnegative;
-import javax.annotation.Nonnull;
-
-import proguard.annotation.Keep;
-
 import android.text.TextUtils;
-
 import gpsplus.rtklib.constants.GeoidModel;
 import gpsplus.rtklib.constants.SolutionFormat;
 import gpsplus.rtklib.constants.TimeSystem;
+import javax.annotation.Nonnegative;
+import javax.annotation.Nonnull;
+import proguard.annotation.Keep;
 
 /**
  * solution options type solopt_t
@@ -18,7 +15,6 @@ import gpsplus.rtklib.constants.TimeSystem;
 public class SolutionOptions {
 
     private final Native mNative;
-
 
     @Keep
     static class Native {
@@ -108,8 +104,7 @@ public class SolutionOptions {
             double nmeaintv_rmcgga,
             double nmeaintv_gsv,
             String sep,
-            String prog
-            ) {
+            String prog) {
         mNative.posf = posf;
         mNative.times = times;
         mNative.timef = timef;
@@ -131,15 +126,24 @@ public class SolutionOptions {
 
     public void setValues(SolutionOptions src) {
         if (src == null) throw new IllegalArgumentException();
-        setValues(src.mNative.posf, src.mNative.times,
-                src.mNative.timef, src.mNative.timeu, src.mNative.degf,
-                src.mNative.outhead, src.mNative.outopt,
-                src.mNative.datum, src.mNative.height, src.mNative.geoid,
-                src.mNative.solstatic, src.mNative.sstat,
-                src.mNative.trace, src.mNative.nmeaintv_rmcgga,
+        setValues(
+                src.mNative.posf,
+                src.mNative.times,
+                src.mNative.timef,
+                src.mNative.timeu,
+                src.mNative.degf,
+                src.mNative.outhead,
+                src.mNative.outopt,
+                src.mNative.datum,
+                src.mNative.height,
+                src.mNative.geoid,
+                src.mNative.solstatic,
+                src.mNative.sstat,
+                src.mNative.trace,
+                src.mNative.nmeaintv_rmcgga,
                 src.mNative.nmeaintv_gsv,
-                src.mNative.sep, src.mNative.prog
-                );
+                src.mNative.sep,
+                src.mNative.prog);
     }
 
     Native getNative() {
@@ -163,7 +167,6 @@ public class SolutionOptions {
         this.mNative.times = timeSystem.getRtklibId();
         return this;
     }
-
 
     public boolean getOutHead() {
         return mNative.outhead;
@@ -259,7 +262,4 @@ public class SolutionOptions {
         this.mNative.trace = level;
         return this;
     }
-
-
 }
-

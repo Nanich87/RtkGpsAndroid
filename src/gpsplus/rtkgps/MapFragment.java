@@ -14,7 +14,6 @@ import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
-
 import butterknife.BindView;
 import butterknife.ButterKnife;
 import gpsplus.rtkgps.view.GTimeView;
@@ -26,9 +25,9 @@ import gpsplus.rtklib.RtkControlResult;
 import gpsplus.rtklib.RtkServerStreamStatus;
 import gpsplus.rtklib.Solution;
 import gpsplus.rtklib.constants.SolutionStatus;
-
+import java.util.Timer;
+import java.util.TimerTask;
 import okhttp3.OkHttpClient;
-
 import org.maplibre.android.MapLibre;
 import org.maplibre.android.camera.CameraPosition;
 import org.maplibre.android.camera.CameraUpdateFactory;
@@ -38,9 +37,6 @@ import org.maplibre.android.maps.MapLibreMap;
 import org.maplibre.android.maps.MapView;
 import org.maplibre.android.maps.Style;
 import org.maplibre.android.module.http.HttpRequestUtil;
-
-import java.util.Timer;
-import java.util.TimerTask;
 
 public class MapFragment extends Fragment {
 
@@ -54,20 +50,28 @@ public class MapFragment extends Fragment {
 
     /** Below this zoom the position is not visible on the map */
     private static final double MIN_USEFUL_ZOOM = 5;
+
     private static final double DEFAULT_ZOOM = 18;
 
     private static final int UPDATE_PERIOD_MS = 1000;
 
     /** The map servers ask the apps to identify themselves */
-    private static final String USER_AGENT = "RtkGpsPlus/"
-            + BuildConfig.VERSION_NAME.replaceAll("[^A-Za-z0-9.]+", "-")
-            + " (Android; " + BuildConfig.APPLICATION_ID + ")";
+    private static final String USER_AGENT =
+            "RtkGpsPlus/"
+                    + BuildConfig.VERSION_NAME.replaceAll("[^A-Za-z0-9.]+", "-")
+                    + " (Android; "
+                    + BuildConfig.APPLICATION_ID
+                    + ")";
 
     private enum MapMode {
-        OPENFREEMAP("https://tiles.openfreemap.org/styles/liberty",
-                R.id.menu_map_mode_openfreemap, R.string.map_attribution_openfreemap),
-        OPENSTREETMAP("asset://map/openstreetmap.json",
-                R.id.menu_map_mode_osm, R.string.map_attribution_osm);
+        OPENFREEMAP(
+                "https://tiles.openfreemap.org/styles/liberty",
+                R.id.menu_map_mode_openfreemap,
+                R.string.map_attribution_openfreemap),
+        OPENSTREETMAP(
+                "asset://map/openstreetmap.json",
+                R.id.menu_map_mode_osm,
+                R.string.map_attribution_osm);
 
         final String mStyleUri;
         final int mMenuId, mAttributionId;
@@ -85,13 +89,26 @@ public class MapFragment extends Fragment {
     private final RtkControlResult mRtkStatus = new RtkControlResult();
     private final SolutionTrack mTrack = new SolutionTrack();
 
-    @BindView(R.id.map_container) ViewGroup mMapViewContainer;
-    @BindView(R.id.gtimeView) GTimeView mGTimeView;
-    @BindView(R.id.solutionView) SolutionView mSolutionView;
-    @BindView(R.id.map_attribution) TextView mAttributionView;
-    @BindView(R.id.map_scale_bar) ScaleBarView mScaleBarView;
-    @BindView(R.id.map_panel) View mPanelView;
-    @BindView(R.id.map_follow) View mFollowButton;
+    @BindView(R.id.map_container)
+    ViewGroup mMapViewContainer;
+
+    @BindView(R.id.gtimeView)
+    GTimeView mGTimeView;
+
+    @BindView(R.id.solutionView)
+    SolutionView mSolutionView;
+
+    @BindView(R.id.map_attribution)
+    TextView mAttributionView;
+
+    @BindView(R.id.map_scale_bar)
+    ScaleBarView mScaleBarView;
+
+    @BindView(R.id.map_panel)
+    View mPanelView;
+
+    @BindView(R.id.map_follow)
+    View mFollowButton;
 
     private MapView mMapView;
 
@@ -112,8 +129,8 @@ public class MapFragment extends Fragment {
     }
 
     @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container,
-            Bundle savedInstanceState) {
+    public View onCreateView(
+            LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
         final Context context = inflater.getContext();
 
         MapLibre.getInstance(context.getApplicationContext());
@@ -123,27 +140,32 @@ public class MapFragment extends Fragment {
         ButterKnife.bind(this, v);
 
         mMapView = new MapView(context);
-        mMapViewContainer.addView(mMapView, 0, new ViewGroup.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        mMapViewContainer.addView(
+                mMapView,
+                0,
+                new ViewGroup.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         mMapView.onCreate(savedInstanceState);
 
         final MapView mapView = mMapView;
-        mapView.getMapAsync(map -> {
-            // The view can be gone before the map is ready
-            if (mMapView == mapView) onMapReady(map);
-        });
+        mapView.getMapAsync(
+                map -> {
+                    // The view can be gone before the map is ready
+                    if (mMapView == mapView) onMapReady(map);
+                });
 
-        mFollowButton.setOnClickListener(view -> {
-            setFollow(true);
-            moveToPosition();
-        });
+        mFollowButton.setOnClickListener(
+                view -> {
+                    setFollow(true);
+                    moveToPosition();
+                });
         setFollow(mFollow);
 
         // The panel changes its height with the coordinate format
-        mPanelView.addOnLayoutChangeListener((view, left, top, right, bottom,
-                oldLeft, oldTop, oldRight, oldBottom) -> {
-            if (bottom - top != oldBottom - oldTop) updateMapPadding();
-        });
+        mPanelView.addOnLayoutChangeListener(
+                (view, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
+                    if (bottom - top != oldBottom - oldTop) updateMapPadding();
+                });
 
         return v;
     }
@@ -151,11 +173,16 @@ public class MapFragment extends Fragment {
     private static void configureHttp() {
         if (sHttpConfigured) return;
         sHttpConfigured = true;
-        HttpRequestUtil.setOkHttpClient(new OkHttpClient.Builder()
-                .addNetworkInterceptor(chain -> chain.proceed(chain.request().newBuilder()
-                        .header("User-Agent", USER_AGENT)
-                        .build()))
-                .build());
+        HttpRequestUtil.setOkHttpClient(
+                new OkHttpClient.Builder()
+                        .addNetworkInterceptor(
+                                chain ->
+                                        chain.proceed(
+                                                chain.request()
+                                                        .newBuilder()
+                                                        .header("User-Agent", USER_AGENT)
+                                                        .build()))
+                        .build());
     }
 
     private void onMapReady(MapLibreMap map) {
@@ -167,24 +194,23 @@ public class MapFragment extends Fragment {
         map.getUiSettings().setAttributionEnabled(false);
         map.getUiSettings().setTiltGesturesEnabled(false);
         map.getUiSettings().setCompassGravity(Gravity.TOP | Gravity.LEFT);
-        map.getUiSettings().setCompassMargins((int)(8*density), (int)(8*density), 0, 0);
+        map.getUiSettings().setCompassMargins((int) (8 * density), (int) (8 * density), 0, 0);
 
         map.addOnCameraMoveListener(this::updateScaleBar);
         map.addOnCameraIdleListener(this::updateScaleBar);
-        map.addOnMoveListener(new MapLibreMap.OnMoveListener() {
-            @Override
-            public void onMoveBegin(MoveGestureDetector detector) {
-                setFollow(false);
-            }
+        map.addOnMoveListener(
+                new MapLibreMap.OnMoveListener() {
+                    @Override
+                    public void onMoveBegin(MoveGestureDetector detector) {
+                        setFollow(false);
+                    }
 
-            @Override
-            public void onMove(MoveGestureDetector detector) {
-            }
+                    @Override
+                    public void onMove(MoveGestureDetector detector) {}
 
-            @Override
-            public void onMoveEnd(MoveGestureDetector detector) {
-            }
-        });
+                    @Override
+                    public void onMoveEnd(MoveGestureDetector detector) {}
+                });
 
         updateMapPadding();
         loadMapPreferences();
@@ -200,13 +226,16 @@ public class MapFragment extends Fragment {
         mStreamStatusUpdateTimer.scheduleAtFixedRate(
                 new TimerTask() {
                     final Runnable updateStatusRunnable = MapFragment.this::updateStatus;
+
                     @Override
                     public void run() {
                         Activity a = getActivity();
                         if (a == null) return;
                         a.runOnUiThread(updateStatusRunnable);
                     }
-                }, 200, UPDATE_PERIOD_MS);
+                },
+                200,
+                UPDATE_PERIOD_MS);
     }
 
     @Override
@@ -274,7 +303,7 @@ public class MapFragment extends Fragment {
     }
 
     void updateStatus() {
-        final MainActivity ma = (MainActivity)getActivity();
+        final MainActivity ma = (MainActivity) getActivity();
         final int serverStatus;
 
         if (ma == null || mMapView == null) return;
@@ -282,15 +311,14 @@ public class MapFragment extends Fragment {
         final RtkNaviService rtks = ma.getRtkService();
         if (rtks == null) {
             serverStatus = RtkServerStreamStatus.STATE_CLOSE;
-        }else {
+        } else {
             rtks.getRtkStatus(mRtkStatus);
             serverStatus = rtks.getServerStatus();
             mTrack.addSolutions(rtks.readSolutionBuffer());
             updatePosition(mRtkStatus.getSolution());
             mGTimeView.setTime(mRtkStatus.getSolution().getTime());
         }
-        mSolutionView.setStats(mRtkStatus,
-                serverStatus != RtkServerStreamStatus.STATE_CLOSE);
+        mSolutionView.setStats(mRtkStatus, serverStatus != RtkServerStreamStatus.STATE_CLOSE);
     }
 
     private void updatePosition(Solution solution) {
@@ -303,7 +331,7 @@ public class MapFragment extends Fragment {
             if (pos == null) return;
             accuracy = 0;
             status = SolutionStatus.INTERNAL;
-        }else {
+        } else {
             status = solution.getSolutionStatus();
             if (status == SolutionStatus.NONE) return;
             pos = RtkCommon.ecef2pos(solution.getPosition());
@@ -327,7 +355,7 @@ public class MapFragment extends Fragment {
         if (mMap == null || mLastPosition == null) return;
         if (mMap.getCameraPosition().zoom < MIN_USEFUL_ZOOM) {
             mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(mLastPosition, DEFAULT_ZOOM));
-        }else {
+        } else {
             mMap.moveCamera(CameraUpdateFactory.newLatLng(mLastPosition));
         }
     }
@@ -346,9 +374,11 @@ public class MapFragment extends Fragment {
         if (width <= 0) return;
         final LatLng left = mMap.getProjection().fromScreenLocation(new PointF(0, y));
         final LatLng right = mMap.getProjection().fromScreenLocation(new PointF(width, y));
-        mScaleBarView.setMetersPerPixel(SolutionTrack.distance(
-                left.getLatitude(), left.getLongitude(),
-                right.getLatitude(), right.getLongitude()) / width);
+        mScaleBarView.setMetersPerPixel(
+                SolutionTrack.distance(
+                                left.getLatitude(), left.getLongitude(),
+                                right.getLatitude(), right.getLongitude())
+                        / width);
     }
 
     private void setMapMode(MapMode mode) {
@@ -356,9 +386,11 @@ public class MapFragment extends Fragment {
         mAttributionView.setText(mode.mAttributionId);
         if (mMap == null) return;
         mTrack.detach();
-        mMap.setStyle(new Style.Builder().fromUri(mode.mStyleUri), style -> {
-            if (mMap != null) mTrack.attach(style);
-        });
+        mMap.setStyle(
+                new Style.Builder().fromUri(mode.mStyleUri),
+                style -> {
+                    if (mMap != null) mTrack.attach(style);
+                });
     }
 
     private void saveMapPreferences() {
@@ -367,27 +399,29 @@ public class MapFragment extends Fragment {
         final CameraPosition camera = mMap.getCameraPosition();
         if (camera.target == null) return;
         getActivity()
-            .getSharedPreferences(SHARED_PREFS_NAME, Context.MODE_PRIVATE)
-            .edit()
-            .putString(PREFS_MAP_MODE, mMapMode.name())
-            .putString(PREFS_LATITUDE, Double.toString(camera.target.getLatitude()))
-            .putString(PREFS_LONGITUDE, Double.toString(camera.target.getLongitude()))
-            .putString(PREFS_ZOOM, Double.toString(camera.zoom))
-            .apply();
+                .getSharedPreferences(SHARED_PREFS_NAME, Context.MODE_PRIVATE)
+                .edit()
+                .putString(PREFS_MAP_MODE, mMapMode.name())
+                .putString(PREFS_LATITUDE, Double.toString(camera.target.getLatitude()))
+                .putString(PREFS_LONGITUDE, Double.toString(camera.target.getLongitude()))
+                .putString(PREFS_ZOOM, Double.toString(camera.zoom))
+                .apply();
     }
 
     private void loadMapPreferences() {
-        final SharedPreferences prefs = getActivity().getSharedPreferences(
-                SHARED_PREFS_NAME, Context.MODE_PRIVATE);
+        final SharedPreferences prefs =
+                getActivity().getSharedPreferences(SHARED_PREFS_NAME, Context.MODE_PRIVATE);
 
         MapMode mode = MapMode.OPENFREEMAP;
         try {
             mode = MapMode.valueOf(prefs.getString(PREFS_MAP_MODE, mode.name()));
-            mMap.moveCamera(CameraUpdateFactory.newLatLngZoom(new LatLng(
-                    Double.parseDouble(prefs.getString(PREFS_LATITUDE, "0")),
-                    Double.parseDouble(prefs.getString(PREFS_LONGITUDE, "0"))),
-                    Double.parseDouble(prefs.getString(PREFS_ZOOM, "1"))));
-        }catch (IllegalArgumentException e) {
+            mMap.moveCamera(
+                    CameraUpdateFactory.newLatLngZoom(
+                            new LatLng(
+                                    Double.parseDouble(prefs.getString(PREFS_LATITUDE, "0")),
+                                    Double.parseDouble(prefs.getString(PREFS_LONGITUDE, "0"))),
+                            Double.parseDouble(prefs.getString(PREFS_ZOOM, "1"))));
+        } catch (IllegalArgumentException e) {
             e.printStackTrace();
         }
         setMapMode(mode);
