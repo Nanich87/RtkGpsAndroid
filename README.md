@@ -42,7 +42,7 @@ Coordinates, addresses and device names are covered in the screenshots.
 
 ## Requirements
 
-- Android 6.0 or newer, `arm64-v8a`, `x86` or `x86_64`
+- Android 6.0 or newer, `arm64-v8a`. The debug build is also for `x86` and `x86_64` (emulator)
 - A GNSS receiver that sends raw measurements in one of the formats above
 - For RTK: a base station or an NTRIP service, and internet
 
