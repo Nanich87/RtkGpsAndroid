@@ -23,11 +23,6 @@ public class LogCorrectionFragment extends LogRoverFragment {
                 );
     }
 
-
-    public LogCorrectionFragment() {
-        super();
-    }
-
     @Override
     protected String getSharedPreferenceName() {
         return SHARED_PREFS_NAME;
@@ -36,7 +31,7 @@ public class LogCorrectionFragment extends LogRoverFragment {
     @Override
     protected void initPreferenceScreen() {
         super.initPreferenceScreen();
-        findPreference(KEY_ENABLE).setTitle(R.string.log_streams_settings_enable_correction_title);
+        findPreference(KEY_ENABLE).setTitle(R.string.log_streams_corrections_enable);
     }
 
     @Nonnull

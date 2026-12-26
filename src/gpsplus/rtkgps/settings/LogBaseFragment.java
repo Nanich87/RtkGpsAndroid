@@ -7,7 +7,6 @@ import gpsplus.rtklib.RtkServerSettings.LogStream;
 
 import javax.annotation.Nonnull;
 
-
 public class LogBaseFragment extends LogRoverFragment {
 
     public static final String SHARED_PREFS_NAME = "LogBase";
@@ -23,11 +22,6 @@ public class LogBaseFragment extends LogRoverFragment {
                 );
     }
 
-
-    public LogBaseFragment() {
-        super();
-    }
-
     @Override
     protected String getSharedPreferenceName() {
         return SHARED_PREFS_NAME;
@@ -36,7 +30,7 @@ public class LogBaseFragment extends LogRoverFragment {
     @Override
     protected void initPreferenceScreen() {
         super.initPreferenceScreen();
-        findPreference(KEY_ENABLE).setTitle(R.string.log_streams_settings_enable_base_title);
+        findPreference(KEY_ENABLE).setTitle(R.string.log_streams_base_enable);
     }
 
     @Nonnull

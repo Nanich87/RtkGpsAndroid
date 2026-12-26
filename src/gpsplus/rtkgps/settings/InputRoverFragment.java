@@ -1,5 +1,8 @@
 package gpsplus.rtkgps.settings;
 
+import android.app.AlertDialog;
+import android.app.Dialog;
+import android.app.DialogFragment;
 import android.bluetooth.BluetoothAdapter;
 import android.content.Context;
 import android.content.Intent;
@@ -8,15 +11,12 @@ import android.os.Bundle;
 import android.preference.EditTextPreference;
 import android.preference.ListPreference;
 import android.preference.Preference;
-import android.preference.Preference.OnPreferenceClickListener;
-import android.preference.PreferenceFragment;
-import android.util.Log;
+import android.preference.PreferenceGroup;
+import android.text.TextUtils;
 
-import gpsplus.rtkgps.BuildConfig;
 import gpsplus.rtkgps.R;
 import gpsplus.rtkgps.settings.StationPositionActivity.Value;
 import gpsplus.rtkgps.settings.widget.StreamFormatPreference;
-import gpsplus.rtkgps.settings.widget.StreamTypePreference;
 import gpsplus.rtklib.ProcessingOptions;
 import gpsplus.rtklib.RtkCommon;
 import gpsplus.rtklib.RtkCommon.Position3d;
@@ -27,20 +27,16 @@ import gpsplus.rtklib.constants.StreamType;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 
 import javax.annotation.Nonnull;
 
-
-public class InputRoverFragment extends PreferenceFragment {
-
-    private static final boolean DBG = BuildConfig.DEBUG & true;
+public class InputRoverFragment extends StreamFragment {
 
     public static final String SHARED_PREFS_NAME = "InputRover";
     public static final String KEY_ENABLE = "enable";
-    static final String KEY_TYPE = "type";
     static final String KEY_FORMAT = "format";
-    static final String KEY_STREAM_SETTINGS_BUTTON = "stream_settings_button";
-    static final String KEY_COMMANDS_AT_STARTUP_SHUTDOWN_BUTTON = "commands_at_startup_shutdown_button";
+    static final String KEY_POSITION_TO_BASE = "position_to_base";
     static final String KEY_STATION_POSITION_BUTTON = "station_position_button";
     static final String KEY_RECEIVER_OPTION = "receiver_option";
     static final String KEY_ANTENNA = "antenna";
@@ -85,137 +81,136 @@ public class InputRoverFragment extends PreferenceFragment {
                 new Position3d()));
     }
 
-    private final PreferenceChangeListener mPreferenceChangeListener;
+    private static final String KEY_ADVANCED = "advanced";
+    private static final String KEY_ADVANCED_TOGGLE = "advanced_toggle";
+    private static final String KEY_COMMANDS = "receiver_commands";
+    private static final String KEY_COMMANDS_GROUP = "receiver_commands_group";
+    private static final String STATE_ADVANCED = "advanced_expanded";
 
     ProcessingOptions mProcessingOptions;
 
-    public InputRoverFragment() {
-        mPreferenceChangeListener = new PreferenceChangeListener();
-    }
+    /** Shown when the advanced settings are expanded */
+    private final List<Preference> mAdvanced = new ArrayList<Preference>();
+    private boolean mAdvancedExpanded;
+
+    private Preference mCommandsPref, mStationPositionPref;
+    private EditTextPreference mReceiverOptionPref;
+    private ListPreference mAntennaPref;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-
-        getPreferenceManager().setSharedPreferencesName(getSharedPreferenceName());
-        initPreferenceScreen();
-
         mProcessingOptions = ProcessingOptions1Fragment.readPrefs(getActivity());
-
-        findPreference(KEY_STREAM_SETTINGS_BUTTON).setOnPreferenceClickListener(new OnPreferenceClickListener() {
-            @Override
-            public boolean onPreferenceClick(Preference preference) {
-                streamSettingsButtonClicked();
-                return true;
-            }
-        });
-
-        findPreference(KEY_COMMANDS_AT_STARTUP_SHUTDOWN_BUTTON).setOnPreferenceClickListener(new OnPreferenceClickListener() {
-            @Override
-            public boolean onPreferenceClick(Preference preference) {
-                commandsAtStartupShutdownButtonClicked();
-                return true;
-            }
-        });
-
-        final Preference stationBtn = findPreference(KEY_STATION_POSITION_BUTTON);
-        if (stationBtn != null) {
-            if (stationPositionButtonDisabledCause() == 0) {
-                stationBtn.setOnPreferenceClickListener(new OnPreferenceClickListener() {
-                    @Override
-                    public boolean onPreferenceClick(Preference preference) {
-                        stationPositionButtonClicked();
-                        return true;
-                    }
-                });
-            }else {
-                stationBtn.setEnabled(false);
-            }
-        }
-
-        ListPreference listPreferenceAntrennas = (ListPreference) findPreference("antenna");
-        RtkCommon.getAntListAsListPreference(listPreferenceAntrennas);
+        mAdvancedExpanded = savedInstanceState != null && savedInstanceState.getBoolean(STATE_ADVANCED);
+        super.onCreate(savedInstanceState);
+        initAdvanced();
     }
 
     @Override
-    public void onResume() {
-        super.onResume();
-        if (DBG) Log.v(getSharedPreferenceName(), "onResume()");
-        refresh();
-        getPreferenceManager().getSharedPreferences().registerOnSharedPreferenceChangeListener(mPreferenceChangeListener);
+    public void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putBoolean(STATE_ADVANCED, mAdvancedExpanded);
     }
 
     @Override
-    public void onPause() {
-        if (DBG) Log.v(getSharedPreferenceName(), "onPause()");
-        getPreferenceManager().getSharedPreferences().unregisterOnSharedPreferenceChangeListener(mPreferenceChangeListener);
-        super.onPause();
-    }
-
     protected String getSharedPreferenceName() {
         return SHARED_PREFS_NAME;
     }
 
+    @Override
     protected void initPreferenceScreen() {
+        initConnection(R.string.input_streams_receiver_enable);
+        removePreference(KEY_POSITION_TO_BASE);
+    }
 
-        final StreamFormatPreference formatPref;
+    protected final void initConnection(int enableTitle) {
+        final ArrayList<StreamType> types = new ArrayList<StreamType>(Arrays.asList(INPUT_STREAM_TYPES));
+        if (BluetoothAdapter.getDefaultAdapter() == null) types.remove(StreamType.BLUETOOTH);
+        initConnection(enableTitle, types.toArray(new StreamType[types.size()]),
+                DEFAULT_STREAM_TYPE, INPUT_STREAM_FORMATS);
+    }
 
-        if (DBG) Log.v(getSharedPreferenceName(), "initPreferenceScreen()");
+    protected final void initConnection(int enableTitle, StreamType[] types, StreamType defaultType,
+            StreamFormat[] formats) {
+        addPreferencesFromResource(R.xml.input_stream_settings);
+        findPreference(KEY_ENABLE).setTitle(enableTitle);
+        initType(types, defaultType);
 
-        addPreferencesFromResource(R.xml.input_stream_settings_rover);
-
-        initStreamTypePref();
-
-        formatPref = (StreamFormatPreference)findPreference(KEY_FORMAT);
-        formatPref.setValues(INPUT_STREAM_FORMATS);
+        final StreamFormatPreference formatPref = (StreamFormatPreference)findPreference(KEY_FORMAT);
+        formatPref.setValues(formats);
         formatPref.setDefaultValue(DEFAULT_STREAM_FORMAT);
     }
 
-    protected void initStreamTypePref() {
-        final StreamTypePreference typePref;
-        ArrayList<StreamType> types;
+    protected final void removePreference(String key) {
+        getPreferenceScreen().removePreference(findPreference(key));
+    }
 
-        types = new ArrayList<StreamType>(Arrays.asList(INPUT_STREAM_TYPES));
+    /** @return true if the receiver commands are among the main settings */
+    protected boolean isCommandsMain() {
+        return true;
+    }
 
-        if (BluetoothAdapter.getDefaultAdapter() == null) {
-            types.remove(StreamType.BLUETOOTH);
+    /** @return true if RTKLIB uses antenna and position of the receiver of this stream */
+    protected boolean hasStation() {
+        return true;
+    }
+
+    private void initAdvanced() {
+        final PreferenceGroup advanced = (PreferenceGroup)findPreference(KEY_ADVANCED);
+
+        mCommandsPref = findPreference(KEY_COMMANDS);
+        mCommandsPref.setOnPreferenceClickListener(p -> {
+            new CommandsDialog().show(getChildFragmentManager(), "commands");
+            return true;
+        });
+        mAntennaPref = (ListPreference)findPreference(KEY_ANTENNA);
+        mReceiverOptionPref = (EditTextPreference)findPreference(KEY_RECEIVER_OPTION);
+        mStationPositionPref = findPreference(KEY_STATION_POSITION_BUTTON);
+        mStationPositionPref.setEnabled(stationPositionButtonDisabledCause() == 0);
+        mStationPositionPref.setOnPreferenceClickListener(p -> {
+            stationPositionButtonClicked();
+            return true;
+        });
+
+        if (!isCommandsMain()) {
+            ((PreferenceGroup)findPreference(KEY_COMMANDS_GROUP)).removePreference(mCommandsPref);
+            removePreference(KEY_COMMANDS_GROUP);
+            mAdvanced.add(mCommandsPref);
         }
+        mAdvanced.add(mReceiverOptionPref);
+        if (hasStation()) {
+            RtkCommon.getAntListAsListPreference(mAntennaPref);
+            mAdvanced.add(mAntennaPref);
+            mAdvanced.add(mStationPositionPref);
+        }
+        advanced.removePreference(mAntennaPref);
+        advanced.removePreference(mReceiverOptionPref);
+        advanced.removePreference(mStationPositionPref);
 
-        typePref = (StreamTypePreference)findPreference(KEY_TYPE);
-        typePref.setValues(types.toArray(new StreamType[types.size()]));
-        typePref.setDefaultValue(DEFAULT_STREAM_TYPE);
+        findPreference(KEY_ADVANCED_TOGGLE).setOnPreferenceClickListener(p -> {
+            mAdvancedExpanded = !mAdvancedExpanded;
+            showAdvanced();
+            return true;
+        });
+        showAdvanced();
+    }
+
+    private void showAdvanced() {
+        final PreferenceGroup advanced = (PreferenceGroup)findPreference(KEY_ADVANCED);
+        int order = 1;
+        for (Preference p: mAdvanced) {
+            if (mAdvancedExpanded) {
+                p.setOrder(order++);
+                advanced.addPreference(p);
+            }else {
+                advanced.removePreference(p);
+            }
+        }
+        findPreference(KEY_ADVANCED_TOGGLE).setTitle(mAdvancedExpanded
+                ? R.string.input_streams_advanced_hide : R.string.input_streams_advanced_show);
     }
 
     protected int stationPositionButtonDisabledCause() {
-        if (mProcessingOptions.getPositioningMode().isFixed()) {
-            return 0;
-        }else {
-            return R. string.station_position_for_fixed_mode;
-        }
-    }
-
-    protected void streamSettingsButtonClicked() {
-        final Intent intent;
-        final Bundle fragmentArgs;
-        final StreamTypePreference typePref;
-
-        intent = new Intent(getActivity(), StreamDialogActivity.class);
-
-        typePref = (StreamTypePreference) findPreference(KEY_TYPE);
-
-        fragmentArgs = new Bundle(1);
-        fragmentArgs.putString(StreamDialogActivity.ARG_SHARED_PREFS_NAME, getSharedPreferenceName());
-
-        intent.putExtra(StreamDialogActivity.ARG_FRAGMENT_ARGUMENTS, fragmentArgs);
-        intent.putExtra(StreamDialogActivity.ARG_FRAGMENT_TYPE, typePref.getValueT().name());
-
-        startActivity(intent);
-    }
-
-    protected void commandsAtStartupShutdownButtonClicked() {
-        final Intent intent = new Intent(getActivity(), StartupShutdownSettingsActivity.class);
-        intent.putExtra(StartupShutdownSettingsActivity.ARG_SHARED_PREFS_NAME, getSharedPreferenceName());
-        startActivity(intent);
+        return mProcessingOptions.getPositioningMode().isFixed() ? 0 : R.string.station_position_for_fixed_mode;
     }
 
     protected void stationPositionButtonClicked() {
@@ -225,53 +220,66 @@ public class InputRoverFragment extends PreferenceFragment {
         startActivity(intent);
     }
 
+    @Override
     protected void refresh() {
-        final StreamTypePreference typePref;
-        final StreamFormatPreference formatPref;
-        final EditTextPreference receiverOptionPref;
-        final Preference settingsButtonPref;
-        final Preference positionButtonpref;
-        final SharedPreferences prefs;
-        final ListPreference antennaList;
+        super.refresh();
+        final SharedPreferences prefs = getPreferenceManager().getSharedPreferences();
+        final StreamFormatPreference formatPref = (StreamFormatPreference)findPreference(KEY_FORMAT);
 
-        if (DBG) Log.v(getSharedPreferenceName(), "refresh()");
-
-        prefs = getPreferenceManager().getSharedPreferences();
-        typePref = (StreamTypePreference) findPreference(KEY_TYPE);
-        formatPref = (StreamFormatPreference) findPreference(KEY_FORMAT);
-        receiverOptionPref = (EditTextPreference)findPreference(KEY_RECEIVER_OPTION);
-        settingsButtonPref = findPreference(KEY_STREAM_SETTINGS_BUTTON);
-        positionButtonpref = findPreference(KEY_STATION_POSITION_BUTTON);
-        antennaList = (ListPreference)findPreference(KEY_ANTENNA);
-
-        typePref.setSummary(getString(typePref.getValueT().getNameResId()));
         formatPref.setSummary(getString(formatPref.getValueT().getNameResId()));
+        refreshCommands(prefs, formatPref.getValueT());
 
-        if (antennaList != null) {
-            CharSequence summary;
-            summary = antennaList.getEntry();
-            antennaList.setSummary(summary);
-        }
+        showText(mReceiverOptionPref);
 
-        receiverOptionPref.setSummary(receiverOptionPref.getText());
-        settingsButtonPref.setSummary(SettingsHelper.readInputStreamSumary(getResources(), prefs));
-        if (positionButtonpref != null) {
-            int disabledCause = stationPositionButtonDisabledCause();
-            if (disabledCause == 0) {
-                positionButtonpref.setSummary(StationPositionActivity.readSummary(getResources(), prefs));
-            }else {
-                positionButtonpref.setSummary(disabledCause);
-            }
-        }
+        final String antenna = mAntennaPref.getValue();
+        mAntennaPref.setSummary(TextUtils.isEmpty(antenna) ? getString(R.string.streams_not_set)
+                : "*".equals(antenna) ? getString(R.string.input_streams_antenna_from_base) : antenna);
+
+        final int disabledCause = stationPositionButtonDisabledCause();
+        mStationPositionPref.setSummary(disabledCause != 0 ? getString(disabledCause)
+                : StationPositionActivity.readSummary(getResources(), prefs));
     }
 
-    private class PreferenceChangeListener implements SharedPreferences.OnSharedPreferenceChangeListener {
-        @Override
-        public void onSharedPreferenceChanged(
-                SharedPreferences sharedPreferences, String key) {
-            refresh();
+    private void refreshCommands(SharedPreferences prefs, StreamFormat format) {
+        if (ReceiverCommands.isEmpty(prefs)) {
+            mCommandsPref.setSummary(R.string.commands_none);
+            return;
         }
-    };
+        final List<ReceiverCommands> list = ReceiverCommands.load(getActivity(), format);
+        final int selected = ReceiverCommands.find(list, prefs);
+        mCommandsPref.setSummary(selected < 0 ? getString(R.string.commands_custom) : list.get(selected).name);
+    }
+
+    /** Selects the commands by name, Edit shows their text */
+    public static class CommandsDialog extends DialogFragment {
+        @Override
+        public Dialog onCreateDialog(Bundle savedInstanceState) {
+            final InputRoverFragment parent = (InputRoverFragment)getParentFragment();
+            final SharedPreferences prefs = getActivity().getSharedPreferences(
+                    parent.getSharedPreferenceName(), Context.MODE_PRIVATE);
+            final List<ReceiverCommands> list = ReceiverCommands.load(getActivity(),
+                    StreamFormat.valueOf(prefs.getString(KEY_FORMAT, DEFAULT_STREAM_FORMAT.name())));
+
+            final String[] names = new String[list.size() + 1];
+            names[0] = getString(R.string.commands_none);
+            for (int i = 0; i < list.size(); ++i) names[i + 1] = list.get(i).name;
+            final int found = ReceiverCommands.find(list, prefs);
+            final int selected = ReceiverCommands.isEmpty(prefs) ? 0 : found < 0 ? -1 : found + 1;
+
+            return new AlertDialog.Builder(getActivity())
+                .setTitle(R.string.commands_title)
+                .setSingleChoiceItems(names, selected, (dialog, which) -> {
+                    ReceiverCommands.save(prefs, which == 0 ? null : list.get(which - 1));
+                    dismiss();
+                })
+                .setNeutralButton(R.string.commands_edit, (dialog, which) -> startActivity(
+                        new Intent(getActivity(), StartupShutdownSettingsActivity.class).putExtra(
+                                StartupShutdownSettingsActivity.ARG_SHARED_PREFS_NAME,
+                                parent.getSharedPreferenceName())))
+                .setNegativeButton(android.R.string.cancel, null)
+                .create();
+        }
+    }
 
     public static void setDefaultValues(Context ctx, boolean force) {
         SettingsHelper.setInputStreamDefaultValues(ctx, SHARED_PREFS_NAME, force, DEFAULTS);

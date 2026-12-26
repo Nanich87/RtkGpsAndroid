@@ -1,12 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android" >
-    
+
     <EditTextPreference
-        android:key="stream_file_filename"
-        android:title="@string/file_filename_title"
-        android:summary="@string/file_filename_summary"
         android:defaultValue=""
-        />
+        android:dialogMessage="@string/streams_filename_info"
+        android:key="stream_file_filename"
+        android:title="@string/streams_filename" />
 
-
+    <Preference
+        android:key="stream_file_folder"
+        android:persistent="false"
+        android:selectable="false"
+        android:title="@string/streams_folder" />
 </PreferenceScreen>

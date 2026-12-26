@@ -6,9 +6,6 @@
   <string name="about_changelog">更新日志</string>
   <string name="about_activity_label">关于</string>
   <string name="crash_toast_text">哦，崩溃了，但是已经向开发人员发送了报告来解决这个问题。</string>
-  <string name="title_activity_input_stream_settings">输入数据源设置</string>
-  <string name="title_activity_output_stream_settings">输出数据源设置</string>
-  <string name="title_activity_log_stream_settings">记录数据源设置</string>
   <string name="menu_settings">设置</string>
   <string name="menu_start_service">启动服务</string>
   <string name="menu_stop_service">停止服务</string>
@@ -161,7 +158,7 @@
   <string name="strfmt_rtcm2">RTCM 2</string>
   <string name="strfmt_rtcm3">RTCM 3</string>
   <string name="strfmt_oem4">NovAtel OEMV/4</string>
-  <string name="strfmt_ubx">u-blox LEA-*T</string>
+  <string name="strfmt_ubx">u-blox (UBX)</string>
   <string name="strfmt_cres">Hemisphere</string>
   <string name="strfmt_stq">SkyTraq S1315F</string>
   <string name="strfmt_javad">JAVAD GRIL/GREIS</string>
@@ -528,74 +525,26 @@
   <string name="solopt_output_testmode_title">启用测试模式</string>
   <string name="solopt_output_testmode_summary">如果启用此功能，流动站/参考站/改正数将关闭，软件运行在一个特殊的测试模式，定位数据将来自于内部GPS(此时RTKLIB并未起任何作用)</string>
   <!-- Input streams settings -->
-  <string name="streams_settings_type_title">类型</string>
-  <string name="streams_settings_format_title">格式</string>
-  <string name="streams_settings_button_title">数据源设置...</string>
-  <string name="streams_settings_commands_at_startup_shutdown_title">在启动/关闭时发送命令......</string>
-  <string name="streams_settings_base_station_position_title">基站坐标</string>
-  <string name="streams_settings_rover_position_title">流动站位置</string>
-  <string name="input_streams_settings_enable_rover_title">启用</string>
-  <string name="input_streams_settings_enable_base_title">启用</string>
-  <string name="input_streams_settings_enable_correction_title">启动</string>
-  <string name="input_streams_settings_rover_tab_title">流动站</string>
-  <string name="input_streams_settings_base_tab_title">参考站</string>
-  <string name="input_streams_settings_correction_tab_title">输入改正数</string>
-  <string name="input_streams_settings_receiver_option_title">接收机选项</string>
-  <string name="input_streams_settings_transmit_gpgga_to_base_title">发送GGA到服务器</string>
-  <string name="input_streams_settings_transmit_gpgga_lat_title">纬度</string>
-  <string name="input_streams_settings_transmit_gpgga_lon_title">经度</string>
-  <string name="input_streams_setting_antenna_title">天线</string>
-  <string name="input_streams_setting_antenna_summary">官方 IGS 的名称 （相位中心变化）</string>
-  <string-array name="input_streams_settings_transmit_gpgga_entries">
-    <item>关闭</item>
-    <item>纬度/经度</item>
-    <item>单点解</item>
-  </string-array>
-  <string-array name="input_streams_settings_transmit_gpgga_vaues">
-    <item>0</item>
-    <item>1</item>
-    <item>2</item>
-  </string-array>
   <!-- Output stream settings -->
-  <string name="output_streams_settings_enable_solution1_title">启用</string>
-  <string name="output_streams_settings_enable_solution2_title">启用</string>
-  <string name="output_streams_settings_enable_gpxtrace_title">启用GPX记录</string>
-  <string name="output_streams_settings_solution1_tab_title">解算结果输出1</string>
-  <string name="output_streams_settings_solution2_tab_title">解算结果输出2</string>
-  <string name="output_streams_settings_gpxtrace_tab_title">GPX 跟踪</string>
   <!-- Log stream settings -->
-  <string name="log_streams_settings_enable_rover_title">记录流动站</string>
-  <string name="log_streams_settings_enable_base_title">记录参考站</string>
-  <string name="log_streams_settings_enable_correction_title">记录改正数</string>
-  <string name="log_stream_settings_rover_tab_title">记录流动站</string>
-  <string name="log_stream_settings_base_tab_title">记录参考站</string>
-  <string name="log_stream_settings_correction_tab_title">记录改正数</string>
   <!-- NTRIP client stream preferences -->
-  <string name="ntrip_client_dialog_title">NTRIP客户端设置</string>
   <string name="ntrip_client_host_title">IP地址</string>
   <string name="ntrip_client_port_title">端口号</string>
   <string name="ntrip_client_mountpoint_title">NTRIP 挂载点</string>
   <string name="ntrip_client_user_title">NTRIP 用户名</string>
   <string name="ntrip_client_password_title">NTRIP 密码</string>
-  <string name="ntrip_server_dialog_title">NTRIP server设置</string>
-  <string name="file_filename_title">文件名</string>
-  <string name="file_filename_summary">动态命名可以包括%Y (年) %m (月) %d (日) %h (小时) %M (分钟) %S (秒)</string>
   <string name="file_syncdropbox_title">同步到 Dropbox</string>
   <string name="file_syncdropbox_summary">需要一个绝对文件名（即：不能包含%Y %m...）,Dropbox上的文件将会根据起始日期被重命名</string>
   <string name="file_zipbeforesync_title">同步前压缩文件</string>
   <string name="file_zipbeforesync_summary">发送到Dropbox前压缩文件</string>
   <!-- TCP client stream preferences -->
-  <string name="tcp_client_dialog_title">TCP客户端设置</string>
   <string name="tcp_client_host_title">IP地址</string>
   <string name="tcp_client_port_title">端口</string>
   <!-- UDP client stream preferences -->
-  <string name="udp_client_dialog_title">UDP client settings</string>
   <string name="udp_client_host_title">Host</string>
   <string name="udp_client_port_title">Port</string>
   <!-- File stream preferences -->
-  <string name="file_dialog_title">文件设置</string>
   <!-- Bluetooth stream preferences -->
-  <string name="bluetooth_dialog_title">蓝牙接收器设置</string>
   <string name="bluetooth_device_not_selected">未选设备</string>
   <string name="bluetooth_disabled_summary">打开蓝牙和选择接收机</string>
   <string name="bluetooth_device_address_title">蓝牙设备</string>
@@ -604,7 +553,6 @@
   <string name="bluetooth_connected">蓝牙已连接</string>
   <string name="bluetooth_connection_lost">蓝牙连接丢失</string>
   <!-- MobileMapper stream preferences -->
-  <string name="mobilemapper_dialog_title">MobileMapper 50 internal settings</string>
   <string name="mobilemapper_autocapture_title">Auto U-Blox Capture</string>
   <string name="stream_mobilemapper_force_coldstart_title">Force cold start</string>
   <string name="stream_mobilemapper_enable_native_sbas_title">Enable native SBAS</string>
@@ -633,7 +581,6 @@
   <!-- USB stream preferences -->
   <string name="usb_connected">已连接 USB</string>
   <string name="usb_connection_lost">USB 连接丢失</string>
-  <string name="usb_dialog_title">USB接收机设置</string>
   <string name="usb_device_baudrate_title">波特率</string>
   <string-array name="usb_device_baudrate_entries">
     <item>300</item>

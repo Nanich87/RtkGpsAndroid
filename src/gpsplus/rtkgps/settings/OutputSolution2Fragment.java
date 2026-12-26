@@ -23,11 +23,6 @@ public class OutputSolution2Fragment extends OutputSolution1Fragment {
                 );
     }
 
-
-    public OutputSolution2Fragment() {
-        super();
-    }
-
     @Override
     protected String getSharedPreferenceName() {
         return SHARED_PREFS_NAME;
@@ -36,7 +31,7 @@ public class OutputSolution2Fragment extends OutputSolution1Fragment {
     @Override
     protected void initPreferenceScreen() {
         super.initPreferenceScreen();
-        findPreference(KEY_ENABLE).setTitle(R.string.output_streams_settings_enable_solution2_title);
+        findPreference(KEY_ENABLE).setTitle(R.string.output_streams_solution2_enable);
     }
 
     @Nonnull

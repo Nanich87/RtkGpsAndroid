@@ -1,32 +1,19 @@
 package gpsplus.rtkgps.settings;
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.os.Bundle;
-import android.preference.EditTextPreference;
-import android.preference.PreferenceFragment;
-import android.util.Log;
 
-import gpsplus.rtkgps.BuildConfig;
-import gpsplus.rtkgps.R;
 import gpsplus.rtklib.RtkServerSettings.TransportSettings;
 import gpsplus.rtklib.constants.StreamType;
 
 import javax.annotation.Nonnull;
 
-
-public class StreamNtripClientFragment extends PreferenceFragment {
-
-    private static final boolean DBG = BuildConfig.DEBUG & true;
+public class StreamNtripClientFragment {
 
     private static final String KEY_HOST = "stream_ntrip_client_host";
     private static final String KEY_PORT = "stream_ntrip_client_port";
     private static final String KEY_MOUNTPOINT = "stream_ntrip_client_mountpoint";
     private static final String KEY_USER = "stream_ntrip_client_user";
     private static final String KEY_PASSWORD = "stream_ntrip_client_password";
-
-    private final PreferenceChangeListener mPreferenceChangeListener;
-
-    private String mSharedPrefsName;
 
     public static final class Value implements TransportSettings, Cloneable {
         private @Nonnull String host;
@@ -115,36 +102,6 @@ public class StreamNtripClientFragment extends PreferenceFragment {
 
     }
 
-    public StreamNtripClientFragment() {
-        super();
-        mPreferenceChangeListener = new PreferenceChangeListener();
-        mSharedPrefsName = StreamNtripClientFragment.class.getSimpleName();
-    }
-
-    @Override
-    public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        final Bundle arguments;
-
-        arguments = getArguments();
-        if (arguments == null || !arguments.containsKey(StreamDialogActivity.ARG_SHARED_PREFS_NAME)) {
-            throw new IllegalArgumentException("ARG_SHARED_PREFFS_NAME argument not defined");
-        }
-
-        mSharedPrefsName = arguments.getString(StreamDialogActivity.ARG_SHARED_PREFS_NAME);
-
-        if (DBG) Log.v(mSharedPrefsName, "onCreate()");
-
-        getPreferenceManager().setSharedPreferencesName(mSharedPrefsName);
-
-        initPreferenceScreen();
-    }
-
-    protected void initPreferenceScreen() {
-        if (DBG) Log.v(mSharedPrefsName, "initPreferenceScreen()");
-        addPreferencesFromResource(R.xml.stream_ntrip_client_settings);
-    }
-
     public static void setDefaultValue(Context ctx, String sharedPrefsName, Value value) {
         final SharedPreferences prefs;
         prefs = ctx.getSharedPreferences(sharedPrefsName, Context.MODE_PRIVATE);
@@ -158,49 +115,6 @@ public class StreamNtripClientFragment extends PreferenceFragment {
             .apply();
     }
 
-    @Override
-    public void onResume() {
-        super.onResume();
-        if (DBG) Log.v(mSharedPrefsName, "onResume()");
-        reloadSummaries();
-        getPreferenceManager().getSharedPreferences().registerOnSharedPreferenceChangeListener(mPreferenceChangeListener);
-    }
-
-    @Override
-    public void onPause() {
-        if (DBG) Log.v(mSharedPrefsName, "onPause()");
-        getPreferenceManager().getSharedPreferences().unregisterOnSharedPreferenceChangeListener(mPreferenceChangeListener);
-        super.onPause();
-    }
-
-    void reloadSummaries() {
-        EditTextPreference etp;
-
-        etp = (EditTextPreference) findPreference(KEY_HOST);
-        etp.setSummary(etp.getText());
-
-        etp = (EditTextPreference) findPreference(KEY_PORT);
-        etp.setSummary(etp.getText());
-
-        etp = (EditTextPreference) findPreference(KEY_MOUNTPOINT);
-        etp.setSummary(etp.getText());
-
-        etp = (EditTextPreference) findPreference(KEY_USER);
-        etp.setSummary(etp.getText());
-
-        etp = (EditTextPreference) findPreference(KEY_PASSWORD);
-        etp.setSummary(etp.getText());
-    }
-
-    private class PreferenceChangeListener implements SharedPreferences.OnSharedPreferenceChangeListener {
-        @Override
-        public void onSharedPreferenceChanged(
-                SharedPreferences sharedPreferences, String key) {
-            reloadSummaries();
-        }
-    };
-
-
     public static Value readSettings(SharedPreferences prefs) {
         return new Value()
             .setUser(prefs.getString(KEY_USER, ""))
@@ -211,8 +125,10 @@ public class StreamNtripClientFragment extends PreferenceFragment {
             ;
     }
 
+    /** Without the user and the password */
     public static String readSummary(SharedPreferences prefs) {
-        return "ntrip://" + readSettings(prefs).getPath();
+        final Value v = readSettings(prefs);
+        return "NTRIP: " + v.host + ":" + v.port + "/" + v.mountpoint;
     }
 
 }

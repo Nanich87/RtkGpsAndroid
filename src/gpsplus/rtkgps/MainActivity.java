@@ -49,9 +49,8 @@ import gpsplus.rtkgps.settings.ProcessingOptions1Fragment;
 import gpsplus.rtkgps.settings.SettingsActivity;
 import gpsplus.rtkgps.settings.SettingsHelper;
 import gpsplus.rtkgps.settings.SolutionOutputSettingsFragment;
-import gpsplus.rtkgps.settings.StreamSettingsActivity;
+import gpsplus.rtkgps.settings.StreamsActivity;
 import gpsplus.rtkgps.utils.ChangeLog;
-import gpsplus.rtkgps.utils.GpsTime;
 import gpsplus.rtkgps.utils.ZipHelper;
 
 import java.io.BufferedOutputStream;
@@ -519,13 +518,7 @@ public class MainActivity extends Activity implements OnSharedPreferenceChangeLi
     }
 
     private void startRtkService() {
-        GpsTime gpsTime = new GpsTime();
-        gpsTime.setTime(System.currentTimeMillis());
-        mSessionCode =String.format("%s_%s",gpsTime.getStringGpsWeek(),gpsTime.getStringGpsTOW());
-        final Intent rtkServiceIntent = new Intent(RtkNaviService.ACTION_START);
-        rtkServiceIntent.putExtra(RtkNaviService.EXTRA_SESSION_CODE,mSessionCode);
-        rtkServiceIntent.setClass(this, RtkNaviService.class);
-        startService(rtkServiceIntent);
+        mSessionCode = RtkNaviService.startServer(this);
         mNavDrawerServerSwitch.setChecked(true);
     }
 
@@ -557,9 +550,7 @@ public class MainActivity extends Activity implements OnSharedPreferenceChangeLi
     }
 
     private void stopRtkServiceConfirmed() {
-        final Intent intent = new Intent(RtkNaviService.ACTION_STOP);
-        intent.setClass(this, RtkNaviService.class);
-        startService(intent);
+        RtkNaviService.stopServer(this);
         mNavDrawerServerSwitch.setChecked(false);
     }
 
@@ -589,24 +580,15 @@ public class MainActivity extends Activity implements OnSharedPreferenceChangeLi
     }
 
     private void showInputStreamSettings() {
-        final Intent intent = new Intent(this, StreamSettingsActivity.class);
-        intent.putExtra(StreamSettingsActivity.ARG_STEAM,
-                StreamSettingsActivity.STREAM_INPUT_SETTINGS);
-        startActivity(intent);
+        StreamsActivity.showInputs(this);
     }
 
     private void showOutputStreamSettings() {
-        final Intent intent = new Intent(this, StreamSettingsActivity.class);
-        intent.putExtra(StreamSettingsActivity.ARG_STEAM,
-                StreamSettingsActivity.STREAM_OUTPUT_SETTINGS);
-        startActivity(intent);
+        StreamsActivity.showOutputs(this);
     }
 
     private void showLogStreamSettings() {
-        final Intent intent = new Intent(this, StreamSettingsActivity.class);
-        intent.putExtra(StreamSettingsActivity.ARG_STEAM,
-                StreamSettingsActivity.STREAM_LOG_SETTINGS);
-        startActivity(intent);
+        StreamsActivity.showLogs(this);
     }
 
     private void showSettingsSaveToFile() {

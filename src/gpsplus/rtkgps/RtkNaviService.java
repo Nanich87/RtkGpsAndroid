@@ -143,6 +143,9 @@ public class RtkNaviService extends IntentService implements LocationListener {
 
     private static final RtkServer mRtkServer = new RtkServer();
 
+    /** Stream settings of the running server */
+    private static String mStreamSettings;
+
     public static boolean mbStarted = false;
     private PowerManager.WakeLock mCpuLock;
 
@@ -168,6 +171,31 @@ public class RtkNaviService extends IntentService implements LocationListener {
         final PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
         mCpuLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, TAG);
 
+    }
+
+    /** @return code of the new session */
+    public static String startServer(Context context) {
+        final GpsTime gpsTime = new GpsTime();
+        gpsTime.setTime(System.currentTimeMillis());
+        final String sessionCode = String.format("%s_%s", gpsTime.getStringGpsWeek(),
+                gpsTime.getStringGpsTOW());
+        context.startService(new Intent(ACTION_START, null, context, RtkNaviService.class)
+                .putExtra(EXTRA_SESSION_CODE, sessionCode));
+        return sessionCode;
+    }
+
+    public static void stopServer(Context context) {
+        context.startService(new Intent(ACTION_STOP, null, context, RtkNaviService.class));
+    }
+
+    public boolean isGpxRecording() {
+        return mBoolIsRunning && mBoolGenerateGPXTrace;
+    }
+
+    /** @return true if the streams were changed after the server was started */
+    public boolean isRestartNeeded() {
+        return isServiceStarted() && mStreamSettings != null
+                && !mStreamSettings.equals(SettingsHelper.readStreamsState(this));
     }
 
     @Override
@@ -388,6 +416,7 @@ public class RtkNaviService extends IntentService implements LocationListener {
         if (isServiceStarted()) return;
 
         settings = SettingsHelper.loadSettings(this);
+        mStreamSettings = SettingsHelper.readStreamsState(this);
 
         mRtkServer.setServerSettings(settings);
 
@@ -419,6 +448,7 @@ public class RtkNaviService extends IntentService implements LocationListener {
         mBoolMockLocationsPref = prefs.getBoolean(SolutionOutputSettingsFragment.KEY_OUTPUT_MOCK_LOCATION, false);
         prefs = this.getBaseContext().getSharedPreferences(OutputGPXTraceFragment.SHARED_PREFS_NAME, 0);
         mBoolGenerateGPXTrace = prefs.getBoolean(OutputGPXTraceFragment.KEY_ENABLE, false);
+        mGpxTrace = null;
         prefs = this.getBaseContext().getSharedPreferences(ProcessingOptions1Fragment.SHARED_PREFS_NAME, 0);
         mLProcessingCycle = Long.valueOf(prefs.getString(ProcessingOptions1Fragment.KEY_PROCESSING_CYCLE, "5"));
         if (mBoolMockLocationsPref) {
@@ -489,22 +519,19 @@ public class RtkNaviService extends IntentService implements LocationListener {
         stopSelf();
     }
 
+    /** Saves the trace among the other files of the session */
     private void finalizeGpxTrace() {
-        if (mBoolGenerateGPXTrace && (mGpxTrace != null))
-        {
-            SharedPreferences prefs= this.getBaseContext().getSharedPreferences(OutputGPXTraceFragment.SHARED_PREFS_NAME, 0);
-//            if(prefs.getBoolean(OutputGPXTraceFragment.KEY_SYNCDROPBOX, false))
-//                {
-//                    String szFilename = prefs.getString(OutputGPXTraceFragment.KEY_FILENAME, "");
-//                    if (szFilename.length()>0)
-//                    {
-//                        String szPath = MainActivity.getFileStorageDirectory() + File.separator + szFilename;
-//                        mGpxTrace.writeFile(szPath);
-//                    }
-//
-//                }
-        }
+        final GPXTrace trace = mGpxTrace;
+        mGpxTrace = null;
+        if (!mBoolGenerateGPXTrace || trace == null) return;
 
+        final String name = OutputGPXTraceFragment.readFilename(
+                getSharedPreferences(OutputGPXTraceFragment.SHARED_PREFS_NAME, MODE_PRIVATE));
+        final File file = MainActivity.getFileInStorageSessionDirectory(mSessionCode, name);
+        if (!trace.writeFile(file)) {
+            Toast.makeText(this, getString(R.string.output_streams_gpx_error, file.getPath()),
+                    Toast.LENGTH_LONG).show();
+        }
     }
 
     private String getZipFilename(String filename)

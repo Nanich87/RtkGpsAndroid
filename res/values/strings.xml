@@ -11,9 +11,6 @@
     <string name="about_changelog">Changelog</string>
     <string name="about_activity_label">About</string>
     <string name="crash_toast_text">Ooooops! I crashed, but a report has been sent to my developer to help fix the issue!</string>
-	<string name="title_activity_input_stream_settings">Input stream settings</string>
-	<string name="title_activity_output_stream_settings">Output stream settings</string>
-	<string name="title_activity_log_stream_settings">Log stream settings</string>
     <string name="menu_settings">Settings</string>
     <string name="menu_start_service">Start service</string>
     <string name="menu_stop_service">Stop service</string>
@@ -191,7 +188,7 @@
     <string name="hint_no_solution">No position yet, although satellites are tracked.</string>
     <string name="hint_base_not_configured">No base station is set in Input streams.</string>
     <string name="hint_base_not_connected">No connection to the base. Check the internet, address and password.</string>
-    <string name="hint_base_waits_position">The base sends nothing. It may need your position: set Transmit GPGGA to Latitude/Longitude.</string>
+    <string name="hint_base_waits_position">The base sends nothing. It may need your position: set Position sent to the base to Current position.</string>
     <string name="hint_base_no_data">Base connected, but it sends no corrections.</string>
     <string name="hint_base_stale">Corrections from the base stopped %1$d s ago.</string>
     <string name="hint_few_common_satellites">Too few satellites in common with the base. Rover ephemerides: %1$s.</string>
@@ -218,7 +215,7 @@
     <string name="strfmt_rtcm2">RTCM 2</string>
     <string name="strfmt_rtcm3">RTCM 3</string>
     <string name="strfmt_oem4">NovAtel OEMV/4</string>
-    <string name="strfmt_ubx">u-blox LEA-*T</string>
+    <string name="strfmt_ubx">u-blox (UBX)</string>
     <string name="strfmt_cres">Hemisphere</string>
     <string name="strfmt_stq">SkyTraq S1315F</string>
     <string name="strfmt_javad">JAVAD GRIL/GREIS</string>
@@ -653,84 +650,116 @@
     <string name="solopt_output_testmode_title">Enable test mode</string>
     <string name="solopt_output_testmode_summary">If this is enabled and Rover/Base/Correction are off, it runs in a special test mode with positions coming from internal GPS. Obviously no algorithm from RTKLIB can work</string>
 
-    <!-- Input streams settings -->
-	<string name="streams_settings_type_title">Type</string>
-    <string name="streams_settings_format_title">Format</string>
-    <string name="streams_settings_button_title">Stream settings&#8230;</string>
-    <string name="streams_settings_commands_at_startup_shutdown_title">Commands at startup/shutdown&#8230;</string>
-    <string name="streams_settings_base_station_position_title">Base station position</string>
-    <string name="streams_settings_rover_position_title">Rover position</string>
-    <string name="input_streams_settings_enable_rover_title">Enable rover</string>
-    <string name="input_streams_settings_enable_base_title">Enable base</string>
-    <string name="input_streams_settings_enable_correction_title">Enable correction</string>
-    <string name="input_streams_settings_rover_tab_title">Input Rover</string>
-    <string name="input_streams_settings_base_tab_title">Input Base</string>
-    <string name="input_streams_settings_correction_tab_title">Input Correction</string>
-    <string name="input_streams_settings_receiver_option_title">Receiver option</string>
-    <string name="input_streams_settings_transmit_gpgga_to_base_title">Transmit GPGGA to Base Station</string>
-    <string name="input_streams_settings_transmit_gpgga_lat_title">Latitude</string>
-    <string name="input_streams_settings_transmit_gpgga_lon_title">Longitude</string>
-    <string name="input_streams_setting_antenna_title">Antenna</string>
-    <string name="input_streams_setting_antenna_summary">Antenna official IGS name (for phase center variation)</string>
+    <!-- Output and log streams -->
+    <string name="stream_state_recording">recording</string>
+    <string name="streams_input_off">nothing to log, this input is off</string>
+    <string name="streams_filename">File name</string>
+    <string name="streams_filename_info" formatted="false">Date and time in the name: %Y year, %m month, %d day, %h hour, %M minutes, %S seconds</string>
+    <string name="streams_folder">Folder</string>
+    <string name="output_streams_destination">Destination</string>
+    <string name="output_streams_type">Send to</string>
+    <string name="output_streams_format">Position format</string>
+    <string name="output_streams_solution1">Solution 1</string>
+    <string name="output_streams_solution1_info">Computed positions to a file or another device</string>
+    <string name="output_streams_solution1_enable">Save solution 1</string>
+    <string name="output_streams_solution2">Solution 2</string>
+    <string name="output_streams_solution2_info">A second copy, for example in another format</string>
+    <string name="output_streams_solution2_enable">Save solution 2</string>
+    <string name="output_streams_gpx">GPX trace</string>
+    <string name="output_streams_gpx_info">Track for maps and navigation programs</string>
+    <string name="output_streams_gpx_enable">Save GPX trace</string>
+    <string name="output_streams_gpx_folder">In the folder of each session, written when the server stops</string>
+    <string name="output_streams_gpx_error">The GPX trace could not be saved: %1$s</string>
+    <string name="log_streams_receiver">Receiver log</string>
+    <string name="log_streams_receiver_info">Raw receiver data for post-processing</string>
+    <string name="log_streams_receiver_enable">Log the receiver</string>
+    <string name="log_streams_base">Base station log</string>
+    <string name="log_streams_base_info">Raw base data for post-processing</string>
+    <string name="log_streams_base_enable">Log the base station</string>
+    <string name="log_streams_corrections">Corrections log</string>
+    <string name="log_streams_corrections_info">Received orbits and clocks</string>
+    <string name="log_streams_corrections_enable">Log the corrections</string>
 
-	<string-array name="input_streams_settings_transmit_gpgga_entries">
-        <item>OFF</item>
-        <item>Latitude/Longitude</item>
-        <item>Single solution</item>
+    <!-- Input streams -->
+    <string name="input_streams_receiver">Receiver</string>
+    <string name="input_streams_receiver_info">The GNSS receiver whose position is measured</string>
+    <string name="input_streams_receiver_enable">Use receiver</string>
+    <string name="input_streams_base">Base station</string>
+    <string name="input_streams_base_info">Reference data for centimeter accuracy</string>
+    <string name="input_streams_base_enable">Use base station</string>
+    <string name="input_streams_corrections">Corrections</string>
+    <string name="input_streams_corrections_info">Precise orbits and clocks, optional</string>
+    <string name="input_streams_corrections_enable">Use corrections</string>
+    <string name="streams_not_used">not used</string>
+    <string name="streams_not_set">Not set</string>
+    <string name="input_streams_connection">Connection</string>
+    <string name="input_streams_type">Connection type</string>
+    <string name="input_streams_format">Data format</string>
+    <string name="input_streams_position_title">Position sent to the base</string>
+    <string name="input_streams_position_info">Some services choose the nearest station by your position and send nothing without it.</string>
+    <string name="input_streams_position_source">Position</string>
+    <string-array name="input_streams_position_entries">
+        <item>Do not send</item>
+        <item>Entered coordinates</item>
+        <item>Current position (recommended)</item>
     </string-array>
-    <string-array name="input_streams_settings_transmit_gpgga_vaues">
+    <string-array name="input_streams_position_values" translatable="false">
         <item>0</item>
         <item>1</item>
         <item>2</item>
     </string-array>
+    <string name="input_streams_latitude">Latitude, degrees</string>
+    <string name="input_streams_longitude">Longitude, degrees</string>
+    <string name="streams_wrong_number">Enter a number from %1$s to %2$s</string>
+    <string name="input_streams_commands_group">Receiver setup</string>
+    <string name="input_streams_advanced">Advanced</string>
+    <string name="input_streams_advanced_show">Show advanced settings</string>
+    <string name="input_streams_advanced_hide">Hide advanced settings</string>
+    <string name="input_streams_antenna">Antenna</string>
+    <string name="input_streams_antenna_info">IGS antenna name</string>
+    <string name="input_streams_antenna_from_base">Sent by the base</string>
+    <string name="input_streams_receiver_option">Receiver options</string>
+    <string name="input_streams_fixed_position">Known position</string>
+    <string name="streams_restart_info">The changes apply after a server restart.</string>
+    <string name="streams_restart">Restart</string>
+    <string name="commands_title">Commands to the receiver</string>
+    <string name="commands_none">None</string>
+    <string name="commands_custom">Custom</string>
+    <string name="commands_edit">Edit\u2026</string>
+    <string name="commands_c099_gps_glo_gal">C099-F9P Bluetooth: GPS + GLONASS + Galileo</string>
+    <string name="commands_c099_gps_glo">C099-F9P Bluetooth: GPS + GLONASS</string>
+    <string name="commands_c099_all">C099-F9P Bluetooth: all constellations (may overload the link)</string>
+
+    <!-- Input streams settings -->
+
 
 
     <!-- Output stream settings -->
-    <string name="output_streams_settings_enable_solution1_title">Enable Solution 1</string>
-    <string name="output_streams_settings_enable_solution2_title">Enable Solution 2</string>
-    <string name="output_streams_settings_enable_gpxtrace_title">Enable GPX Trace</string>
-    <string name="output_streams_settings_solution1_tab_title">Solution 1</string>
-    <string name="output_streams_settings_solution2_tab_title">Solution 2</string>
-    <string name="output_streams_settings_gpxtrace_tab_title">GPX Trace</string>
 
 
     <!-- Log stream settings -->
-    <string name="log_streams_settings_enable_rover_title">Log rover</string>
-    <string name="log_streams_settings_enable_base_title">Log base </string>
-    <string name="log_streams_settings_enable_correction_title">Log correction</string>
-    <string name="log_stream_settings_rover_tab_title">Log Rover</string>
-    <string name="log_stream_settings_base_tab_title">Log Base</string>
-    <string name="log_stream_settings_correction_tab_title">Log Correction</string>
 
     <!-- NTRIP client stream preferences -->
-    <string name="ntrip_client_dialog_title">NTRIP client settings</string>
     <string name="ntrip_client_host_title">Host</string>
     <string name="ntrip_client_port_title">Port</string>
     <string name="ntrip_client_mountpoint_title">NTRIP Mountpoint</string>
     <string name="ntrip_client_user_title">NTRIP user</string>
     <string name="ntrip_client_password_title">NTRIP password</string>
-    <string name="ntrip_server_dialog_title">NTRIP server settings</string>
-    <string name="file_filename_title">Filename</string>
-    <string name="file_filename_summary">can included %Y (year) %m (month) %d (day) %h (hour) %M (minutes) %S (seconds) for dynamic naming</string>
     <string name="file_syncdropbox_title">Sync to Dropbox</string>
     <string name="file_syncdropbox_summary">Needs an absolute file names (ie: not containing %Y %m …), the file on Dropbox will be renamed according to the starting date</string>
     <string name="file_zipbeforesync_title">Zip before syncing</string>
     <string name="file_zipbeforesync_summary">Compress this file before sending to Dropbox</string>
     <!-- TCP client stream preferences -->
-	<string name="tcp_client_dialog_title">TCP client settings</string>
     <string name="tcp_client_host_title">Host</string>
     <string name="tcp_client_port_title">Port</string>
 
     <!-- UDP client stream preferences -->
-    <string name="udp_client_dialog_title">UDP client settings</string>
     <string name="udp_client_host_title">Host</string>
     <string name="udp_client_port_title">Port</string>
 
     <!-- File stream preferences -->
-    <string name="file_dialog_title">File settings</string>
 
     <!-- Bluetooth stream preferences -->
-    <string name="bluetooth_dialog_title">Bluetooth receiver settings</string>
     <string name="bluetooth_device_not_selected">device not selected</string>
     <string name="bluetooth_disabled_summary">Turn on Bluetooth and select the receiver</string>
     <string name="bluetooth_device_address_title">Bluetooth device</string>
@@ -741,7 +770,6 @@
     <string name="bluetooth_connection_lost">Bluetooth connection lost</string>
 
     <!-- MobileMapper stream preferences -->
-    <string name="mobilemapper_dialog_title">MobileMapper 50 internal settings</string>
     <string name="mobilemapper_autocapture_title">Auto U-Blox Capture</string>
     <string name="stream_mobilemapper_force_coldstart_title">Force cold start</string>
     <string name="stream_mobilemapper_enable_native_sbas_title">Enable native SBAS</string>
@@ -773,7 +801,6 @@
 	<string name="usb_connected">USB connected</string>
     <string name="usb_connection_lost">USB connection lost</string>
 
-    <string name="usb_dialog_title">USB receiver settings</string>
     <string name="usb_device_baudrate_title">Baudrate</string>
 	<string-array name="usb_device_baudrate_entries">
 			<item>300</item>

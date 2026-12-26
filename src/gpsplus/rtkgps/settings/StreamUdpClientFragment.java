@@ -2,29 +2,16 @@ package gpsplus.rtkgps.settings;
 
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.os.Bundle;
-import android.preference.EditTextPreference;
-import android.preference.PreferenceFragment;
-import android.util.Log;
 
 import javax.annotation.Nonnull;
 
-import gpsplus.rtkgps.BuildConfig;
-import gpsplus.rtkgps.R;
 import gpsplus.rtklib.RtkServerSettings.TransportSettings;
 import gpsplus.rtklib.constants.StreamType;
 
-
-public class StreamUdpClientFragment extends PreferenceFragment {
-
-    private static final boolean DBG = BuildConfig.DEBUG & true;
+public class StreamUdpClientFragment {
 
     private static final String KEY_HOST = "stream_udp_client_host";
     private static final String KEY_PORT = "stream_udp_client_port";
-
-    private final PreferenceChangeListener mPreferenceChangeListener;
-
-    private String mSharedPrefsName;
 
     public static final class Value implements TransportSettings, Cloneable {
         private String host;
@@ -82,36 +69,6 @@ public class StreamUdpClientFragment extends PreferenceFragment {
         }
     }
 
-    public StreamUdpClientFragment() {
-        super();
-        mPreferenceChangeListener = new PreferenceChangeListener();
-        mSharedPrefsName = StreamNtripClientFragment.class.getSimpleName();
-    }
-
-    @Override
-    public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        final Bundle arguments;
-
-        arguments = getArguments();
-        if (arguments == null || !arguments.containsKey(StreamDialogActivity.ARG_SHARED_PREFS_NAME)) {
-            throw new IllegalArgumentException("ARG_SHARED_PREFFS_NAME argument not defined");
-        }
-
-        mSharedPrefsName = arguments.getString(StreamDialogActivity.ARG_SHARED_PREFS_NAME);
-
-        if (DBG) Log.v(mSharedPrefsName, "onCreate()");
-
-        getPreferenceManager().setSharedPreferencesName(mSharedPrefsName);
-
-        initPreferenceScreen();
-    }
-
-    protected void initPreferenceScreen() {
-        if (DBG) Log.v(mSharedPrefsName, "initPreferenceScreen()");
-        addPreferencesFromResource(R.xml.stream_udp_client_settings);
-    }
-
     public static void setDefaultValue(Context ctx, String sharedPrefsName, Value value) {
         final SharedPreferences prefs;
         prefs = ctx.getSharedPreferences(sharedPrefsName, Context.MODE_PRIVATE);
@@ -121,39 +78,6 @@ public class StreamUdpClientFragment extends PreferenceFragment {
             .putString(KEY_PORT, String.valueOf(value.port))
             .apply();
     }
-
-    @Override
-    public void onResume() {
-        super.onResume();
-        if (DBG) Log.v(mSharedPrefsName, "onResume()");
-        reloadSummaries();
-        getPreferenceManager().getSharedPreferences().registerOnSharedPreferenceChangeListener(mPreferenceChangeListener);
-    }
-
-    @Override
-    public void onPause() {
-        if (DBG) Log.v(mSharedPrefsName, "onPause()");
-        getPreferenceManager().getSharedPreferences().unregisterOnSharedPreferenceChangeListener(mPreferenceChangeListener);
-        super.onPause();
-    }
-
-    void reloadSummaries() {
-        EditTextPreference etp;
-
-        etp = (EditTextPreference) findPreference(KEY_HOST);
-        etp.setSummary(etp.getText());
-
-        etp = (EditTextPreference) findPreference(KEY_PORT);
-        etp.setSummary(etp.getText());
-    }
-
-    private class PreferenceChangeListener implements SharedPreferences.OnSharedPreferenceChangeListener {
-        @Override
-        public void onSharedPreferenceChanged(
-                SharedPreferences sharedPreferences, String key) {
-            reloadSummaries();
-        }
-    };
 
     public static Value readSettings(SharedPreferences prefs) {
         return new Value()
@@ -165,6 +89,5 @@ public class StreamUdpClientFragment extends PreferenceFragment {
     public static String readSummary(SharedPreferences prefs) {
         return "udp:" + readSettings(prefs).getPath();
     }
-
 
 }

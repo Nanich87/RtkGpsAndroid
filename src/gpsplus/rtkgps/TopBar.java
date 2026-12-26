@@ -9,14 +9,12 @@ import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.LayerDrawable;
 import android.os.Handler;
 import android.os.Looper;
-import android.os.SystemClock;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 
 import gpsplus.rtkgps.view.SolutionView;
 import gpsplus.rtklib.RtkControlResult;
-import gpsplus.rtklib.RtkServerObservationStatus;
 import gpsplus.rtklib.RtkServerStreamStatus;
 import gpsplus.rtklib.constants.SolutionStatus;
 
@@ -27,35 +25,9 @@ class TopBar {
 
     private static final int UPDATE_PERIOD_MS = 500;
 
-    /** A connected stream without new observations for this long has a problem */
-    private static final int DATA_TIMEOUT_MS = 15000;
-
-    private static final int COLOR_OK = Color.rgb(0x00, 0xc8, 0x53);
-    private static final int COLOR_WAIT = Color.rgb(0xff, 0x98, 0x00);
-    private static final int COLOR_ERROR = Color.rgb(0xf4, 0x43, 0x36);
-    private static final int COLOR_OFF = Color.rgb(0x75, 0x75, 0x75);
-
     interface ServiceProvider {
         /** @return null if the service is not bound */
         RtkNaviService getRtkService();
-    }
-
-    /** Remembers when the last new observations arrived */
-    private static class DataWatch {
-        private final RtkServerObservationStatus mObservations = new RtkServerObservationStatus();
-        private long mLastTime;
-        private long mLastChange = -DATA_TIMEOUT_MS;
-
-        boolean isReceiving() {
-            final long now = SystemClock.elapsedRealtime();
-            if (mObservations.getNumSatellites() == 0) return false;
-            final long time = mObservations.getTime().getGpsTimeMillis();
-            if (time != mLastTime) {
-                mLastTime = time;
-                mLastChange = now;
-            }
-            return now - mLastChange < DATA_TIMEOUT_MS;
-        }
     }
 
     private final Activity mActivity;
@@ -64,10 +36,8 @@ class TopBar {
     private final GradientDrawable mRoverDot, mBaseDot;
     private final ColorDrawable mLine;
 
-    private final RtkServerStreamStatus mStreams = new RtkServerStreamStatus();
+    private final StreamMonitor mMonitor = new StreamMonitor();
     private final RtkControlResult mResult = new RtkControlResult();
-    private final DataWatch mRover = new DataWatch(), mBase = new DataWatch();
-    private boolean mRoverReceiving, mBaseReceiving;
 
     private final Handler mHandler = new Handler(Looper.getMainLooper());
     private final Runnable mUpdate = new Runnable() {
@@ -123,20 +93,11 @@ class TopBar {
         final RtkNaviService service = mServiceProvider.getRtkService();
         final boolean started = service != null && service.isServiceStarted();
 
-        if (started) {
-            service.getStreamStatus(mStreams);
-            service.getRtkStatus(mResult);
-            service.getRoverObservationStatus(mRover.mObservations);
-            service.getBaseObservationStatus(mBase.mObservations);
-            mRoverReceiving = mRover.isReceiving();
-            mBaseReceiving = mBase.isReceiving();
-        }else {
-            mStreams.clear();
-            mRoverReceiving = mBaseReceiving = false;
-        }
+        mMonitor.update(service);
+        if (started) service.getRtkStatus(mResult);
 
-        mRoverDot.setColor(getStateColor(mStreams.getInputRoverStatus(), mRoverReceiving));
-        mBaseDot.setColor(getStateColor(mStreams.getInputBaseStatus(), mBaseReceiving));
+        mRoverDot.setColor(mMonitor.getColor(StreamMonitor.ROVER));
+        mBaseDot.setColor(mMonitor.getColor(StreamMonitor.BASE));
         updateStatus(started);
     }
 
@@ -181,24 +142,19 @@ class TopBar {
                 (Color.blue(color) + 255) / 2);
     }
 
-    private static int getStateColor(int state, boolean receiving) {
-        if (state == RtkServerStreamStatus.STATE_ERROR) return COLOR_ERROR;
-        if (state == RtkServerStreamStatus.STATE_CLOSE) return COLOR_OFF;
-        return receiving && state >= RtkServerStreamStatus.STATE_CONNECT ? COLOR_OK : COLOR_WAIT;
-    }
-
     private void showStreams() {
+        final RtkServerStreamStatus streams = mMonitor.getStreams();
         final StringBuilder sb = new StringBuilder();
-        appendStream(sb, R.string.top_bar_rover, getInputText(mStreams.getInputRoverStatus(), mRoverReceiving));
-        appendStream(sb, R.string.top_bar_base, getInputText(mStreams.getInputBaseStatus(), mBaseReceiving));
-        appendStream(sb, R.string.top_bar_correction, getStateText(mStreams.getInputCorrectionStatus()));
-        appendStream(sb, R.string.top_bar_solution1, getStateText(mStreams.getOutputSolution1Status()));
-        appendStream(sb, R.string.top_bar_solution2, getStateText(mStreams.getOutputSolution2Status()));
-        appendStream(sb, R.string.top_bar_log_rover, getStateText(mStreams.getLogRoverStatus()));
-        appendStream(sb, R.string.top_bar_log_base, getStateText(mStreams.getLogBaseStatus()));
-        appendStream(sb, R.string.top_bar_log_correction, getStateText(mStreams.getLogCorrectionStatus()));
-        if (mStreams.mMsg != null && !mStreams.mMsg.trim().isEmpty()) {
-            sb.append('\n').append(mStreams.mMsg.trim());
+        appendStream(sb, R.string.top_bar_rover, mMonitor.getTextResId(StreamMonitor.ROVER));
+        appendStream(sb, R.string.top_bar_base, mMonitor.getTextResId(StreamMonitor.BASE));
+        appendStream(sb, R.string.top_bar_correction, mMonitor.getTextResId(StreamMonitor.CORRECTION));
+        appendStream(sb, R.string.top_bar_solution1, StreamMonitor.getStateText(streams.getOutputSolution1Status()));
+        appendStream(sb, R.string.top_bar_solution2, StreamMonitor.getStateText(streams.getOutputSolution2Status()));
+        appendStream(sb, R.string.top_bar_log_rover, StreamMonitor.getStateText(streams.getLogRoverStatus()));
+        appendStream(sb, R.string.top_bar_log_base, StreamMonitor.getStateText(streams.getLogBaseStatus()));
+        appendStream(sb, R.string.top_bar_log_correction, StreamMonitor.getStateText(streams.getLogCorrectionStatus()));
+        if (streams.mMsg != null && !streams.mMsg.trim().isEmpty()) {
+            sb.append('\n').append(streams.mMsg.trim());
         }
         new AlertDialog.Builder(mActivity)
             .setTitle(R.string.top_bar_streams_title)
@@ -210,19 +166,5 @@ class TopBar {
     private void appendStream(StringBuilder sb, int nameId, int stateId) {
         sb.append(mActivity.getString(nameId)).append(": ")
             .append(mActivity.getString(stateId)).append('\n');
-    }
-
-    private static int getInputText(int state, boolean receiving) {
-        if (state < RtkServerStreamStatus.STATE_CONNECT) return getStateText(state);
-        return receiving ? R.string.stream_state_receiving : R.string.stream_state_no_data;
-    }
-
-    private static int getStateText(int state) {
-        switch (state) {
-        case RtkServerStreamStatus.STATE_ERROR: return R.string.stream_state_error;
-        case RtkServerStreamStatus.STATE_CLOSE: return R.string.stream_state_off;
-        case RtkServerStreamStatus.STATE_WAIT: return R.string.stream_state_connecting;
-        default: return R.string.stream_state_connected;
-        }
     }
 }

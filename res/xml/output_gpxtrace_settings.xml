@@ -1,14 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android" >
-    
+
     <SwitchPreference
         android:key="enable"
-        android:title="@string/output_streams_settings_enable_gpxtrace_title" />
-    
-    <EditTextPreference
-        android:key="gpxtrace_file_filename"
-        android:title="@string/file_filename_title"
-        android:defaultValue="gpxtrace.gpx"
+        android:title="@string/output_streams_gpx_enable" />
+
+    <PreferenceCategory
         android:dependency="enable"
-        />
+        android:title="@string/output_streams_destination" >
+
+        <EditTextPreference
+            android:key="gpxtrace_file_filename"
+            android:title="@string/streams_filename" />
+
+        <Preference
+            android:persistent="false"
+            android:selectable="false"
+            android:summary="@string/output_streams_gpx_folder"
+            android:title="@string/streams_folder" />
+    </PreferenceCategory>
 </PreferenceScreen>

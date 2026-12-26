@@ -1,12 +1,8 @@
 package gpsplus.rtkgps.settings;
 
 import android.content.Context;
-import android.util.Log;
 
-import gpsplus.rtkgps.BuildConfig;
 import gpsplus.rtkgps.R;
-import gpsplus.rtkgps.settings.widget.StreamFormatPreference;
-import gpsplus.rtkgps.settings.widget.StreamTypePreference;
 import gpsplus.rtklib.RtkServerSettings.InputStream;
 import gpsplus.rtklib.constants.StreamFormat;
 import gpsplus.rtklib.constants.StreamType;
@@ -15,9 +11,6 @@ import javax.annotation.Nonnull;
 
 
 public class InputCorrectionFragment extends InputRoverFragment {
-
-    private static final boolean DBG = BuildConfig.DEBUG & true;
-    static final String TAG = InputBaseFragment.class.getSimpleName();
 
     public static final String SHARED_PREFS_NAME = "InputCorrection";
 
@@ -45,8 +38,6 @@ public class InputCorrectionFragment extends InputRoverFragment {
         StreamFormat.SP3
     };
 
-    private static final StreamFormat DEFAULT_STREAM_FORMAT = StreamFormat.RTCM3;
-
     private static final SettingsHelper.InputStreamDefaults DEFAULTS = new SettingsHelper.InputStreamDefaults();
 
     static {
@@ -59,10 +50,6 @@ public class InputCorrectionFragment extends InputRoverFragment {
     }
 
 
-    public InputCorrectionFragment() {
-        super();
-    }
-
     @Override
     protected String getSharedPreferenceName() {
         return SHARED_PREFS_NAME;
@@ -70,23 +57,19 @@ public class InputCorrectionFragment extends InputRoverFragment {
 
     @Override
     protected void initPreferenceScreen() {
-        final StreamTypePreference typePref;
-        final StreamFormatPreference formatPref;
+        initConnection(R.string.input_streams_corrections_enable, CORRECTION_STREAM_TYPES,
+                DEFAULT_STREAM_TYPE, CORRECTION_STREAM_FORMATS);
+        removePreference(KEY_POSITION_TO_BASE);
+    }
 
-        if (DBG) Log.v(getSharedPreferenceName(), "initPreferenceScreen()");
+    @Override
+    protected boolean isCommandsMain() {
+        return false;
+    }
 
-        addPreferencesFromResource(R.xml.input_stream_settings_correction);
-
-        findPreference(KEY_ENABLE).setTitle(R.string.input_streams_settings_enable_correction_title);
-
-        typePref = (StreamTypePreference)findPreference(KEY_TYPE);
-        typePref.setTitle(R.string.input_streams_settings_correction_tab_title);
-        typePref.setValues(CORRECTION_STREAM_TYPES);
-        typePref.setDefaultValue(DEFAULT_STREAM_TYPE);
-
-        formatPref = (StreamFormatPreference)findPreference(KEY_FORMAT);
-        formatPref.setValues(CORRECTION_STREAM_FORMATS);
-        formatPref.setDefaultValue(DEFAULT_STREAM_FORMAT);
+    @Override
+    protected boolean hasStation() {
+        return false;
     }
 
     @Nonnull

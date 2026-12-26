@@ -1,58 +1,51 @@
 package gpsplus.rtkgps.settings;
 
 import android.content.Context;
-import android.os.Bundle;
-import android.preference.Preference;
-import android.preference.Preference.OnPreferenceChangeListener;
-import android.preference.PreferenceFragment;
+import android.content.SharedPreferences;
+import android.preference.EditTextPreference;
+import android.text.TextUtils;
 
-//import com.dropbox.sync.android.DbxAccountManager;
-
-import gpsplus.rtkgps.MainActivity;
 import gpsplus.rtkgps.R;
 
+import javax.annotation.Nonnull;
 
-public class OutputGPXTraceFragment extends PreferenceFragment {
+public class OutputGPXTraceFragment extends StreamFragment {
 
     public static final String SHARED_PREFS_NAME = "OutputGPXTrace";
-    @SuppressWarnings("unused")
-    private static final String XML = "output_gpxtrace_settings.xml";
-  //  public static final String KEY_SYNCDROPBOX = "syncdropbox";
     public static final String KEY_ENABLE = "enable";
-    public static final String KEY_FILENAME = "gpxtrace_file_filename";
+    private static final String KEY_FILENAME = "gpxtrace_file_filename";
+    private static final String DEFAULT_FILENAME = "gpxtrace.gpx";
 
     @Override
-    public void onCreate(Bundle savedInstanceState) {
-        // TODO Auto-generated method stub
-        super.onCreate(savedInstanceState);
-        getPreferenceManager().setSharedPreferencesName(SHARED_PREFS_NAME);
+    protected String getSharedPreferenceName() {
+        return SHARED_PREFS_NAME;
+    }
+
+    @Override
+    protected void initPreferenceScreen() {
         addPreferencesFromResource(R.xml.output_gpxtrace_settings);
-/*
-     // Setup on change listener for checkbox - to track when user turns if off
-        super.findPreference(KEY_SYNCDROPBOX)
-        .setOnPreferenceChangeListener( new OnPreferenceChangeListener(){
-                                        @Override
-                                        public boolean onPreferenceChange(Preference pref, Object val) {
-                                            Boolean checkBoxVal = (Boolean) val;
-                                            if(checkBoxVal.booleanValue()==true) {
-                                                // User just turned on checkbox - checks if dropbox is linked
-                                                DbxAccountManager mDbxAcctMgr;
-                                                mDbxAcctMgr = DbxAccountManager.getInstance(getApplicationContext(),
-                                                                                            MainActivity.APP_KEY, MainActivity.APP_SECRET);
-                                                if (!mDbxAcctMgr.hasLinkedAccount())
-                                                {
-                                                    mDbxAcctMgr.startLink(getActivity(), MainActivity.REQUEST_LINK_TO_DBX);
-                                                }
-                                            }
-                                            return true; // Finally, let the checkbox value go through to update itself
-                                        }
-                                    }); // end of checkbox listener
- */
     }
 
-    public Context getApplicationContext() {
-        // return application context
-        return this.getActivity().getApplicationContext();
+    @Override
+    protected void refresh() {
+        super.refresh();
+        showText((EditTextPreference)findPreference(KEY_FILENAME));
     }
 
+    public static void setDefaultValues(Context ctx, boolean force) {
+        final SharedPreferences prefs = ctx.getSharedPreferences(SHARED_PREFS_NAME, Context.MODE_PRIVATE);
+        if (force || !prefs.contains(KEY_FILENAME)) {
+            prefs.edit().putString(KEY_FILENAME, DEFAULT_FILENAME).apply();
+        }
+    }
+
+    @Nonnull
+    public static String readFilename(SharedPreferences prefs) {
+        final String name = prefs.getString(KEY_FILENAME, "").trim();
+        return TextUtils.isEmpty(name) ? DEFAULT_FILENAME : name;
+    }
+
+    static String readSummary(SharedPreferences prefs) {
+        return "file://" + readFilename(prefs);
+    }
 }

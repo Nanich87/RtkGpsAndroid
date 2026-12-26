@@ -51,15 +51,11 @@
 		</activity>
 
         <activity
-            android:name=".settings.StreamSettingsActivity"
-            android:label="@string/title_activity_input_stream_settings"
-            android:parentActivityName="gpsplus.rtkgps.MainActivity" >
-        </activity>
-        
+            android:name=".settings.StreamsActivity"
+            android:parentActivityName="gpsplus.rtkgps.MainActivity" />
         <activity
-            android:name=".settings.StreamDialogActivity"
-            android:theme="@android:style/Theme.Holo.Dialog.MinWidth" />
-        
+            android:name=".settings.StreamDetailActivity"
+            android:parentActivityName="gpsplus.rtkgps.settings.StreamsActivity" />
         <activity
             android:name=".settings.StartupShutdownSettingsActivity"
             android:theme="@android:style/Theme.Holo.Dialog"  />

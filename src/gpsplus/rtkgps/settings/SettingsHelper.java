@@ -22,6 +22,9 @@ import gpsplus.rtklib.constants.TroposphereOption;
 
 import java.util.Arrays;
 
+import java.util.Map;
+import java.util.TreeMap;
+
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
@@ -176,6 +179,7 @@ public class SettingsHelper {
         InputCorrectionFragment.setDefaultValues(ctx, force);
         OutputSolution1Fragment.setDefaultValues(ctx, force);
         OutputSolution2Fragment.setDefaultValues(ctx, force);
+        OutputGPXTraceFragment.setDefaultValues(ctx, force);
         LogRoverFragment.setDefaultValues(ctx, force);
         LogBaseFragment.setDefaultValues(ctx, force);
         LogCorrectionFragment.setDefaultValues(ctx, force);
@@ -406,25 +410,24 @@ public class SettingsHelper {
         return settings;
     }
 
+    /**
+     * @return the settings of the enabled streams as text, to find out if
+     * they were changed. Contains passwords, must not be logged
+     */
     @Nonnull
-    static String readInputStreamSumary(Resources resources, SharedPreferences prefs) {
-        StreamType type;
-        type = StreamType.valueOf(prefs.getString(InputRoverFragment.KEY_TYPE, StreamType.NONE.name()));
-        return readStreamSummary(resources,type, prefs);
-    }
-
-    @Nonnull
-    static String readOutputStreamSumary(Resources resources, SharedPreferences prefs) {
-        StreamType type;
-        type = StreamType.valueOf(prefs.getString(OutputSolution1Fragment.KEY_TYPE, StreamType.NONE.name()));
-        return readStreamSummary(resources, type, prefs);
-    }
-
-    @Nonnull
-    static String readLogStreamSumary(Resources resources, SharedPreferences prefs) {
-        StreamType type;
-        type = StreamType.valueOf(prefs.getString(LogRoverFragment.KEY_TYPE, StreamType.NONE.name()));
-        return readStreamSummary(resources, type, prefs);
+    public static String readStreamsState(Context ctx) {
+        final StringBuilder sb = new StringBuilder();
+        for (Stream stream: Stream.values()) {
+            final SharedPreferences prefs = stream.getPrefs(ctx);
+            sb.append(stream.prefsName).append('\n');
+            if (!stream.isEnabled(ctx)) continue;
+            for (Map.Entry<String, ?> e: new TreeMap<String, Object>(prefs.getAll()).entrySet()) {
+                // The settings screen saves empty defaults
+                if (e.getValue() == null || "".equals(e.getValue())) continue;
+                sb.append(e.getKey()).append('=').append(e.getValue()).append('\n');
+            }
+        }
+        return sb.toString();
     }
 
     @Nonnull

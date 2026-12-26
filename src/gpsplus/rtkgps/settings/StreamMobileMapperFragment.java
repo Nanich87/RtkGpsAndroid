@@ -2,19 +2,14 @@ package gpsplus.rtkgps.settings;
 
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.os.Bundle;
-import android.preference.PreferenceFragment;
-import android.util.Log;
 
 import javax.annotation.Nonnull;
 
-import gpsplus.rtkgps.BuildConfig;
 import gpsplus.rtkgps.MainActivity;
-import gpsplus.rtkgps.R;
 import gpsplus.rtklib.RtkServerSettings.TransportSettings;
 import gpsplus.rtklib.constants.StreamType;
 
-public class StreamMobileMapperFragment extends PreferenceFragment {
+public class StreamMobileMapperFragment {
 
     public static final String MOBILEMAPPER_INTERNAL_SENSOR_STR = "U-Blox M8030";
     public static final String MOBILEMAPPER_INTERNAL_SENSOR_POGOPIN_PORT = "/dev/ttyHSL1";
@@ -23,10 +18,6 @@ public class StreamMobileMapperFragment extends PreferenceFragment {
     public static final String MOBILEMAPPER_FORCE_COLDSTART = "stream_mobilemapper_force_coldstart";
     public static final String MOBILEMAPPER_ENABLE_NATIVE_SBAS = "stream_mobilemapper_enable_native_sbas";
     public static final String MOBILEMAPPER_DISBALE_NMEA = "stream_mobilemapper_disable_NMEA";
-    private static final boolean DBG = BuildConfig.DEBUG & true;
-
-    private String mSharedPrefsName;
-
 
     public static final class Value implements TransportSettings {
 
@@ -56,7 +47,6 @@ public class StreamMobileMapperFragment extends PreferenceFragment {
             mPath = MainActivity.getLocalSocketPath(context,
                     mobileMapperLocalSocketName(sharedPrefsName)).getAbsolutePath();
         }
-
 
         @Nonnull
         public static String mobileMapperLocalSocketName(String stream) {
@@ -114,37 +104,6 @@ public class StreamMobileMapperFragment extends PreferenceFragment {
             v.setDisableNMEA(mDisableNMEA);
             return v;
         }
-    }
-
-    public StreamMobileMapperFragment() {
-        super();
-        mSharedPrefsName = StreamMobileMapperFragment.class.getSimpleName();
-    }
-
-    @Override
-    public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        final Bundle arguments;
-
-        arguments = getArguments();
-        if (arguments == null || !arguments.containsKey(StreamDialogActivity.ARG_SHARED_PREFS_NAME)) {
-            throw new IllegalArgumentException("ARG_SHARED_PREFFS_NAME argument not defined");
-        }
-
-        mSharedPrefsName = arguments.getString(StreamDialogActivity.ARG_SHARED_PREFS_NAME);
-
-        if (DBG) Log.v(mSharedPrefsName, "onCreate()");
-
-        getPreferenceManager().setSharedPreferencesName(mSharedPrefsName);
-
-        initPreferenceScreen();
-    }
-
-
-
-    protected void initPreferenceScreen() {
-        if (DBG) Log.v(mSharedPrefsName, "initPreferenceScreen()");
-        addPreferencesFromResource(R.xml.stream_mobilemapper_settings);
     }
 
     public static void setDefaultValue(Context ctx, String sharedPrefsName, Value value) {

@@ -2,21 +2,14 @@ package gpsplus.rtkgps.settings;
 
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
-import android.content.BroadcastReceiver;
 import android.content.Context;
-import android.content.Intent;
-import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.res.Resources;
-import android.os.Bundle;
 import android.preference.ListPreference;
 import android.preference.Preference;
 import android.preference.Preference.OnPreferenceChangeListener;
-import android.preference.PreferenceFragment;
 import android.text.TextUtils;
-import android.util.Log;
 
-import gpsplus.rtkgps.BuildConfig;
 import gpsplus.rtkgps.MainActivity;
 import gpsplus.rtkgps.R;
 import gpsplus.rtklib.RtkServerSettings.TransportSettings;
@@ -31,16 +24,10 @@ import java.util.Set;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
-public class StreamBluetoothFragment extends PreferenceFragment {
+public class StreamBluetoothFragment {
 
-    private static final boolean DBG = BuildConfig.DEBUG & true;
-
-    private static final String KEY_DEVICE_ADDRESS = "stream_bluetooth_address";
+    static final String KEY_DEVICE_ADDRESS = "stream_bluetooth_address";
     private static final String KEY_DEVICE_NAME = "stream_bluetooth_name";
-
-    private String mSharedPrefsName;
-
-    private BluetoothAdapter mBluetoothAdapter;
 
     public static final class Value implements TransportSettings {
 
@@ -107,79 +94,18 @@ public class StreamBluetoothFragment extends PreferenceFragment {
         }
     }
 
-    public StreamBluetoothFragment() {
-        super();
-        mSharedPrefsName = StreamBluetoothFragment.class.getSimpleName();
-    }
-
-    @Override
-    public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        final Bundle arguments;
-
-        if (DBG) Log.v(mSharedPrefsName, "onCreate()");
-
-        arguments = getArguments();
-        if (arguments == null || !arguments.containsKey(StreamDialogActivity.ARG_SHARED_PREFS_NAME)) {
-            throw new IllegalArgumentException("ARG_SHARED_PREFFS_NAME argument not defined");
-        }
-
-        mSharedPrefsName = arguments.getString(StreamDialogActivity.ARG_SHARED_PREFS_NAME);
-
-        mBluetoothAdapter = BluetoothAdapter.getDefaultAdapter();
-
-        getPreferenceManager().setSharedPreferencesName(mSharedPrefsName);
-
-        initPreferenceScreen();
-
-        if (savedInstanceState == null) {
-            askToTurnOnBluetooth();
-        }
-    }
-
-    @Override
-    public void onResume() {
-        super.onResume();
-        if (DBG) Log.v(mSharedPrefsName, "onResume()");
-        reloadSummaries();
-
-        getPreferenceManager().getSharedPreferences().registerOnSharedPreferenceChangeListener(mPreferenceChangeListener);
-        getActivity().registerReceiver(mBluetoothChangeListener,
-                new IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED));
-    }
-
-    @Override
-    public void onPause() {
-        if (DBG) Log.v(mSharedPrefsName, "onPause()");
-        getActivity().unregisterReceiver(mBluetoothChangeListener);
-        getPreferenceManager().getSharedPreferences().unregisterOnSharedPreferenceChangeListener(mPreferenceChangeListener);
-        super.onPause();
-    }
-
-    private void askToTurnOnBluetooth() {
-        if (mBluetoothAdapter.isEnabled())
-            return;
-
-        final Intent i = new Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE);
-        startActivity(i);
-    }
-
-    protected void initPreferenceScreen() {
-        final ListPreference deviceSelectorPref;
-        if (DBG) Log.v(mSharedPrefsName, "initPreferenceScreen()");
-        addPreferencesFromResource(R.xml.stream_bluetooth_settings);
-
-        deviceSelectorPref = (ListPreference) findPreference(KEY_DEVICE_ADDRESS);
-        deviceSelectorPref.setOnPreferenceChangeListener(new OnPreferenceChangeListener() {
+    /** Saves the name together with the address */
+    static void initDevicePreference(ListPreference pref) {
+        pref.setOnPreferenceChangeListener(new OnPreferenceChangeListener() {
             @Override
             public boolean onPreferenceChange(Preference preference, Object newValue) {
-                String name = mBluetoothAdapter.getRemoteDevice(newValue.toString()).getName();
+                String name = BluetoothAdapter.getDefaultAdapter()
+                        .getRemoteDevice(newValue.toString()).getName();
                 if (name == null) name = newValue.toString();
-                preference.getEditor().putString(KEY_DEVICE_NAME, name).commit();
+                preference.getSharedPreferences().edit().putString(KEY_DEVICE_NAME, name).apply();
                 return true;
             }
         });
-
     }
 
     public static void setDefaultValue(Context ctx, String sharedPrefsName, Value value) {
@@ -204,16 +130,15 @@ public class StreamBluetoothFragment extends PreferenceFragment {
         }
     }
 
-    void reloadSummaries() {
-        ListPreference deviceSelectorPref;
-        Set<BluetoothDevice> pairedDevicesSet;
+    /** Fills in the paired devices */
+    static void updateDevicePreference(ListPreference deviceSelectorPref) {
+        final BluetoothAdapter adapter = BluetoothAdapter.getDefaultAdapter();
+        final Set<BluetoothDevice> pairedDevicesSet;
 
-        deviceSelectorPref = (ListPreference) findPreference(KEY_DEVICE_ADDRESS);
-
-        if (!mBluetoothAdapter.isEnabled()) {
+        if (adapter == null || !adapter.isEnabled()) {
             pairedDevicesSet = null;
         }else {
-            pairedDevicesSet = mBluetoothAdapter.getBondedDevices();
+            pairedDevicesSet = adapter.getBondedDevices();
         }
 
         if (pairedDevicesSet == null) {
@@ -221,7 +146,6 @@ public class StreamBluetoothFragment extends PreferenceFragment {
             deviceSelectorPref.setSummary(R.string.bluetooth_disabled_summary);
             return;
         }
-
 
         final List<BluetoothDevice> pairedDevices;
         final String[] entries;
@@ -251,21 +175,6 @@ public class StreamBluetoothFragment extends PreferenceFragment {
         }
     }
 
-    private SharedPreferences.OnSharedPreferenceChangeListener mPreferenceChangeListener = new SharedPreferences.OnSharedPreferenceChangeListener() {
-        @Override
-        public void onSharedPreferenceChanged(
-                SharedPreferences sharedPreferences, String key) {
-            reloadSummaries();
-        }
-    };
-
-    private final BroadcastReceiver mBluetoothChangeListener = new BroadcastReceiver() {
-        @Override
-        public void onReceive(Context context, Intent intent) {
-            reloadSummaries();
-        }
-    };
-
     @Nonnull
     public static Value readSettings(Context context, SharedPreferences prefs, String sharedPrefsName) {
         String address;
@@ -290,6 +199,5 @@ public class StreamBluetoothFragment extends PreferenceFragment {
         String name=prefs.getString(KEY_DEVICE_NAME, "");
         return getSummary(r, name);
     }
-
 
 }

@@ -1,5 +1,7 @@
 package gpsplus.rtkgps;
 
+import android.util.Log;
+
 import gpsplus.rtklib.GTime;
 
 import org.w3c.dom.Attr;
@@ -87,8 +89,10 @@ public class GPXTrace {
         mPoints = new ArrayList<GPXTrace.Point>();
     }
 
-    public void addPoint(double lat, double lon, double height, double geoidheight, GTime gpstime){
-
+    public synchronized void addPoint(double lat, double lon, double height, double geoidheight, GTime gpstime){
+        // The solution may not have changed since the last call
+        if (!mPoints.isEmpty() && mPoints.get(mPoints.size() - 1).getGpstime().getGpsTimeMillis()
+                == gpstime.getGpsTimeMillis()) return;
         mPoints.add(new Point(lat, lon, height, geoidheight, gpstime));
     }
 
@@ -110,7 +114,7 @@ public class GPXTrace {
         }
     }
 
-    public String getGPXTrace()
+    public synchronized String getGPXTrace()
     {
         DocumentBuilderFactory docFactory = DocumentBuilderFactory.newInstance();
         DocumentBuilder docBuilder;
@@ -142,14 +146,15 @@ public class GPXTrace {
                     trkPt.setAttribute("lat", Double.toString(mPoints.get(i).getLat()));
                     trkPt.setAttribute("lon", Double.toString(mPoints.get(i).getLon()));
                     Element ele = doc.createElement("ele");
-                    ele.setTextContent(Double.toString(mPoints.get(i).height));
+                    // Above the sea level, the ellipsoidal height is ele + geoidheight
+                    ele.setTextContent(Double.toString(
+                            mPoints.get(i).getHeight() - mPoints.get(i).getGeoidheight()));
                     trkPt.appendChild(ele);
                     Element time = doc.createElement("time");
                     time.setTextContent(mPoints.get(i).getGpstime().getUtcXMLTime());
                     trkPt.appendChild(time);
                     Element geoidHeight = doc.createElement("geoidheight");
-                    geoidHeight.setTextContent(Double
-                            .toString(-1 * mPoints.get(i).getGeoidheight()));
+                    geoidHeight.setTextContent(Double.toString(mPoints.get(i).getGeoidheight()));
                     trkPt.appendChild(geoidHeight);
                     trkSegElement.appendChild(trkPt);
                 }
@@ -167,22 +172,14 @@ public class GPXTrace {
         return "";
     }
 
-    public void writeFile(String szPath) {
-        try{
-        File file = new File(szPath);
-        FileOutputStream fop = new FileOutputStream(file);
-
-        if (!file.exists()) {
-            file.createNewFile();
+    /** @return false if the file could not be written */
+    public boolean writeFile(File file) {
+        try (FileOutputStream out = new FileOutputStream(file)) {
+            out.write(getGPXTrace().getBytes("UTF-8"));
+            return true;
+        } catch (IOException e) {
+            Log.e(GPXTrace.class.getSimpleName(), "Can not write " + file, e);
+            return false;
         }
-        byte[] buffer = getGPXTrace().getBytes();
-        fop.write(buffer, 0, buffer.length);
-        fop.close();
-        }
-        catch(IOException ioE)
-        {
-
-        }
-
     }
 }

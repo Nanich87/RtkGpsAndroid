@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android" >
+
+    <SwitchPreference
+        android:key="enable" />
+
+    <!-- The fields of the selected type are added after it -->
+    <PreferenceCategory
+        android:dependency="enable"
+        android:key="connection"
+        android:title="@string/input_streams_connection" >
+
+        <gpsplus.rtkgps.settings.widget.StreamTypePreference
+            android:key="type"
+            android:order="0"
+            android:title="@string/input_streams_type" />
+
+        <gpsplus.rtkgps.settings.widget.StreamFormatPreference
+            android:key="format"
+            android:order="100"
+            android:title="@string/input_streams_format" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:dependency="enable"
+        android:key="position_to_base"
+        android:title="@string/input_streams_position_title" >
+
+        <Preference
+            android:persistent="false"
+            android:selectable="false"
+            android:order="0"
+            android:summary="@string/input_streams_position_info" />
+
+        <ListPreference
+            android:entries="@array/input_streams_position_entries"
+            android:entryValues="@array/input_streams_position_values"
+            android:key="transmit_gpgga_to_base"
+            android:order="1"
+            android:title="@string/input_streams_position_source" />
+
+        <EditTextPreference
+            android:inputType="number|numberSigned|numberDecimal"
+            android:key="transmit_gpgga_latitude"
+            android:order="2"
+            android:title="@string/input_streams_latitude" />
+
+        <EditTextPreference
+            android:inputType="number|numberSigned|numberDecimal"
+            android:key="transmit_gpgga_longitude"
+            android:order="3"
+            android:title="@string/input_streams_longitude" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:dependency="enable"
+        android:key="receiver_commands_group"
+        android:title="@string/input_streams_commands_group" >
+
+        <Preference
+            android:key="receiver_commands"
+            android:persistent="false"
+            android:title="@string/commands_title" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:dependency="enable"
+        android:key="advanced"
+        android:title="@string/input_streams_advanced" >
+
+        <Preference
+            android:key="advanced_toggle"
+            android:order="0"
+            android:persistent="false" />
+
+        <ListPreference
+            android:dialogTitle="@string/input_streams_antenna_info"
+            android:key="antenna"
+            android:title="@string/input_streams_antenna" />
+
+        <EditTextPreference
+            android:key="receiver_option"
+            android:title="@string/input_streams_receiver_option" />
+
+        <Preference
+            android:key="station_position_button"
+            android:persistent="false"
+            android:title="@string/input_streams_fixed_position" />
+    </PreferenceCategory>
+</PreferenceScreen>

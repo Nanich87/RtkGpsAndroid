@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android" >
 
-	<SwitchPreference
+    <SwitchPreference
         android:key="enable"
-        android:title="@string/log_streams_settings_enable_rover_title" />
-    
-    <gpsplus.rtkgps.settings.widget.StreamTypePreference
-        android:key="type"
-        android:title="@string/streams_settings_type_title"
-        android:dependency="enable" />
-    
-	<Preference
-        android:key="stream_settings_button"
-        android:dependency="enable"
-        android:title="@string/streams_settings_button_title"
-        android:persistent="false" />
+        android:title="@string/log_streams_receiver_enable" />
 
+    <!-- The fields of the selected type are added after it -->
+    <PreferenceCategory
+        android:dependency="enable"
+        android:key="connection"
+        android:title="@string/output_streams_destination" >
+
+        <gpsplus.rtkgps.settings.widget.StreamTypePreference
+            android:key="type"
+            android:order="0"
+            android:title="@string/output_streams_type" />
+    </PreferenceCategory>
 </PreferenceScreen>

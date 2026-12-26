@@ -6,9 +6,6 @@
   <string name="about_changelog">Verlauf</string>
   <string name="about_activity_label">Über</string>
   <string name="crash_toast_text">Programm durch Fehler beendet. Ein Fehlerbericht wurde an den Entwickler übermittelt.</string>
-  <string name="title_activity_input_stream_settings">Daten-Eingänge</string>
-  <string name="title_activity_output_stream_settings">Daten-Ausgänge</string>
-  <string name="title_activity_log_stream_settings">Daten-Aufzeichnungen</string>
   <string name="menu_settings">Einstellungen</string>
   <string name="menu_start_service">Starten</string>
   <string name="menu_stop_service">Beenden</string>
@@ -161,7 +158,7 @@
   <string name="strfmt_rtcm2">RTCM 2</string>
   <string name="strfmt_rtcm3">RTCM 3</string>
   <string name="strfmt_oem4">NovAtel OEMV/4</string>
-  <string name="strfmt_ubx">u-blox LEA-*T</string>
+  <string name="strfmt_ubx">u-blox (UBX)</string>
   <string name="strfmt_cres">Hemisphere</string>
   <string name="strfmt_stq">SkyTraq S1315F</string>
   <string name="strfmt_javad">JAVAD GRIL/GREIS</string>
@@ -528,74 +525,26 @@
   <string name="solopt_output_testmode_title">Testmodus aktivieren</string>
   <string name="solopt_output_testmode_summary">Wenn diese Option aktiviert und Rover/Base/Korrektur deaktiviert ist, läuft die Anwendung im Testmodus mit der internen Positionsbestimmung, wobei kein RTKLIB-Algorithmus wirksam wird.</string>
   <!-- Input streams settings -->
-  <string name="streams_settings_type_title">Typ</string>
-  <string name="streams_settings_format_title">Format</string>
-  <string name="streams_settings_button_title">Datenquelle</string>
-  <string name="streams_settings_commands_at_startup_shutdown_title">Start-/Stopp-Befehle</string>
-  <string name="streams_settings_base_station_position_title">Position der Basis</string>
-  <string name="streams_settings_rover_position_title">Position des Rovers</string>
-  <string name="input_streams_settings_enable_rover_title">Rover aktiviert</string>
-  <string name="input_streams_settings_enable_base_title">Basis aktiviert</string>
-  <string name="input_streams_settings_enable_correction_title">Korrektur aktiviert</string>
-  <string name="input_streams_settings_rover_tab_title">Rover</string>
-  <string name="input_streams_settings_base_tab_title">Basis</string>
-  <string name="input_streams_settings_correction_tab_title">Korrektur</string>
-  <string name="input_streams_settings_receiver_option_title">Empfänger-Option</string>
-  <string name="input_streams_settings_transmit_gpgga_to_base_title">GPGGA an Basis übertragen</string>
-  <string name="input_streams_settings_transmit_gpgga_lat_title">Breite</string>
-  <string name="input_streams_settings_transmit_gpgga_lon_title">Länge</string>
-  <string name="input_streams_setting_antenna_title">Antenne</string>
-  <string name="input_streams_setting_antenna_summary">IGS-Name der Antenne (für Phasenzentrumsvariation)</string>
-  <string-array name="input_streams_settings_transmit_gpgga_entries">
-    <item>Aus</item>
-    <item>Breite/Länge</item>
-    <item>SINGLE-Lösung</item>
-  </string-array>
-  <string-array name="input_streams_settings_transmit_gpgga_vaues">
-    <item>0</item>
-    <item>1</item>
-    <item>2</item>
-  </string-array>
   <!-- Output stream settings -->
-  <string name="output_streams_settings_enable_solution1_title">Aktiviere Lösung 1</string>
-  <string name="output_streams_settings_enable_solution2_title">Aktiviere Lösung 2</string>
-  <string name="output_streams_settings_enable_gpxtrace_title">Aktiviere GPX-Aufzeichnung</string>
-  <string name="output_streams_settings_solution1_tab_title">Lösung 1</string>
-  <string name="output_streams_settings_solution2_tab_title">Lösung 2</string>
-  <string name="output_streams_settings_gpxtrace_tab_title">GPX-Aufzeichnung</string>
   <!-- Log stream settings -->
-  <string name="log_streams_settings_enable_rover_title">Rover aufzeichnen</string>
-  <string name="log_streams_settings_enable_base_title">Basis aufzeichnen</string>
-  <string name="log_streams_settings_enable_correction_title">Korrektur aufzeichnen</string>
-  <string name="log_stream_settings_rover_tab_title">Rover</string>
-  <string name="log_stream_settings_base_tab_title">Basis</string>
-  <string name="log_stream_settings_correction_tab_title">Korrektur</string>
   <!-- NTRIP client stream preferences -->
-  <string name="ntrip_client_dialog_title">NTRIP-Einstellungen</string>
   <string name="ntrip_client_host_title">Server</string>
   <string name="ntrip_client_port_title">Port</string>
   <string name="ntrip_client_mountpoint_title">NTRIP-Zugangspunkt</string>
   <string name="ntrip_client_user_title">NTRIP-Benutzername</string>
   <string name="ntrip_client_password_title">NTRIP-Passwort</string>
-  <string name="ntrip_server_dialog_title">NTRIP-Servereinstellungen</string>
-  <string name="file_filename_title">Dateiname</string>
-  <string name="file_filename_summary">einschließlich %Y (Jahr) %m (Monat) %d (Tag) %h (Stunde) %M (Minuten) %S (Sekunden) für dynamische Benennung</string>
   <string name="file_syncdropbox_title">Mit Dropbox synchronisieren</string>
   <string name="file_syncdropbox_summary">Fester Dateiname erforderlich (Datei in Dropbox wird automatisch nach Startdatum benannt)</string>
   <string name="file_zipbeforesync_title">ZIP</string>
   <string name="file_zipbeforesync_summary">Vor dem Hochladen zur Dropbox komprimieren</string>
   <!-- TCP client stream preferences -->
-  <string name="tcp_client_dialog_title">TCP-Einstellungen</string>
   <string name="tcp_client_host_title">Server</string>
   <string name="tcp_client_port_title">Port</string>
   <!-- UDP client stream preferences -->
-  <string name="udp_client_dialog_title">UDP client settings</string>
   <string name="udp_client_host_title">Host</string>
   <string name="udp_client_port_title">Port</string>
   <!-- File stream preferences -->
-  <string name="file_dialog_title">Datei-Einstellungen</string>
   <!-- Bluetooth stream preferences -->
-  <string name="bluetooth_dialog_title">Bluetooth-Einstellungen</string>
   <string name="bluetooth_device_not_selected">Gerät nicht ausgewählt</string>
   <string name="bluetooth_disabled_summary">Bluetooth einschalten und Gerät auswählen</string>
   <string name="bluetooth_device_address_title">Bluetooth-Gerät</string>
@@ -604,7 +553,6 @@
   <string name="bluetooth_connected">Bluetooth verbunden</string>
   <string name="bluetooth_connection_lost">Bluetooth-Verbindung verloren</string>
   <!-- MobileMapper stream preferences -->
-  <string name="mobilemapper_dialog_title">MobileMapper 50 internal settings</string>
   <string name="mobilemapper_autocapture_title">Auto U-Blox Capture</string>
   <string name="stream_mobilemapper_force_coldstart_title">Force cold start</string>
   <string name="stream_mobilemapper_enable_native_sbas_title">Enable native SBAS</string>
@@ -633,7 +581,6 @@
   <!-- USB stream preferences -->
   <string name="usb_connected">USB angeschlossen</string>
   <string name="usb_connection_lost">USB-Verbindung verloren</string>
-  <string name="usb_dialog_title">USB-Einstellungen</string>
   <string name="usb_device_baudrate_title">Baudrate</string>
   <string-array name="usb_device_baudrate_entries">
     <item>300</item>
