@@ -182,7 +182,11 @@
     <string name="hint_server_off">Turn on Server to start.</string>
     <string name="hint_server_error">The server could not start. Check the input stream settings.</string>
     <string name="hint_rover_not_connected">No connection to the rover receiver. Check that it is on and paired.</string>
-    <string name="hint_rover_no_data">Rover connected, but no raw measurements arrive. Check the startup commands and the stream format.</string>
+    <string name="hint_rover_no_data">Rover data not recognized. Check the data format and the USB baud rate.</string>
+    <string name="hint_rover_silent">The rover sends nothing. Check the startup commands and the USB baud rate.</string>
+    <string name="hint_rover_no_measurements">%1$s arrives, but no raw measurements. Check the startup commands.</string>
+    <string name="hint_rover_other_format">Receiver sends %1$s, but %2$s is selected. Change it in Input streams.</string>
+    <string name="hint_rover_nmea">The receiver sends only NMEA, no raw data. Check the startup commands.</string>
     <string name="hint_few_satellites">Too few satellites: %1$d. Move the antenna to open sky.</string>
     <string name="hint_no_ephemerides">Waiting for ephemerides: %1$s. This can take a few minutes.</string>
     <string name="hint_no_solution">No position yet, although satellites are tracked.</string>

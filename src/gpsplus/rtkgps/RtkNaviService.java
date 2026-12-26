@@ -233,6 +233,11 @@ public class RtkNaviService extends IntentService implements LocationListener {
         mRtkServer.getEphemerisStatus(counts);
     }
 
+    /** See {@link RtkServer#readInput(int)} */
+    public byte[] readRoverInput() {
+        return mRtkServer.readInput(RtkServer.RECEIVER_ROVER);
+    }
+
     public RtkControlResult getRtkStatus(RtkControlResult dst) {
         return mRtkServer.getRtkStatus(dst);
     }

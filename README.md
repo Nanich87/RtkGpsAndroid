@@ -30,7 +30,7 @@ Coordinates, addresses and device names are covered in the screenshots.
 
 - Single, DGPS/DGNSS, kinematic, static, moving-base, fixed and PPP positioning
 - GPS, GLONASS, Galileo, BeiDou, QZSS and SBAS
-- Input over Bluetooth, USB (ACM, PL2303, experimental FTDI), TCP, UDP, NTRIP or
+- Input over Bluetooth, USB (ACM, PL2303, FTDI), TCP, UDP, NTRIP or
   from a file
 - RTCM 2 and 3, u-blox, NovAtel, Hemisphere, SkyTraq, Javad, NVS, BINEX,
   Septentrio, Unicore and Trimble RT17
@@ -66,6 +66,23 @@ This example is for a u-blox C099-F9P, which was used for testing.
 6. Turn on **Server** in the side menu. The status goes from *Single* to *Float*
    and then *Fixed*. If it does not, the hint below the coordinates tells what is
    missing.
+
+### Unicore UM982 over USB
+
+Tested on a board with an FTDI chip that was already set to send RTCM 3.
+
+1. Connect it with an OTG cable.
+2. **Input streams → Receiver**: connection type *USB*, baud rate *115200*, data
+   format *RTCM 3*. Choose *Unicore* only if the receiver sends binary messages
+   like OBSVMB.
+3. No commands are needed if the receiver sends MSM7 measurements (1077, 1087,
+   1097, 1127) and ephemerides (1019, 1020, 1042, 1045, 1046) every second.
+   Otherwise configure it first with the software from Unicore.
+4. Turn on **Server** and allow the access to the USB device.
+5. **Processing options**: *L1 + L2 + L5* if the base sends L5 too.
+
+If the receiver sends another format than the selected one, the hint on the
+status screen tells which.
 
 Changes of the streams apply after a restart of the server, a bar with a
 **Restart** button appears when it is needed.

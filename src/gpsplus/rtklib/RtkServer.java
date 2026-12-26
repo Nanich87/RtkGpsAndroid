@@ -164,6 +164,16 @@ public class RtkServer {
         _getEphemerisStatus(counts);
     }
 
+    /**
+     * Bytes received since the previous call, or since the start of the server.
+     * Bytes that do not fit in the buffer of the server are lost.
+     */
+    @Nonnull
+    public byte[] readInput(int receiver) {
+        final byte[] data = _readInput(receiver);
+        return data == null ? new byte[0] : data;
+    }
+
     public void sendStartupCommands(int stream) {
         String cmds[] = mSettings.getInputStreamCommandsAtStartup();
         switch (stream) {
@@ -218,6 +228,8 @@ public class RtkServer {
     private native void _readSolutionBuffer(Solution.SolutionBuffer dst);
 
     private native void _getEphemerisStatus(int counts[]);
+
+    private native byte[] _readInput(int stream);
 
     private native boolean _saveEphemerides(String file);
 

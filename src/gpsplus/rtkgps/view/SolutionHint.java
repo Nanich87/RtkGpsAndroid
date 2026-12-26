@@ -1,6 +1,7 @@
 package gpsplus.rtkgps.view;
 
 import android.content.res.Resources;
+import android.os.SystemClock;
 import gpsplus.rtkgps.R;
 import gpsplus.rtklib.ProcessingOptions;
 import gpsplus.rtklib.RtkControlResult;
@@ -9,15 +10,21 @@ import gpsplus.rtklib.RtkServerObservationStatus;
 import gpsplus.rtklib.RtkServerSettings;
 import gpsplus.rtklib.RtkServerStreamStatus;
 import gpsplus.rtklib.Solution;
+import gpsplus.rtklib.StreamFormatDetector;
 import gpsplus.rtklib.constants.SolutionStatus;
+import gpsplus.rtklib.constants.StreamFormat;
 import gpsplus.rtklib.constants.StreamType;
 import java.util.Locale;
+import java.util.Set;
 
 /** Explains in one sentence what is missing for a better solution */
 public final class SolutionHint {
 
     /** Fewest satellites for a position */
     private static final int MIN_SATELLITES = 4;
+
+    /** Some receivers send only every few seconds */
+    private static final int ROVER_SILENCE_MS = 10000;
 
     /** RTKLIB nmeareq: send the current single solution to the base */
     private static final int NMEA_REQUEST_SINGLE = 2;
@@ -28,6 +35,7 @@ public final class SolutionHint {
 
     /**
      * @param ephemerides see {@link RtkServer#getEphemerisStatus(int[])}
+     * @param roverFormat has the last data of the rover
      * @return text to show, empty if nothing is missing
      */
     public static String get(
@@ -38,7 +46,8 @@ public final class SolutionHint {
             RtkServerObservationStatus rover,
             RtkServerObservationStatus base,
             int[] ephemerides,
-            RtkControlResult result) {
+            RtkControlResult result,
+            StreamFormatDetector roverFormat) {
 
         if (settings == null || serverStatus == RtkServerStreamStatus.STATE_CLOSE)
             return res.getString(R.string.hint_server_off);
@@ -47,7 +56,7 @@ public final class SolutionHint {
         if (streams.getInputRoverStatus() < RtkServerStreamStatus.STATE_CONNECT)
             return res.getString(R.string.hint_rover_not_connected);
         if (rover.getNumSatellites() == 0 || result.isOutdated())
-            return res.getString(R.string.hint_rover_no_data);
+            return getRoverHint(res, settings.getInputRover(), roverFormat);
 
         final Solution sol = result.getSolution();
         final SolutionStatus status = sol.getSolutionStatus();
@@ -85,6 +94,29 @@ public final class SolutionHint {
         }
 
         return status == SolutionStatus.NONE ? res.getString(R.string.hint_no_solution) : "";
+    }
+
+    /** The rover is connected, but there are no measurements */
+    private static String getRoverHint(
+            Resources res, RtkServerSettings.InputStream input, StreamFormatDetector detector) {
+        if (detector.isSilent(SystemClock.elapsedRealtime(), ROVER_SILENCE_MS))
+            return res.getString(R.string.hint_rover_silent);
+
+        final Set<StreamFormat> formats = detector.getFormats();
+        final StreamFormat selected = input.getFormat();
+        final String selectedName = res.getString(selected.getNameResId());
+
+        if (formats.contains(selected))
+            return res.getString(R.string.hint_rover_no_measurements, selectedName);
+        for (StreamFormat format : formats) {
+            if (format != StreamFormat.NMEA)
+                return res.getString(
+                        R.string.hint_rover_other_format,
+                        res.getString(format.getNameResId()),
+                        selectedName);
+        }
+        if (formats.contains(StreamFormat.NMEA)) return res.getString(R.string.hint_rover_nmea);
+        return res.getString(R.string.hint_rover_no_data);
     }
 
     private static String getBaseHint(

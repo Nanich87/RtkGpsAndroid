@@ -577,6 +577,35 @@ static void RtkServer__get_observation_status(JNIEnv* env, jclass thiz,
 
 /* counts of observed rover satellites and of those with a valid ephemeris:
  * {GPS, GPS eph, GLONASS, GLONASS eph, Galileo, Galileo eph, BeiDou, BeiDou eph} */
+/* Received bytes of an input stream since the previous call. RTKLIB keeps them
+ * for a console, and stops when its buffer is full. */
+static jbyteArray RtkServer__read_input(JNIEnv* env, jobject thiz, jint stream)
+{
+   struct native_ctx_t *nctx;
+   rtksvr_t *svr;
+   uint8_t *data = NULL;
+   int n = 0;
+   jbyteArray res;
+
+   nctx = (struct native_ctx_t *)(uintptr_t)(*env)->GetLongField(env, thiz, m_object_field);
+   if (nctx == NULL || stream < 0 || stream > 2) return NULL;
+   svr = &nctx->rtksvr;
+
+   rtksvrlock(svr);
+   if (svr->state && svr->pbuf[stream] != NULL && svr->npb[stream] > 0
+	 && (data = malloc(svr->npb[stream])) != NULL) {
+      n = svr->npb[stream];
+      memcpy(data, svr->pbuf[stream], n);
+      svr->npb[stream] = 0;
+   }
+   rtksvrunlock(svr);
+
+   res = (*env)->NewByteArray(env, n);
+   if (res != NULL && n > 0) (*env)->SetByteArrayRegion(env, res, 0, n, (const jbyte *)data);
+   free(data);
+   return res;
+}
+
 static void RtkServer__get_ephemeris_status(JNIEnv* env, jclass thiz,
       jintArray j_counts)
 {
@@ -918,6 +947,7 @@ static JNINativeMethod nativeMethods[] = {
    {"_getRtkStatus", "(Lgpsplus/rtklib/RtkControlResult;)V", (void*)RtkServer__get_rtk_status},
    {"_getObservationStatus", "(ILgpsplus/rtklib/RtkServerObservationStatus$Native;)V", (void*)RtkServer__get_observation_status},
    {"_getEphemerisStatus", "([I)V", (void*)RtkServer__get_ephemeris_status},
+   {"_readInput", "(I)[B", (void*)RtkServer__read_input},
    {"_saveEphemerides", "(Ljava/lang/String;)Z", (void*)RtkServer__save_ephemerides},
    {"_loadEphemerides", "(Ljava/lang/String;)Z", (void*)RtkServer__load_ephemerides},
    {"_writeCommands", "([Ljava/lang/String;)V", (void*)RtkServer__write_commands},

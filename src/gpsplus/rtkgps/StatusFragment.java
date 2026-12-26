@@ -12,6 +12,7 @@ import android.content.DialogInterface;
 import android.content.SharedPreferences;
 import android.content.SharedPreferences.OnSharedPreferenceChangeListener;
 import android.os.Bundle;
+import android.os.SystemClock;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.Menu;
@@ -38,6 +39,7 @@ import gpsplus.rtkgps.view.SolutionView.Format;
 import gpsplus.rtklib.RtkControlResult;
 import gpsplus.rtklib.RtkServerObservationStatus;
 import gpsplus.rtklib.RtkServerStreamStatus;
+import gpsplus.rtklib.StreamFormatDetector;
 import java.util.Timer;
 import java.util.TimerTask;
 
@@ -60,6 +62,7 @@ public class StatusFragment extends Fragment {
     private final RtkServerObservationStatus mRoverObservationStatus, mBaseObservationStatus;
     private RtkControlResult mRtkStatus;
     private final int[] mEphemerisStatus = new int[8];
+    private final StreamFormatDetector mRoverFormat = new StreamFormatDetector();
 
     @BindView(R.id.gtimeView)
     GTimeView mGTimeView;
@@ -417,6 +420,11 @@ public class StatusFragment extends Fragment {
             rtks.getEphemerisStatus(mEphemerisStatus);
             serverStatus = rtks.getServerStatus();
         }
+        if (serverStatus == RtkServerStreamStatus.STATE_CLOSE) {
+            mRoverFormat.reset();
+        } else {
+            mRoverFormat.add(rtks.readRoverInput(), SystemClock.elapsedRealtime());
+        }
 
         requireNonNull(mStreamStatus.mMsg);
         mStreamStatusView.setText(mStreamStatus.mMsg);
@@ -433,7 +441,8 @@ public class StatusFragment extends Fragment {
                                 mRoverObservationStatus,
                                 mBaseObservationStatus,
                                 mEphemerisStatus,
-                                mRtkStatus));
+                                mRtkStatus,
+                                mRoverFormat));
         mGTimeView.setTime(mRoverObservationStatus.getTime());
 
         switch (mCurrentStatusView) {
