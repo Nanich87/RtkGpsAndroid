@@ -104,6 +104,9 @@ export ANDROID_NDK_HOME=/path/to/ndk
 
 It was built on Linux with NDK 30. The APK is in `build/outputs/apk/debug`.
 
+The Java code in `src/gpsplus` is formatted with google-java-format (AOSP style).
+Run `./gradlew spotlessApply` before a commit.
+
 ## Translations
 
 The interface is partly translated to French, Spanish, Polish, German and
