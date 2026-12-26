@@ -486,6 +486,60 @@ static void RtkServer__get_observation_status(JNIEnv* env, jclass thiz,
 
 }
 
+/* counts of observed rover satellites and of those with a valid ephemeris:
+ * {GPS, GPS eph, GLONASS, GLONASS eph, Galileo, Galileo eph, BeiDou, BeiDou eph} */
+static void RtkServer__get_ephemeris_status(JNIEnv* env, jclass thiz,
+      jintArray j_counts)
+{
+   struct native_ctx_t *nctx;
+   rtksvr_t *svr;
+   jint counts[8] = {0};
+   int i, j, sys, prn, idx, valid;
+   double maxdtoe;
+
+   nctx = (struct native_ctx_t *)(uintptr_t)(*env)->GetLongField(env, thiz, m_object_field);
+   if (nctx == NULL) {
+      LOGV("nctx is null");
+      return;
+   }
+   svr = &nctx->rtksvr;
+
+   if (svr->state) {
+      rtksvrlock(svr);
+      for (i=0; i<svr->obs[0][0].n; ++i) {
+	 const obsd_t *obs = &svr->obs[0][0].data[i];
+
+	 sys = satsys(obs->sat, &prn);
+	 if (!(sys & svr->rtk.opt.navsys)) continue;
+	 switch (sys) {
+	    case SYS_GPS: idx = 0; maxdtoe = MAXDTOE; break;
+	    case SYS_GLO: idx = 1; maxdtoe = MAXDTOE_GLO; break;
+	    case SYS_GAL: idx = 2; maxdtoe = MAXDTOE_GAL; break;
+	    case SYS_CMP: idx = 3; maxdtoe = MAXDTOE_CMP; break;
+	    default: continue;
+	 }
+	 valid = 0;
+	 if (sys == SYS_GLO) {
+	    const geph_t *geph = svr->nav.geph + prn - 1;
+	    valid = geph->sat == obs->sat
+	       && fabs(timediff(geph->toe, obs->time)) <= maxdtoe;
+	 }else {
+	    /* two current sets, e.g. I/NAV and F/NAV of Galileo */
+	    for (j=0; j<2 && !valid; ++j) {
+	       const eph_t *eph = svr->nav.eph + obs->sat - 1 + MAXSAT*j;
+	       valid = eph->sat == obs->sat
+		  && fabs(timediff(eph->toe, obs->time)) <= maxdtoe;
+	    }
+	 }
+	 ++counts[2*idx];
+	 if (valid) ++counts[2*idx+1];
+      }
+      rtksvrunlock(svr);
+   }
+
+   (*env)->SetIntArrayRegion(env, j_counts, 0, 8, counts);
+}
+
 static void RtkServer__write_commands(JNIEnv* env, jclass thiz,
         jobjectArray j_cmds)
 {
@@ -774,6 +828,7 @@ static JNINativeMethod nativeMethods[] = {
    {"_readSolutionBuffer", "(Lgpsplus/rtklib/Solution$SolutionBuffer;)V", (void*)RtkServer__read_solution_buffer},
    {"_getRtkStatus", "(Lgpsplus/rtklib/RtkControlResult;)V", (void*)RtkServer__get_rtk_status},
    {"_getObservationStatus", "(ILgpsplus/rtklib/RtkServerObservationStatus$Native;)V", (void*)RtkServer__get_observation_status},
+   {"_getEphemerisStatus", "([I)V", (void*)RtkServer__get_ephemeris_status},
    {"_writeCommands", "([Ljava/lang/String;)V", (void*)RtkServer__write_commands},
    {"_readsp3","(Ljava/lang/String;)V", (void*)RtkServer__readsp3},
    {"_readsatant","(Ljava/lang/String;)V", (void*)RtkServer__readsatant}

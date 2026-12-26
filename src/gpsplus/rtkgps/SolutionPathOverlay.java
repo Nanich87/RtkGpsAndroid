@@ -151,7 +151,7 @@ public class SolutionPathOverlay extends PathOverlay {
 	        final int count = mPointsCacheSize[i];
 	        if (count == 0) continue;
 	        final SolutionStatus status = SolutionStatus.values()[i];
-	        mPointPaint.setColor(SolutionView.SolutionIndicatorView.getIndicatorColor(status));
+	        mPointPaint.setColor(SolutionView.getStatusColor(status));
 	        canvas.drawPoints(mPointsCache[i], 0, count, mPointPaint);
 	    }
 	}

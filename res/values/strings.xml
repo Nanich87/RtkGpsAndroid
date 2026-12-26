@@ -165,6 +165,22 @@
     <string name="times_jst">JST</string>
 
     <!-- SOLQ_XXX Solution status -->
+    <string name="solution_view_server_off">Server off</string>
+    <string name="hint_server_off">Turn on Server to start.</string>
+    <string name="hint_server_error">The server could not start. Check the input stream settings.</string>
+    <string name="hint_rover_not_connected">No connection to the rover receiver. Check that it is on and paired.</string>
+    <string name="hint_rover_no_data">Rover connected, but no raw measurements arrive. Check the startup commands and the stream format.</string>
+    <string name="hint_few_satellites">Too few satellites: %1$d. Move the antenna to open sky.</string>
+    <string name="hint_no_ephemerides">Waiting for ephemerides: %1$s. This can take a few minutes.</string>
+    <string name="hint_no_solution">No position yet, although satellites are tracked.</string>
+    <string name="hint_base_not_configured">No base station is set in Input streams.</string>
+    <string name="hint_base_not_connected">No connection to the base. Check the internet, address and password.</string>
+    <string name="hint_base_waits_position">The base sends nothing. It may need your position: set Transmit GPGGA to Latitude/Longitude.</string>
+    <string name="hint_base_no_data">Base connected, but it sends no corrections.</string>
+    <string name="hint_base_stale">Corrections from the base stopped %1$d s ago.</string>
+    <string name="hint_few_common_satellites">Too few satellites in common with the base. Rover ephemerides: %1$s.</string>
+    <string name="hint_float_converging">Not accurate enough to fix yet. Keep the antenna still under open sky.</string>
+    <string name="hint_float_ratio">Waiting for Fix: ratio %1$s, needs %2$s.</string>
     <string name="solq_none">None</string>
     <string name="solq_fix">Fixed</string>
     <string name="solq_float">Float</string>

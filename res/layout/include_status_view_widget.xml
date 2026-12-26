@@ -7,6 +7,39 @@
 	    android:layout_width="wrap_content"
 	    android:layout_height="wrap_content" />
 	    
+	<RadioGroup
+	    android:id="@+id/sat_filter"
+	    android:layout_width="match_parent"
+	    android:layout_height="wrap_content"
+	    android:orientation="horizontal" >
+
+	    <RadioButton
+	        android:id="@+id/sat_filter_all"
+	        style="@style/SatFilterButton"
+	        android:text="@string/navsys_all" />
+
+	    <RadioButton
+	        android:id="@+id/sat_filter_gps"
+	        style="@style/SatFilterButton"
+	        android:text="@string/navsys_gps" />
+
+	    <RadioButton
+	        android:id="@+id/sat_filter_glo"
+	        style="@style/SatFilterButton"
+	        android:text="@string/navsys_glo" />
+
+	    <RadioButton
+	        android:id="@+id/sat_filter_gal"
+	        style="@style/SatFilterButton"
+	        android:text="@string/navsys_gal" />
+
+	    <RadioButton
+	        android:id="@+id/sat_filter_cmp"
+	        style="@style/SatFilterButton"
+	        android:text="@string/navsys_cmp" />
+
+	</RadioGroup>
+
 	<FrameLayout
 	    android:id="@+id/status_view_container"
 	    android:layout_width="match_parent"

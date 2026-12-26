@@ -23,6 +23,7 @@ import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.AdapterView.OnItemSelectedListener;
 import android.widget.ArrayAdapter;
+import android.widget.RadioGroup;
 import android.widget.Spinner;
 import android.widget.TextView;
 
@@ -30,7 +31,9 @@ import butterknife.BindView;
 import butterknife.ButterKnife;
 import gpsplus.rtkgps.view.GTimeView;
 import gpsplus.rtkgps.view.GpsSkyView;
+import gpsplus.rtkgps.view.SatelliteFilter;
 import gpsplus.rtkgps.view.SnrView;
+import gpsplus.rtkgps.view.SolutionHint;
 import gpsplus.rtkgps.view.SolutionView;
 import gpsplus.rtkgps.view.SolutionView.Format;
 import gpsplus.rtkgps.view.StreamIndicatorsView;
@@ -51,19 +54,24 @@ public class StatusFragment extends Fragment {
 
     public static final String PREF_SOLUTION_FORMAT = "StatusFragment.PREF_SOLUTION_FORMAT";
 
+    private static final String PREF_SATELLITE_FILTER = "StatusFragment.PREF_SATELLITE_FILTER";
+
     private static final String KEY_CURRENT_STATUS_VIEW = "StatusFragment.currentStatusView";
 
     private Timer mStreamStatusUpdateTimer;
     private RtkServerStreamStatus mStreamStatus;
     private final RtkServerObservationStatus mRoverObservationStatus, mBaseObservationStatus;
     private RtkControlResult mRtkStatus;
+    private final int[] mEphemerisStatus = new int[8];
 
     @BindView(R.id.streamIndicatorsView) StreamIndicatorsView mStreamIndicatorsView;
     @BindView(R.id.gtimeView) GTimeView mGTimeView;
     @BindView(R.id.solutionView) SolutionView mSolutionView;
+    @BindView(R.id.solution_hint) TextView mSolutionHintView;
     @BindView(R.id.streamStatus) TextView mStreamStatusView;
 
     @BindView(R.id.status_view_spinner) Spinner mStatusViewSpinner;
+    @BindView(R.id.sat_filter) RadioGroup mSatFilterView;
     @BindView(R.id.status_view_container) ViewGroup mStatusViewContainer;
     @BindView(R.id.Sky) GpsSkyView mSkyView;
     @BindView(R.id.Snr1) SnrView mSnr1View;
@@ -163,6 +171,21 @@ public class StatusFragment extends Fragment {
             }
         });
 
+        final SatelliteFilter filter = readSatelliteFilter();
+        mSatFilterView.check(filter.getButtonId());
+        setSatelliteFilter(filter);
+        mSatFilterView.setOnCheckedChangeListener(new RadioGroup.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(RadioGroup group, int checkedId) {
+                if (checkedId == View.NO_ID) return;
+                final SatelliteFilter newFilter = SatelliteFilter.valueOfButton(checkedId);
+                setSatelliteFilter(newFilter);
+                getActivity().getPreferences(Context.MODE_PRIVATE).edit()
+                    .putString(PREF_SATELLITE_FILTER, newFilter.name())
+                    .apply();
+            }
+        });
+
         if (savedInstanceState == null) {
             setStatusView(StatusView.SNR);
         }else {
@@ -243,6 +266,22 @@ public class StatusFragment extends Fragment {
         }
 
         return true;
+    }
+
+    private SatelliteFilter readSatelliteFilter() {
+        final String name = getActivity().getPreferences(Context.MODE_PRIVATE)
+                .getString(PREF_SATELLITE_FILTER, SatelliteFilter.ALL.name());
+        try {
+            return SatelliteFilter.valueOf(name);
+        }catch(IllegalArgumentException iae) {
+            return SatelliteFilter.ALL;
+        }
+    }
+
+    private void setSatelliteFilter(SatelliteFilter filter) {
+        mSkyView.setSatelliteFilter(filter);
+        mSnr1View.setSatelliteFilter(filter);
+        mSnr2View.setSatelliteFilter(filter);
     }
 
     private void setStatusView(StatusView statusView) {
@@ -353,6 +392,7 @@ public class StatusFragment extends Fragment {
             rtks.getRoverObservationStatus(mRoverObservationStatus);
             rtks.getBaseObservationStatus(mBaseObservationStatus);
             rtks.getRtkStatus(mRtkStatus);
+            rtks.getEphemerisStatus(mEphemerisStatus);
             serverStatus = rtks.getServerStatus();
         }
 
@@ -360,7 +400,13 @@ public class StatusFragment extends Fragment {
         mStreamStatusView.setText(mStreamStatus.mMsg);
 
         mStreamIndicatorsView.setStats(mStreamStatus, serverStatus);
-        mSolutionView.setStats(mRtkStatus);
+        mSolutionView.setStats(mRtkStatus,
+                serverStatus != RtkServerStreamStatus.STATE_CLOSE);
+        mSolutionHintView.setText(MainActivity.getDemoModeLocation().isInDemoMode() ? ""
+                : SolutionHint.get(getResources(), serverStatus, mStreamStatus,
+                        rtks == null ? null : rtks.getServerSettings(),
+                        mRoverObservationStatus, mBaseObservationStatus,
+                        mEphemerisStatus, mRtkStatus));
         mGTimeView.setTime(mRoverObservationStatus.getTime());
 
         switch (mCurrentStatusView) {

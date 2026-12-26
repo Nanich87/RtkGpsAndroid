@@ -38,13 +38,13 @@ public class GpsSkyView extends View {
 
     private static final int GRID_TEXT_SIZE = 16;
 
-    static int SNR_COLORS[] = new int[] {
-        Color.argb(0xff, 0, 0xff, 0),
-        Color.argb(0xff, 0, 0xaa, 0xff),
-        Color.argb(0xff, 0xff, 0, 0xff),
-        Color.argb(0xff, 0, 0, 0xff),
-        Color.argb(0xff, 0xff, 0, 0),
-        Color.argb(0xff, 0xa0, 0xa0, 0xa0)
+    /** Signal strength in dBHz and its color, the colors in between are blended */
+    private static final int[] SNR_LEVELS = {25, 36, 43, 50};
+    private static final int[] SNR_COLORS = {
+        Color.rgb(0xe5, 0x39, 0x35),
+        Color.rgb(0xff, 0xa0, 0x00),
+        Color.rgb(0xff, 0xeb, 0x3b),
+        Color.rgb(0x00, 0xc8, 0x53)
     };
 
     private String mBand;
@@ -57,6 +57,8 @@ public class GpsSkyView extends View {
     private final Paint mGridStrokePaint;
     private final Paint mSkyTextPaint, mSkyTextBackgroundPaint;
     private final Paint mLeftInfoTextPaint;
+    private SatelliteFilter mFilter = SatelliteFilter.ALL;
+
     private final Paint mSatelliteFillPaint, mSatelliteStrokePaint, mSatellitePrnPaint;
 
 
@@ -125,6 +127,11 @@ public class GpsSkyView extends View {
         invalidate();
     }
 
+    public void setSatelliteFilter(SatelliteFilter filter) {
+        mFilter = filter;
+        invalidate();
+    }
+
     public String getBand() {
         return mBand;
     }
@@ -182,12 +189,13 @@ public class GpsSkyView extends View {
             mStatus.getSatStatus(i, satStatus);
 
             if (satStatus.getElevation() <= 0.0)  continue;
+            if (!mFilter.accepts(satStatus)) continue;
             if (BAND_L1.equals(mBand)) {
                 snr = satStatus.getFreq1Snr();
             }else if (BAND_L2.equals(mBand)) {
                 snr = satStatus.getFreq2Snr();
             }else {
-                snr = satStatus.getFreq2Snr();
+                snr = satStatus.getFreq3Snr();
             }
 
             mSatelliteFillPaint.setColor(getSatellitePaintColor(snr,
@@ -230,18 +238,18 @@ public class GpsSkyView extends View {
 
 
     static int getSatellitePaintColor(int snr, boolean valid) {
-        int j, color;
-
-        if (!valid) {
-            color = COLOR_NOT_VALID_SAT;
-        }else {
-            j = (49 - snr)/(SNR_COLORS.length-1);
-            if (j < 0 || j >= (SNR_COLORS.length-1)) {
-                j = SNR_COLORS.length-2;
-            }
-            color = SNR_COLORS[j];
+        if (!valid) return COLOR_NOT_VALID_SAT;
+        if (snr <= SNR_LEVELS[0]) return SNR_COLORS[0];
+        for (int i = 1; i < SNR_LEVELS.length; ++i) {
+            if (snr > SNR_LEVELS[i]) continue;
+            final float k = (float)(snr - SNR_LEVELS[i-1]) / (SNR_LEVELS[i] - SNR_LEVELS[i-1]);
+            final int from = SNR_COLORS[i-1], to = SNR_COLORS[i];
+            return Color.rgb(
+                    Math.round(Color.red(from) + k*(Color.red(to) - Color.red(from))),
+                    Math.round(Color.green(from) + k*(Color.green(to) - Color.green(from))),
+                    Math.round(Color.blue(from) + k*(Color.blue(to) - Color.blue(from))));
         }
-        return color;
+        return SNR_COLORS[SNR_COLORS.length - 1];
     }
 
 

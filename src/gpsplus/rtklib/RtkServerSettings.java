@@ -447,7 +447,7 @@ public class RtkServerSettings {
     }
 
     @Nonnull
-    ProcessingOptions getProcessingOptions() {
+    public ProcessingOptions getProcessingOptions() {
         return mProcessingOptions;
     }
 

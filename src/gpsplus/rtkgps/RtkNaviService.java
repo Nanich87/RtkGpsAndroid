@@ -248,6 +248,14 @@ public class RtkNaviService extends IntentService implements LocationListener {
         return mRtkServer.getBaseObservationStatus(status);
     }
 
+    public final RtkServerSettings getServerSettings() {
+        return mRtkServer.getServerSettings();
+    }
+
+    public void getEphemerisStatus(int counts[]) {
+        mRtkServer.getEphemerisStatus(counts);
+    }
+
     public RtkControlResult getRtkStatus(RtkControlResult dst) {
         return mRtkServer.getRtkStatus(dst);
     }

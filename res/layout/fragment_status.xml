@@ -35,13 +35,24 @@
 
 	<gpsplus.rtkgps.view.SolutionView
 		android:id="@+id/solutionView"
-		android:layout_width="wrap_content"
+		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
 		android:layout_gravity="left"
 		android:layout_marginLeft="5dp"
 		android:layout_marginRight="5dp"
 		android:layout_marginTop="10dp" />
 	
+	<TextView
+	    android:id="@+id/solution_hint"
+	    android:layout_width="match_parent"
+	    android:layout_height="wrap_content"
+	    android:layout_marginLeft="5dp"
+	    android:layout_marginRight="5dp"
+	    android:layout_marginTop="4dp"
+	    android:lines="2"
+	    android:textColor="@android:color/white"
+	    android:textSize="14sp" />
+
 	<TextView
 	    android:id="@+id/streamStatus"
 	    android:layout_width="match_parent"

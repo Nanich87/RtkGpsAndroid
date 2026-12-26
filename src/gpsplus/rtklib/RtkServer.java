@@ -130,6 +130,16 @@ public class RtkServer {
         return status;
     }
 
+    /**
+     * Observed rover satellites of the enabled systems, and how many of them
+     * have a valid ephemeris.
+     * @param counts 8 elements: GPS, GPS with ephemeris, then the same for
+     * GLONASS, Galileo and BeiDou
+     */
+    public void getEphemerisStatus(int counts[]) {
+        _getEphemerisStatus(counts);
+    }
+
     public void sendStartupCommands(int stream) {
         String cmds[] = mSettings.getInputStreamCommandsAtStartup();
         switch (stream) {
@@ -181,6 +191,8 @@ public class RtkServer {
     private native void _getRtkStatus(RtkControlResult dst);
 
     private native void _readSolutionBuffer(Solution.SolutionBuffer dst);
+
+    private native void _getEphemerisStatus(int counts[]);
 
     private native void _writeCommands(String cmds[]);
 

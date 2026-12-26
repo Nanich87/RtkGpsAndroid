@@ -3,11 +3,9 @@ package gpsplus.rtkgps.view;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.TypedArray;
-import android.graphics.Canvas;
 import android.graphics.Color;
-import android.graphics.Paint;
+import android.graphics.drawable.GradientDrawable;
 import android.util.AttributeSet;
-import android.view.View;
 import android.widget.TableLayout;
 import android.widget.TextView;
 
@@ -164,8 +162,6 @@ public class SolutionView extends TableLayout {
 
     private final TextView mTextViewSolutionStatus;
 
-    private final SolutionIndicatorView mSolutionIndicatorView;
-
     private final TextView mTextViewCoordinateSystem, mTextViewGeoidModel;
     private final TextView mTextViewCoord1Name, mTextViewCoord1Value;
     private final TextView mTextViewCoord2Name, mTextViewCoord2Value;
@@ -206,7 +202,6 @@ public class SolutionView extends TableLayout {
         inflate(context, R.layout.view_solution, this);
 
         mTextViewSolutionStatus = (TextView)findViewById(R.id.solution_status);
-        mSolutionIndicatorView = (SolutionIndicatorView)findViewById(R.id.solution_indicator_view);
         mTextViewCoordinateSystem = (TextView)findViewById(R.id.coordinate_system);
         mTextViewGeoidModel = (TextView)findViewById(R.id.geoid_model);
         mTextViewCoord1Name = (TextView)findViewById(R.id.coord1_name);
@@ -224,8 +219,6 @@ public class SolutionView extends TableLayout {
                 DecimalFormatSymbols.getInstance(Locale.US));
 
         if (textColor != null) {
-            ((TextView)findViewById(R.id.solution_title)).setTextColor(textColor);
-            mTextViewSolutionStatus.setTextColor(textColor);
             mTextViewCoord1Name.setTextColor(textColor);
             mTextViewCoord1Value.setTextColor(textColor);
             mTextViewCoord2Name.setTextColor(textColor);
@@ -261,6 +254,10 @@ public class SolutionView extends TableLayout {
     }
 
     public void setStats(RtkControlResult status) {
+        setStats(status, true);
+    }
+
+    public void setStats(RtkControlResult status, boolean serverStarted) {
         final Solution sol = status.getSolution();
         int resId = 0;
         SolutionStatus solStatus = SolutionStatus.NONE;
@@ -271,8 +268,13 @@ public class SolutionView extends TableLayout {
             resId = sol.getSolutionStatus().getNameResId();
             solStatus = sol.getSolutionStatus();
         }
+        if (!serverStarted) {
+            // The last solution stays in the native code after a stop
+            resId = R.string.solution_view_server_off;
+            solStatus = SolutionStatus.NONE;
+        }
         mTextViewSolutionStatus.setText(resId);
-        mSolutionIndicatorView.setStatus(solStatus);
+        updateStatusBadge(solStatus);
         updateCoordinates(status);
         updateAgeText(sol);
     }
@@ -591,136 +593,37 @@ public class SolutionView extends TableLayout {
         return 2*Math.sqrt(Qe[8] < 0 ? 0 : Qe[8]);
     }
 
-    public static class SolutionIndicatorView extends View {
+    private void updateStatusBadge(SolutionStatus status) {
+        final int color = getStatusColor(status);
+        final int luma = (299*Color.red(color) + 587*Color.green(color)
+                + 114*Color.blue(color)) / 1000;
 
-        private final static int DEFAULT_INDICATOR_WIDTH = 9;
-
-        private final static int DEFAULT_INDICATOR_HEIGHT = 9;
-
-        private final Paint mIndicatorPaint;
-
-        private float mIndicatorWidth, mIndicatorHeight;
-
-        private SolutionStatus mStatus;
-
-        public SolutionIndicatorView(Context context, AttributeSet attrs) {
-            super(context, attrs);
-
-            final float density = getResources().getDisplayMetrics().density;
-
-            mIndicatorWidth = DEFAULT_INDICATOR_WIDTH * density;
-            mIndicatorHeight = DEFAULT_INDICATOR_HEIGHT * density;
-
-            mStatus = SolutionStatus.NONE;
-
-            mIndicatorPaint = new Paint();
-            mIndicatorPaint.setColor(DEFAULT_COLOR_STATE_CLOSE);
-        }
-
-        public void setStatus(SolutionStatus status) {
-            mStatus = status;
-            invalidate();
-        }
-
-        @Override
-        protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
-            setMeasuredDimension(measureWidth(widthMeasureSpec),
-                    measureHeight(heightMeasureSpec));
-        }
-
-        private int measureWidth(int measureSpec) {
-            int result = 0;
-            int specMode = MeasureSpec.getMode(measureSpec);
-            int specSize = MeasureSpec.getSize(measureSpec);
-
-            if (specMode == MeasureSpec.EXACTLY) {
-                // We were told how big to be
-                result = specSize;
-            } else {
-                // Measure the text
-                result = (int)(mIndicatorWidth + getPaddingLeft() + getPaddingRight());
-                if (specMode == MeasureSpec.AT_MOST) {
-                    // Respect AT_MOST value if that was what is called for by measureSpec
-                    result = Math.min(result, specSize);
-                }
-            }
-
-            return result;
-        }
-
-        private int measureHeight(int measureSpec) {
-            int result = 0;
-            int specMode = MeasureSpec.getMode(measureSpec);
-            int specSize = MeasureSpec.getSize(measureSpec);
-
-            if (specMode == MeasureSpec.EXACTLY) {
-                // We were told how big to be
-                result = specSize;
-            } else {
-                // Measure the text (beware: ascent is a negative number)
-                result = (int)(mIndicatorHeight + getPaddingTop() + getPaddingBottom());
-                if (specMode == MeasureSpec.AT_MOST) {
-                    // Respect AT_MOST value if that was what is called for by measureSpec
-                    result = Math.min(result, specSize);
-                }
-            }
-            return result;
-        }
-
-        @Override
-        protected void onDraw(Canvas canvas) {
-            float x, y;
-
-            super.onDraw(canvas);
-
-            x = getPaddingTop();
-            y = getPaddingLeft();
-
-            mIndicatorPaint.setColor(getIndicatorColor(mStatus));
-            canvas.drawRect(x, y, x+mIndicatorWidth,
-                    y+mIndicatorHeight, mIndicatorPaint);
-
-        }
-
-        public static int getIndicatorColor(SolutionStatus status) {
-            int c;
-
-            switch (status) {
-            case NONE:
-                c = DEFAULT_COLOR_STATE_CLOSE;
-                break;
-            case FIX:
-                c = Color.GREEN;
-                break;
-            case FLOAT:
-                c = Color.rgb(255, 127, 0);
-                break;
-            case SBAS:
-                c = Color.rgb(255, 0, 255);
-                break;
-            case DGPS:
-                c = Color.BLUE;
-                break;
-            case SINGLE:
-                c = Color.RED;
-                break;
-            case PPP:
-                c = Color.rgb(0, 128, 128);
-                break;
-            case DR:
-                c = Color.YELLOW;
-                break;
-            case INTERNAL:
-                c= Color.MAGENTA;
-                break;
-            default:
-                c = Color.WHITE;
-                break;
-            }
-            return c;
-        }
-
-
+        ((GradientDrawable)mTextViewSolutionStatus.getBackground().mutate()).setColor(color);
+        mTextViewSolutionStatus.setTextColor(luma > 110 ? Color.BLACK : Color.WHITE);
     }
 
+    /** Color of the status badge and of the track on the map */
+    public static int getStatusColor(SolutionStatus status) {
+        switch (status) {
+        case NONE:
+            return DEFAULT_COLOR_STATE_CLOSE;
+        case FIX:
+            return Color.rgb(0x00, 0xc8, 0x53);
+        case FLOAT:
+            return Color.rgb(0xff, 0xb3, 0x00);
+        case SBAS:
+            return Color.rgb(255, 0, 255);
+        case DGPS:
+            return Color.rgb(0x15, 0x65, 0xc0);
+        case SINGLE:
+            return Color.rgb(0xc6, 0x28, 0x28);
+        case PPP:
+            return Color.rgb(0, 128, 128);
+        case DR:
+            return Color.YELLOW;
+        case INTERNAL:
+        default:
+            return Color.WHITE;
+        }
+    }
 }

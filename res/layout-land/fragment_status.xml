@@ -42,11 +42,25 @@
 	    android:minWidth="255dp" />
 	
 	<TextView
-	    android:id="@+id/streamStatus"
+	    android:id="@+id/solution_hint"
 	    android:layout_width="0dp"
 	    android:layout_height="wrap_content"
 	    android:layout_alignParentLeft="true"
 	    android:layout_below="@id/solutionView"
+	    android:layout_toLeftOf="@+id/status_main_view"
+	    android:layout_marginLeft="5dp"
+	    android:layout_marginRight="5dp"
+	    android:layout_marginTop="4dp"
+	    android:minLines="2"
+	    android:textColor="@android:color/white"
+	    android:textSize="14sp" />
+
+	<TextView
+	    android:id="@+id/streamStatus"
+	    android:layout_width="0dp"
+	    android:layout_height="wrap_content"
+	    android:layout_alignParentLeft="true"
+	    android:layout_below="@id/solution_hint"
 	    android:layout_marginBottom="5dp"
 	    android:layout_marginLeft="3dp"
 	    android:layout_marginRight="5dp"
