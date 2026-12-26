@@ -48,7 +48,10 @@ public class SnrView extends View {
 
     private static final float FLAG_WIDTH = 15.0f;
 
-    private static final int GRID_TEXT_COLOR = Color.GRAY;
+    private static final int GRID_COLOR = Color.GRAY;
+
+    /** Lighter than the grid, so that the small text is readable on black */
+    private static final int GRID_TEXT_COLOR = Color.rgb(0xf0, 0xf0, 0xf0);
 
     private static final SatStatus TEST_SAT_STATUS[] =
             new SatStatus[] {
@@ -107,10 +110,11 @@ public class SnrView extends View {
         final float density = getResources().getDisplayMetrics().density;
 
         mGridPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        mGridPaint.setColor(gridTextColor);
+        mGridPaint.setColor(GRID_COLOR);
         mGridPaint.setStyle(Style.STROKE);
 
         mGridTextPaint = new Paint(mGridPaint);
+        mGridTextPaint.setColor(gridTextColor);
         mGridTextPaint.setTextSize(gridTextSize * density);
         mGridTextPaint.setTextAlign(Paint.Align.CENTER);
         mGridTextPaint.setStyle(Style.FILL);
