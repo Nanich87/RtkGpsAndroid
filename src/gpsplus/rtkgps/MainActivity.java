@@ -40,11 +40,11 @@ import gpsplus.ntripcaster.NTRIPCaster;
 import gpsplus.rtkgps.settings.NTRIPCasterSettingsFragment;
 import gpsplus.rtkgps.settings.ProcessingOptions1Fragment;
 import gpsplus.rtkgps.settings.SettingsActivity;
+import gpsplus.rtkgps.settings.SettingsArchive;
 import gpsplus.rtkgps.settings.SettingsHelper;
 import gpsplus.rtkgps.settings.SolutionOutputSettingsFragment;
 import gpsplus.rtkgps.settings.StreamsActivity;
 import gpsplus.rtkgps.utils.ChangeLog;
-import gpsplus.rtkgps.utils.ZipHelper;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -567,55 +567,34 @@ public class MainActivity extends Activity implements OnSharedPreferenceChangeLi
     }
 
     private void showSettingsSaveToFile() {
-        File[] files = new File(getSharedPreferencesDirectoryname()).listFiles();
-        String[] filenames = new String[files.length];
-        for (int i = 0; i < files.length; i++) {
-            filenames[i] = files[i].getAbsolutePath();
-        }
-        String zipFileName = getSettingsZipFileName();
-        String message;
+        final File archive = getSettingsArchive();
         try {
-            ZipHelper.zip(filenames, zipFileName);
-            message =
-                    String.format(
-                            getResources().getString(R.string.navdraw_item_save_settings_finished),
-                            zipFileName);
+            SettingsArchive.save(this, archive);
+            displayToast(getString(R.string.navdraw_item_save_settings_finished, archive));
         } catch (IOException e) {
-            message =
-                    String.format(
-                            getResources().getString(R.string.navdraw_item_save_settings_failed),
-                            zipFileName);
+            Log.w(TAG, "Settings not saved", e);
+            displayToast(getString(R.string.navdraw_item_save_settings_failed, archive));
         }
-        displayToast(message);
     }
 
     private void showSettingsLoadFromFile() {
-        String zipFileName = getSettingsZipFileName();
-        String message;
+        final File archive = getSettingsArchive();
         try {
-            ZipHelper.unzip(zipFileName, getSharedPreferencesDirectoryname());
-            message =
-                    String.format(
-                            getResources().getString(R.string.navdraw_item_load_settings_finished),
-                            zipFileName);
+            SettingsArchive.load(this, archive);
+            displayToast(getString(R.string.navdraw_item_load_settings_finished, archive));
         } catch (IOException e) {
             Log.w(TAG, "Settings not loaded", e);
-            message =
+            displayToast(
                     getString(
-                            new File(zipFileName).exists()
+                            archive.exists()
                                     ? R.string.navdraw_item_load_settings_invalid
                                     : R.string.navdraw_item_load_settings_failed,
-                            zipFileName);
+                            archive));
         }
-        displayToast(message);
     }
 
-    private String getSharedPreferencesDirectoryname() {
-        return this.getFilesDir().getAbsolutePath() + "/../shared_prefs";
-    }
-
-    private String getSettingsZipFileName() {
-        return getFileStorageDirectory().getAbsolutePath() + "/settings.zip";
+    private static File getSettingsArchive() {
+        return new File(getFileStorageDirectory(), "settings.zip");
     }
 
     private void displayToast(String message) {

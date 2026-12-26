@@ -46,10 +46,10 @@
     <string name="navdraw_item_solution_options">Solution options</string>
     <string name="navdraw_item_ntripcaster_options">Caster options</string>
     <string name="navdraw_item_save_settings">Save settings to file</string>
-    <string name="navdraw_item_save_settings_finished">Settings saved to zip file in application directory (%s).</string>
+    <string name="navdraw_item_save_settings_finished">Settings saved without the passwords (%s).</string>
     <string name="navdraw_item_save_settings_failed">Settings save failed into application directory (%s).</string>
     <string name="navdraw_item_load_settings">Load settings from file</string>
-    <string name="navdraw_item_load_settings_finished">Settings loaded from zip file in application directory (%s).</string>
+    <string name="navdraw_item_load_settings_finished">Settings loaded. Check the passwords in the streams (%s).</string>
     <string name="navdraw_item_load_settings_failed">Settings file not found in application directory (%s).</string>
     <string name="navdraw_item_load_settings_invalid">Settings file is damaged or not valid, nothing was changed (%s).</string>
 
