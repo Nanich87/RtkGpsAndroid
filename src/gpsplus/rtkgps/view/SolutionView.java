@@ -588,7 +588,7 @@ public class SolutionView extends TableLayout {
     }
 
     public static double computeHRMS(double[] Qe) {
-        return 2*Math.sqrt(Qe[4] < 0 ? 0 : Qe[4] + Qe[0] < 0 ? 0 : Qe[0]);
+        return 2*Math.sqrt(Math.max(0, Qe[0]) + Math.max(0, Qe[4]));
     }
 
     public static double computeVRMS(double[] Qe) {
